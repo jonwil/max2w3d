@@ -118,13 +118,13 @@ public:
 		*/
 		context.WorldInfo.Set_Current_Task(this);
 		context.WorldInfo.Set_Export_Transform(ExportSpace);
-
 		MeshSaveClass * mesh = new MeshSaveClass(	Name,
 																ContainerName,
 																Node,
 																&MeshData,
 																ExportSpace,
 																ExportOptions,
+																context.Options,
 																context.HTree,
 																context.CurTime,
 																*context.ProgressMeter,
@@ -843,6 +843,7 @@ Mtl* MeshGeometryExportTaskClass::Get_Single_Material(void)
  *=============================================================================================*/
 void MeshGeometryExportTaskClass::Split(DynamicVectorClass<MeshGeometryExportTaskClass *> & simple_meshes)
 {
+#line 821
 	assert(!Is_Single_Material());
 
 	Mtl *				nodemtl = Node->GetMtl();

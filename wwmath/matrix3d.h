@@ -1,5 +1,5 @@
 /*
-**	Command & Conquer Renegade(tm)
+**	Command & Conquer Generals Zero Hour(tm)
 **	Copyright 2025 Electronic Arts Inc.
 **
 **	This program is free software: you can redistribute it and/or modify
@@ -25,12 +25,15 @@
  *                                                                                             * 
  *                    File Name : MATRIX3D.H                                                   * 
  *                                                                                             * 
- *                   Programmer : Greg Hjelstrom                                               * 
+ *                Org Programmer : Greg Hjelstrom                                               * 
  *                                                                                             * 
- *                   Start Date : 02/24/97                                                     * 
+ *                   Programmer : Kenny Mitchell                          * 
  *                                                                                             * 
- *                  Last Update : February 24, 1997 [GH]                                       * 
+ *                   Start Date : 06/02/97                                                     * 
+ *                                                                         * 
+ *                  Last Update : June 6, 2002 [KM]                                            * 
  *                                                                                             * 
+ * 06/26/02 KM Matrix name change to avoid MAX conflicts                                       *
  *---------------------------------------------------------------------------------------------* 
  * Functions:                                                                                  * 
  *   Matrix3D::Matrix3D -- Constructors for Matrix3D                                           * 
@@ -73,6 +76,8 @@
  *   operator != -- Matrix inequality operator                                                 * 
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
+#define NO_ALLOW_TEMPORARIES
+
 #if defined(_MSC_VER)
 #pragma once
 #endif
@@ -85,7 +90,6 @@
 #endif
 
 #include "always.h"
-#include <assert.h>
 #include "vector2.h"
 #include "vector3.h"
 #include "vector4.h"
@@ -95,7 +99,7 @@
 
 
 class Matrix3x3;
-class Matrix4;
+class Matrix4x4;
 class Quaternion;
 
 /*******************************************************************************
@@ -124,7 +128,7 @@ class Quaternion;
 
 *********************************************************************************/
 
-class	Matrix3D
+class Matrix3D
 {
 public:
 
@@ -260,7 +264,7 @@ public:
 	// !!
 	WWINLINE void	Scale(float scale);					 // uniform scale all 3 axis
 	WWINLINE void	Scale(float x, float y, float z); // separate input for each axis
-	WWINLINE void	Scale(Vector3 &scale);				 // scale each axis
+	WWINLINE void	Scale(const Vector3 &scale);				 // scale each axis
 
 
 	// Each of these performs an "optimized" pre-multiplication with the
@@ -290,6 +294,9 @@ public:
 	// than supporting every one of the 24(?) possible conventions...
 	void	Obj_Look_At(const Vector3 &p,const Vector3 &t,float roll);
 
+	// Create a matrix given a position and a direction (x axis will point in direction)
+	void buildTransformMatrix( const Vector3 &pos, const Vector3 &dir );
+
 	// use the 3x3 sub-matrix only (ignore translation)
 	Vector3 Rotate_Vector(const Vector3 &vect) const;
 	Vector3 Inverse_Rotate_Vector(const Vector3 &vect) const;
@@ -309,6 +316,7 @@ public:
 	// be changed to Get_Orthogonal_Inverse...
 	void Get_Inverse(Matrix3D & set_inverse) const;
 	void Get_Orthogonal_Inverse(Matrix3D & set_inverse) const;
+	void Get_Inverse_FPU_Safe(Matrix3D & set_inverse) const;	
 	
 	// used for importing SurRender matrices
 	void Copy_3x3_Matrix(float matrix[3][3]);
@@ -337,6 +345,32 @@ public:
 	int	Is_Orthogonal(void) const; 
 	void	Re_Orthogonalize(void);
 
+	static void Lerp(const Matrix3D &A, const Matrix3D &B, float factor, Matrix3D& result);
+	
+#ifdef ALLOW_TEMPORARIES
+	// nothing
+#else
+
+	// does "this = that * this"
+	void preMul(const Matrix3D& that);
+
+	// does "this = this * that"
+	void postMul(const Matrix3D& that);
+
+	// does "this = a * b"
+	void mul(const Matrix3D& a, const Matrix3D& b);
+
+	void mulVector3(const Vector3& in, Vector3& out) const;
+	void mulVector3(Vector3& inout) const { mulVector3(inout, inout); }
+
+#endif
+
+	void mulVector3Array(const Vector3* in, Vector3* out, int count) const;
+	void mulVector3Array(const Vector3* in1, const Matrix3D &m2, const Vector3* in2, Vector3* out, int count) const;
+	void mulVector3NormalArray(const Vector3* in, Vector3* out, int count) const;
+	void mulVector3NormalArray(const Vector3* in1, const Matrix3D &m2, const Vector3* in2, Vector3* out, int count) const;
+	void mulVector3Array(Vector3* inout, int count) const;
+
 	// some static matrices which are sometimes useful
 	static const Matrix3D		Identity;
 	static const Matrix3D		RotateX90;
@@ -353,7 +387,9 @@ protected:
 
 	Vector4			Row[3];
 
+#ifdef ALLOW_TEMPORARIES
 	WWINLINE friend Vector3 operator * (const Matrix3D &A,const Vector3 &a);
+#endif
 };
 
 
@@ -361,19 +397,16 @@ protected:
 /* ---------------------------------------------------------------
 	Vector Transformation, Matrix concatenation
 --------------------------------------------------------------- */
+#ifdef ALLOW_TEMPORARIES
 Vector3  operator * (const Matrix3D &A,const Vector3 &v);
 Matrix3D operator * (const Matrix3D &A,const Matrix3D &B);
+#endif
 
 /* ---------------------------------------------------------------
    Equality and inequality operators
 --------------------------------------------------------------- */
 bool operator == (const Matrix3D &A, const Matrix3D &B);
 bool operator != (const Matrix3D &A, const Matrix3D &B);
-
-/* ---------------------------------------------------------------
-   Matrix interpolation
---------------------------------------------------------------- */
-Matrix3D Lerp(const Matrix3D &A, const Matrix3D &B, float factor);
 
 
 /*********************************************************************************************** 
@@ -560,7 +593,7 @@ WWINLINE void Matrix3D::Set(const Vector3 & axis,float angle)
  *=============================================================================================*/
 WWINLINE void Matrix3D::Set(const Vector3 & axis,float s,float c)
 {
-	assert(WWMath::Fabs(axis.Length2() - 1.0f) < 0.001f);
+	DASSERT(WWMath::Fabs(axis.Length2() - 1.0f) < 0.001f);
 
 	Row[0].Set(
 		(float)(axis[0]*axis[0] + c*(1.0f - axis[0]*axis[0])),
@@ -1006,7 +1039,7 @@ WWINLINE void	Matrix3D::Scale(float x, float y, float z)
 // !! The Matrix Inverse function, only works
 // !! with Orthogonal Matrices, for optimization purposes
 // !!
-WWINLINE void	Matrix3D::Scale(Vector3 &scale)
+WWINLINE void	Matrix3D::Scale(const Vector3 &scale)
 { // scale each axis
 	Scale(scale.X, scale.Y, scale.Z);
 }
@@ -1425,6 +1458,7 @@ WWINLINE void Matrix3D::In_Place_Pre_Rotate_Z(float s,float c)
 	Row[1][2] = (float)(s*tmp1 + c*tmp2);
 }
 
+#ifdef ALLOW_TEMPORARIES
 /*********************************************************************************************** 
  * operator * -- Matrix multiplication                                                         * 
  *                                                                                             * 
@@ -1477,6 +1511,112 @@ WWINLINE Matrix3D operator * (const Matrix3D &A,const Matrix3D &B)
 	return C;
 }
 
+#else
+
+WWINLINE float submul(const Vector4& row, float tmp1, float tmp2, float tmp3)
+{
+  return row.X * tmp1 + row.Y * tmp2 + row.Z * tmp3;
+}
+
+// does "this = that * this"
+WWINLINE void Matrix3D::preMul(const Matrix3D& that)
+{
+	DASSERT(this != &that);
+
+	// yes, this is ok. see the comments for 'mul'
+	this->mul(that, *this);
+}
+
+// does "this = this * that"
+WWINLINE void Matrix3D::postMul(const Matrix3D& that)
+{
+	DASSERT(this != &that);
+
+#define AVOID_TEMP_IN_POSTMUL
+#ifdef AVOID_TEMP_IN_POSTMUL
+  float tmpX, tmpY, tmpZ, tmpW;
+
+	tmpX = submul(this->Row[0], that.Row[0].X, that.Row[1].X, that.Row[2].X);
+	tmpY = submul(this->Row[0], that.Row[0].Y, that.Row[1].Y, that.Row[2].Y);
+	tmpZ = submul(this->Row[0], that.Row[0].Z, that.Row[1].Z, that.Row[2].Z);
+	tmpW = submul(this->Row[0], that.Row[0].W, that.Row[1].W, that.Row[2].W);
+
+	this->Row[0].X = tmpX;
+	this->Row[0].Y = tmpY;
+	this->Row[0].Z = tmpZ;
+	this->Row[0].W += tmpW;
+
+	tmpX = submul(this->Row[1], that.Row[0].X, that.Row[1].X, that.Row[2].X);
+	tmpY = submul(this->Row[1], that.Row[0].Y, that.Row[1].Y, that.Row[2].Y);
+	tmpZ = submul(this->Row[1], that.Row[0].Z, that.Row[1].Z, that.Row[2].Z);
+	tmpW = submul(this->Row[1], that.Row[0].W, that.Row[1].W, that.Row[2].W);
+
+	this->Row[1].X = tmpX;
+	this->Row[1].Y = tmpY;
+	this->Row[1].Z = tmpZ;
+	this->Row[1].W += tmpW;
+
+	tmpX = submul(this->Row[2], that.Row[0].X, that.Row[1].X, that.Row[2].X);
+	tmpY = submul(this->Row[2], that.Row[0].Y, that.Row[1].Y, that.Row[2].Y);
+	tmpZ = submul(this->Row[2], that.Row[0].Z, that.Row[1].Z, that.Row[2].Z);
+	tmpW = submul(this->Row[2], that.Row[0].W, that.Row[1].W, that.Row[2].W);
+
+	this->Row[2].X = tmpX;
+	this->Row[2].Y = tmpY;
+	this->Row[2].Z = tmpZ;
+	this->Row[2].W += tmpW;
+#else
+	Matrix3D tmp = *this;
+	this->mul(tmp, that);
+#endif
+}
+
+// does "this = A * B"
+WWINLINE void Matrix3D::mul(const Matrix3D& A, const Matrix3D& B)
+{
+	DASSERT(this != &A);
+	//assert(this != &B);
+	// nope, this is actually ok. (srj)
+	//assert(this != &B);
+
+	float tmp1,tmp2,tmp3;
+
+	tmp1 = B.Row[0].X;
+	tmp2 = B.Row[1].X;
+	tmp3 = B.Row[2].X;
+
+	this->Row[0].X = submul(A.Row[0], tmp1, tmp2, tmp3);
+	this->Row[1].X = submul(A.Row[1], tmp1, tmp2, tmp3);
+	this->Row[2].X = submul(A.Row[2], tmp1, tmp2, tmp3);
+
+	tmp1 = B.Row[0].Y;
+	tmp2 = B.Row[1].Y;
+	tmp3 = B.Row[2].Y;
+
+	this->Row[0].Y = submul(A.Row[0], tmp1, tmp2, tmp3);
+	this->Row[1].Y = submul(A.Row[1], tmp1, tmp2, tmp3);
+	this->Row[2].Y = submul(A.Row[2], tmp1, tmp2, tmp3);
+
+	tmp1 = B.Row[0].Z;
+	tmp2 = B.Row[1].Z;
+	tmp3 = B.Row[2].Z;
+
+	this->Row[0].Z = submul(A.Row[0], tmp1, tmp2, tmp3);
+	this->Row[1].Z = submul(A.Row[1], tmp1, tmp2, tmp3);
+	this->Row[2].Z = submul(A.Row[2], tmp1, tmp2, tmp3);
+
+	tmp1 = B.Row[0].W;
+	tmp2 = B.Row[1].W;
+	tmp3 = B.Row[2].W;
+
+	this->Row[0].W = submul(A.Row[0], tmp1, tmp2, tmp3) + A.Row[0].W;
+	this->Row[1].W = submul(A.Row[1], tmp1, tmp2, tmp3) + A.Row[1].W;
+	this->Row[2].W = submul(A.Row[2], tmp1, tmp2, tmp3) + A.Row[2].W;
+}
+
+#endif
+
+#ifdef ALLOW_TEMPORARIES
 /*********************************************************************************************** 
  * operator * -- Matrix - vector multiplication                                                * 
  *                                                                                             * 
@@ -1508,6 +1648,105 @@ WWINLINE Vector3 operator * (const Matrix3D &A,const Vector3 &a)
 #endif
 }
 
+#else
+
+WWINLINE void Matrix3D::mulVector3(const Vector3& in, Vector3& out) const
+{
+	// note, it's ok for in==out here.
+	float x = (Row[0].X * in.X + Row[0].Y * in.Y + Row[0].Z * in.Z + Row[0].W);
+	float y = (Row[1].X * in.X + Row[1].Y * in.Y + Row[1].Z * in.Z + Row[1].W);
+	float z = (Row[2].X * in.X + Row[2].Y * in.Y + Row[2].Z * in.Z + Row[2].W);
+	out.Set(x, y, z);
+}
+
+#endif
+
+WWINLINE void Matrix3D::mulVector3Array(const Vector3* in, Vector3* out, int count) const
+{
+	DASSERT(in != out);
+#ifdef ALLOW_TEMPORARIES
+	for (i=0; i<count; i++)
+	{
+		out[i] = (*this) * in[i];
+	}
+#else	
+	while (count--)
+	{
+		// we know that in != out, so no temps needed
+		out->X = (Row[0].X * in->X + Row[0].Y * in->Y + Row[0].Z * in->Z + Row[0].W);
+		out->Y = (Row[1].X * in->X + Row[1].Y * in->Y + Row[1].Z * in->Z + Row[1].W);
+		out->Z = (Row[2].X * in->X + Row[2].Y * in->Y + Row[2].Z * in->Z + Row[2].W);
+		++in;
+		++out;
+	}
+#endif
+}
+
+WWINLINE void Matrix3D::mulVector3Array(const Vector3* in1, const Matrix3D &m2, const Vector3* in2, Vector3* out, int count) const
+{
+	while (count--)
+	{
+		
+		out->X =     Row[0].X * in1->X +    Row[0].Y * in1->Y +    Row[0].Z * in1->Z +    Row[0].W
+				+ m2.Row[0].X * in2->X + m2.Row[0].Y * in2->Y + m2.Row[0].Z * in2->Z + m2.Row[0].W;
+		out->Y =     Row[1].X * in1->X +    Row[1].Y * in1->Y +    Row[1].Z * in1->Z +    Row[1].W
+				+ m2.Row[1].X * in2->X + m2.Row[1].Y * in2->Y + m2.Row[1].Z * in2->Z + m2.Row[1].W;
+		out->Z =     Row[2].X * in1->X +    Row[2].Y * in1->Y +    Row[2].Z * in1->Z +    Row[2].W
+				+ m2.Row[2].X * in2->X + m2.Row[2].Y * in2->Y + m2.Row[2].Z * in2->Z + m2.Row[2].W;
+		++in1;
+		++in2;
+		++out;
+	}
+}
+
+WWINLINE void Matrix3D::mulVector3NormalArray(const Vector3* in, Vector3* out, int count) const
+{
+	while (count--)
+	{
+		
+		out->X = (Row[0].X * in->X + Row[0].Y * in->Y + Row[0].Z * in->Z );
+		out->Y = (Row[1].X * in->X + Row[1].Y * in->Y + Row[1].Z * in->Z );
+		out->Z = (Row[2].X * in->X + Row[2].Y * in->Y + Row[2].Z * in->Z );
+		++in;
+		++out;
+	}
+}
+
+WWINLINE void Matrix3D::mulVector3NormalArray(const Vector3* in1, const Matrix3D &m2, const Vector3* in2, Vector3* out, int count) const
+{
+	while (count--)
+	{
+		
+		out->X =     Row[0].X * in1->X +    Row[0].Y * in1->Y +    Row[0].Z * in1->Z
+				+ m2.Row[0].X * in2->X + m2.Row[0].Y * in2->Y + m2.Row[0].Z * in2->Z;
+		out->Y =     Row[1].X * in1->X +    Row[1].Y * in1->Y +    Row[1].Z * in1->Z
+				+ m2.Row[1].X * in2->X + m2.Row[1].Y * in2->Y + m2.Row[1].Z * in2->Z;
+		out->Z =     Row[2].X * in1->X +    Row[2].Y * in1->Y +    Row[2].Z * in1->Z
+				+ m2.Row[2].X * in2->X + m2.Row[2].Y * in2->Y + m2.Row[2].Z * in2->Z;
+		++in1;
+		++in2;
+		++out;
+	}
+}
+
+WWINLINE void Matrix3D::mulVector3Array(Vector3* inout, int count) const
+{
+#ifdef ALLOW_TEMPORARIES
+	for (i=0; i<count; i++)
+	{
+		inout[i] = (*this) * inout[i];
+	}
+#else	
+	while (count--)
+	{
+		float x = (Row[0].X * inout->X + Row[0].Y * inout->Y + Row[0].Z * inout->Z + Row[0].W);
+		float y = (Row[1].X * inout->X + Row[1].Y * inout->Y + Row[1].Z * inout->Z + Row[1].W);
+		float z = (Row[2].X * inout->X + Row[2].Y * inout->Y + Row[2].Z * inout->Z + Row[2].W);
+		inout->Set(x, y, z);
+		++inout;
+	}
+#endif
+}
 
 /*********************************************************************************************** 
  * operator == -- Matrix equality operator                                                     * 

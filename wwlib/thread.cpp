@@ -19,48 +19,51 @@
 #define _WIN32_WINNT 0x0400
 
 #include "thread.h"
-#include "wwdebug.h"
 #include <process.h>
 #include <windows.h>
 #pragma warning ( push )
 #pragma warning ( disable : 4201 )
 #include "systimer.h"
 #pragma warning ( pop )
+#include "debug.h"
 
 
-ThreadClass::ThreadClass(const char *thread_name, ExceptionHandlerType exception_handler) : handle(0), running(false), thread_priority(0)
+ThreadClass::ThreadClass(const char *thread_name) : handle(0), thread_priority(0)
 {
+	ThreadID = 0;
+
 	if (thread_name) {
-		assert(strlen(thread_name) < sizeof(ThreadName) - 1);
+		DASSERT(strlen(thread_name) < sizeof(ThreadName) - 1);
 		strcpy(ThreadName, thread_name);
 	} else {
 		strcpy(ThreadName, "No name");;
 	}
-
-	ExceptionHandler = exception_handler;
 }
 
 ThreadClass::~ThreadClass()
 {
-	Stop();
+	DASSERT(handle == NULL);
 }
 
-void __cdecl ThreadClass::Internal_Thread_Function(void* params)
+unsigned int __stdcall ThreadClass::Internal_Thread_Function(void* params)
 {
+	Debug::InstallExceptionHandler();
 	ThreadClass* tc=reinterpret_cast<ThreadClass*>(params);
 	tc->Thread_Function();
+	return 0;
 }
 
 void ThreadClass::Execute()
 {
-	WWASSERT(!handle);	// Only one thread at a time!
+	DASSERT(!handle);	// Only one thread at a time!
 	#ifdef _UNIX
 		// assert(0);
 		return;
 	#else
-		handle=_beginthread(&Internal_Thread_Function,0,this);
+		handle=_beginthreadex(0,0,&Internal_Thread_Function,this,CREATE_SUSPENDED,&ThreadID);
 		SetThreadPriority((HANDLE)handle,THREAD_PRIORITY_NORMAL+thread_priority);
-		WWDEBUG_SAY(("ThreadClass::Execute: Started thread %s, thread ID is %X\n", ThreadName, handle));
+		ResumeThread((HANDLE)handle);
+		DLOG("ThreadClass::Execute: Started thread " << ThreadName << ", thread ID is " << handle << "\n");
 	#endif
 }
 
@@ -81,12 +84,11 @@ void ThreadClass::Stop(unsigned ms)
 		// assert(0);
 		return;
 	#else
-		running=false;
 		unsigned time=TIMEGETTIME();
 		while (handle) {
 			if ((TIMEGETTIME()-time)>ms) {
 				int res=TerminateThread((HANDLE)handle,0);
-				WWASSERT(res);	// Thread still not killed!
+				DASSERT(res);	// Thread still not killed!
 				handle=0;
 			}
 			Sleep(0);
@@ -127,4 +129,14 @@ unsigned ThreadClass::_Get_Current_Thread_ID()
 bool ThreadClass::Is_Running()
 {
 	return !!handle;
+}
+
+void ThreadClass::Join(void)
+{
+	if (handle)
+	{
+		::WaitForSingleObject((HANDLE)handle, -1);
+		handle = 0;
+		ThreadID = 0;
+	}
 }

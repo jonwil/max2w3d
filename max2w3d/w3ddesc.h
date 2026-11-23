@@ -38,8 +38,8 @@
 #ifndef W3DDESC_H
 #define W3DDESC_H
 
-#include "always.h"
 #include <Max.h>
+#include "always.h"
 
 /*****************************************************************************
 *

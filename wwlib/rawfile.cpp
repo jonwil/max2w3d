@@ -67,6 +67,8 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #endif
+#include "asciistring.h"
+#include "unicodestring.h"
 
 
 #if 0		//#ifdef NEVER    (gth) the MAX sdk must #define NEVER! yikes :-)
@@ -390,6 +392,8 @@ int RawFileClass::Open(int rights)
 		Error(ENOENT, false);
 	}
 
+	UnicodeString filenameW(AsciiString(Filename.Peek_Buffer()));
+
 	/*
 	**	Record the access rights used for this open call. These rights will be used if the
 	**	file object is duplicated.
@@ -418,7 +422,7 @@ int RawFileClass::Open(int rights)
 				#ifdef _UNIX
 					Handle = fopen(Filename, "r");
 				#else
-					Handle = CreateFileA(Filename, GENERIC_READ, FILE_SHARE_READ,
+					Handle = CreateFileW(filenameW.str(), GENERIC_READ, FILE_SHARE_READ,
 												NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 				#endif
 				break;
@@ -427,7 +431,7 @@ int RawFileClass::Open(int rights)
 				#ifdef _UNIX
 					Handle = fopen(Filename, "w");
 				#else
-					Handle = CreateFileA(Filename, GENERIC_WRITE, 0,
+					Handle = CreateFileW(filenameW.str(), GENERIC_WRITE, 0,
 												NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 				#endif
 				break;
@@ -438,7 +442,7 @@ int RawFileClass::Open(int rights)
 				#else
 					// SKB 5/13/99 use OPEN_ALWAYS instead of CREATE_ALWAYS so that files
 					//					does not get destroyed.
-					Handle = CreateFileA(Filename, GENERIC_READ | GENERIC_WRITE, 0,
+					Handle = CreateFileW(filenameW.str(), GENERIC_READ | GENERIC_WRITE, 0,
 												NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 				#endif
 				break;
@@ -506,6 +510,8 @@ bool RawFileClass::Is_Available(int forced)
 		return(true);
 	}
 
+	UnicodeString filenameW(AsciiString(Filename.Peek_Buffer()));
+
 	/*
 	**	Perform a raw open of the file. If this open fails for ANY REASON, including a missing
 	**	CD-ROM, this routine will return a failure condition. In all but the missing file
@@ -516,7 +522,7 @@ bool RawFileClass::Is_Available(int forced)
 		#ifdef _UNIX
 			Handle=fopen(Filename,"r");
 		#else
-			Handle = CreateFileA(Filename, GENERIC_READ, FILE_SHARE_READ,
+			Handle = CreateFileW(filenameW.str(), GENERIC_READ, FILE_SHARE_READ,
 											NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 		#endif
 
@@ -969,6 +975,8 @@ int RawFileClass::Delete(void)
 		Error(ENOENT, false);
 	}
 
+	UnicodeString filenameW(AsciiString(Filename.Peek_Buffer()));
+
 	/*
 	**	Repetitively try to delete the file if possible. Either return with success, or
 	**	abort the program with an error.
@@ -989,7 +997,7 @@ int RawFileClass::Delete(void)
 		#ifdef _UNIX
 			deleteok=(unlink(Filename)==0)?TRUE:FALSE;
 		#else
-			deleteok=DeleteFile(Filename);
+			deleteok=DeleteFileW(filenameW.str());
 		#endif
 
 		if (! deleteok) {
@@ -1024,21 +1032,50 @@ int RawFileClass::Delete(void)
  *=============================================================================================*/
 unsigned long RawFileClass::Get_Date_Time(void)
 {
-#ifdef _UNIX
-	struct stat statbuf;
-	lstat(Filename, &statbuf);
-	return(statbuf.st_mtime);
-#else
-	BY_HANDLE_FILE_INFORMATION info;
+	// Return value
+	unsigned long retval = 0;
 
-	if (GetFileInformationByHandle(Handle, &info)) {
-		WORD dosdate;
-		WORD dostime;
-		FileTimeToDosDateTime(&info.ftLastWriteTime, &dosdate, &dostime);
-		return((dosdate << 16) | dostime);
-	}
-	return(0);
+	// Ensure we will work properly if the file is not open
+	if (Is_Open()) {
+		// If file is open proceed normally
+#ifdef _UNIX
+		struct stat statbuf;
+		lstat(Filename, &statbuf);
+		retval = statbuf.st_mtime;
+#else
+		BY_HANDLE_FILE_INFORMATION info;
+
+		if (GetFileInformationByHandle(Handle, &info)) {
+			WORD dosdate;
+			WORD dostime;
+			FileTimeToDosDateTime(&info.ftLastWriteTime, &dosdate, &dostime);
+			retval = (dosdate << 16) | dostime;
+		}
 #endif
+	} else {
+		// If file not open open it, if open succeeded proceed normally and then close to put
+		// everything back the way we found it.
+		if (Open()) {
+#ifdef _UNIX
+			struct stat statbuf;
+			lstat(Filename, &statbuf);
+			retval = statbuf.st_mtime;
+#else
+			BY_HANDLE_FILE_INFORMATION info;
+
+			if (GetFileInformationByHandle(Handle, &info)) {
+				WORD dosdate;
+				WORD dostime;
+				FileTimeToDosDateTime(&info.ftLastWriteTime, &dosdate, &dostime);
+				retval = (dosdate << 16) | dostime;
+			}
+#endif
+			Close();
+
+		}
+	}
+
+	return retval;
 }
 
 

@@ -39,15 +39,18 @@
 #ifndef UTIL_H
 #define UTIL_H
 
+#include <Max.h>
+
 #ifndef ALWAYS_H
 #include "always.h"
 #endif
 
-#include <Max.h>
-
 #include "skin.h"
 #include "nodelist.h"
 
+class Matrix3D;
+class SkinDataClass;
+class SkinWSMObjectClass;
 
 /*
 ** Gets rid of very small numbers in the matrix
@@ -55,6 +58,7 @@
 */
 Matrix3	Cleanup_Orthogonal_Matrix(Matrix3 & mat);
 float Compute_3x3_Determinant(const Matrix3 & tm);
+void Convert_Max_Matrix3_To_Westwood_Matrix3D(const Matrix3 & motion,Matrix3D * tmp);
 
 /*
 ** Naming utility functions
@@ -97,7 +101,8 @@ int Get_Damage_State(INode *node);
 **  Utility function to find a named node in a hierarchy.
 */
 INode *Find_Named_Node (char *nodename, INode *root);
-
+void Get_Skin_Modifier_Objects(INode * node, SkinDataClass ** skin_data_ptr,SkinWSMObjectClass ** skin_obj_ptr);
+int Get_HTree_Bone_Index_For_INode(INode * node);
 
 /*
 ** Macros
@@ -114,7 +119,7 @@ INode *Find_Named_Node (char *nodename, INode *root);
 				pobject = NULL;					\
 			}											\
 
-
-
+HWND CreateControlToolTip(HWND hDialog, HWND hControl);
+void AddControlToolTip(HWND hDialog, HWND hControl, HWND toolTipControl);
 
 #endif 

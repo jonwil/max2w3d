@@ -113,7 +113,7 @@ void* __cdecl operator new(unsigned int s);
 #undef max
 #endif
 
-template <class T> T min(T a,T b)
+template <class T> T ww_min(T a,T b)
 {
 	if (a<b) {
 		return a;
@@ -122,7 +122,7 @@ template <class T> T min(T a,T b)
 	}
 }
 
-template <class T> T max(T a,T b)
+template <class T> T ww_max(T a,T b)
 {
 	if (a>b) {
 		return a;
@@ -166,5 +166,6 @@ template <class T> T max(T a,T b)
 #define size_of(typ,id) sizeof(((typ*)0)->id)
 #endif
 
+#include "debug.h"
 
 #endif

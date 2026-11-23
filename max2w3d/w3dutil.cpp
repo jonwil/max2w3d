@@ -44,12 +44,12 @@
 #include "nodelist.h"
 #include "tchar.h"
 #include "gamemtl.h"
-#include "notify.h"
 #include "gennamesdialog.h"
 #include "genmtlnamesdialog.h"
 #include "genlodextensiondialog.h"
 #include "floaterdialog.h"
 #include <StdMat.h>
+#include "notify.h"
 //Moumine 3/18/2002    3:22:21 PM
 #if defined W3D_BIPED
 #include "bipexp.h"
@@ -93,12 +93,14 @@ int MaterialReferenceMaker::NumRefs()
 
 RefTargetHandle MaterialReferenceMaker::GetReference (int i)
 {
+#line 77
 	assert (i < ReferenceCount);
 	return (MaterialPtr);
 }
 
 void MaterialReferenceMaker::SetReference (int i, RefTargetHandle rtarg)
 {
+#line 83
 	assert (i < ReferenceCount);
 	MaterialPtr = (Mtl*) rtarg;
 }
@@ -138,6 +140,7 @@ private:
 
 	HWND						Hwnd;
 	ISpinnerControl *		RegionSpin;
+	ISpinnerControl*		SortLevelSpin;
 	SettingsFormClass *	Next;
 
 	static SettingsFormClass *	ActiveList;
@@ -213,6 +216,7 @@ public:
 		int				GeometryTwoSided;
 		int				GeometryHidden;
 		int				GeometryZNormals;
+		int				GeometryKeepNormals;
 		int				GeometryVertexAlpha;
 		int				GeometryCastShadow;
 		int				GeometryShatterable;
@@ -230,6 +234,7 @@ public:
 		bool				GeometryNull;
 		bool				GeometryDazzle;
 		bool				GeometryAggregate;
+		int				SortLevel;
 
 		int				DamageRegion;
 		int				DazzleCount;
@@ -255,6 +260,7 @@ public:
 	static void		enable_hidden_in_all_selected(INodeListClass * list,bool onoff);
 	static void		enable_two_sided_in_all_selected(INodeListClass * list,bool onoff);
 	static void		enable_znormals_in_all_selected(INodeListClass * list,bool onoff);
+	static void		enable_keep_normals_in_all_selected(INodeListClass * list,bool onoff);
 	static void		enable_vertex_alpha_in_all_selected(INodeListClass * list,bool onoff);
 	static void		enable_shadow_in_all_selected(INodeListClass * list,bool onoff);
 	static void		enable_shatterable_in_all_selected(INodeListClass * list,bool onoff);
@@ -269,6 +275,7 @@ public:
 	static void		set_dazzle_type_in_all_selected(INodeListClass * list,char * dazzletype);
 
 	static void		set_region_in_all_selected(INodeListClass * list,char region);
+	static void		set_sort_level_in_all_selected(INodeListClass * list, int region);
 
 	/*
 	** Functions used by the tools rollup in the command panel
@@ -423,6 +430,7 @@ void W3DUtilityClass::eval_node_states(INodeListClass * list,NodeStatesStruct * 
 	ns->GeometryHidden = 0;
 	ns->GeometryTwoSided = 0;
 	ns->GeometryZNormals = 0;
+	ns->GeometryKeepNormals = 0;
 	ns->GeometryVertexAlpha = 0;
 	ns->GeometryCastShadow = 0;
 	ns->GeometryShatterable = 0;
@@ -441,6 +449,7 @@ void W3DUtilityClass::eval_node_states(INodeListClass * list,NodeStatesStruct * 
 	ns->GeometryNull = false;
 	ns->GeometryDazzle = false;
 	ns->GeometryAggregate = false;
+	ns->SortLevel = 0;
 
 	/*
 	** ns->DamageRegion will be MAX_DAMAGE_REGIONS if not all
@@ -476,6 +485,7 @@ void W3DUtilityClass::eval_node_states(INodeListClass * list,NodeStatesStruct * 
 	for (unsigned int ni=0; ni<list->Num_Nodes(); ni++) {
 		
 		W3DAppData2Struct * wdata = get_app_data_2((*list)[ni]);
+#line 468
 		assert(wdata);
 
 		ns->ExportHierarchy +=		(wdata->Is_Bone() ? 1 : 0);
@@ -483,6 +493,7 @@ void W3DUtilityClass::eval_node_states(INodeListClass * list,NodeStatesStruct * 
 		ns->GeometryHidden +=		(wdata->Is_Hidden_Enabled() ? 1 : 0);
 		ns->GeometryTwoSided +=		(wdata->Is_Two_Sided_Enabled() ? 1 : 0);
 		ns->GeometryZNormals +=		(wdata->Is_ZNormals_Enabled() ? 1 : 0);
+		ns->GeometryKeepNormals +=	(wdata->Is_Keep_Normals_Enabled() ? 1 : 0);
 		ns->GeometryVertexAlpha +=	(wdata->Is_Vertex_Alpha_Enabled() ? 1 : 0);
 		ns->GeometryCastShadow +=	(wdata->Is_Shadow_Enabled() ? 1 : 0);
 		ns->GeometryShatterable += (wdata->Is_Shatterable_Enabled() ? 1 : 0);
@@ -504,11 +515,24 @@ void W3DUtilityClass::eval_node_states(INodeListClass * list,NodeStatesStruct * 
 		case W3DAppData2Struct::GEO_TYPE_AGGREGATE:			ns->GeometryAggregate = true;			break;
 		}
 
+		if (ni == 0)
+		{
+			ns->SortLevel = wdata->Get_Sort_Level();
+		}
+		else
+		{
+			if (ns->SortLevel != wdata->Get_Sort_Level())
+			{
+				ns->SortLevel = -1;
+			}
+		}
+
 		// Compare this damage region to our existing one. If it's not the same,
 		// use MAX_DAMAGE_REGION (an invalid value) as a sentinel value.
 		if (ns->DamageRegion != MAX_DAMAGE_REGIONS)
 		{
 			W3DAppData1Struct *wdata1 = get_app_data_1((*list)[ni]);
+#line 515
 			assert(wdata1);
 			if (wdata1->DamageRegion != ns->DamageRegion)
 				ns->DamageRegion = MAX_DAMAGE_REGIONS;
@@ -532,6 +556,7 @@ void W3DUtilityClass::eval_node_states(INodeListClass * list,NodeStatesStruct * 
 	ns->GeometryHidden = eval_tri_state(count, ns->GeometryHidden);
 	ns->GeometryTwoSided = eval_tri_state(count, ns->GeometryTwoSided);
 	ns->GeometryZNormals = eval_tri_state(count, ns->GeometryZNormals);
+	ns->GeometryKeepNormals = eval_tri_state(count, ns->GeometryKeepNormals);
 	ns->GeometryVertexAlpha = eval_tri_state(count, ns->GeometryVertexAlpha);
 	ns->GeometryCastShadow = eval_tri_state(count, ns->GeometryCastShadow);
 	ns->GeometryShatterable = eval_tri_state(count, ns->GeometryShatterable);
@@ -590,6 +615,15 @@ void	W3DUtilityClass::enable_znormals_in_all_selected(INodeListClass * node_list
 	for (unsigned int ni=0; ni<node_list->Num_Nodes(); ni++) {
 		W3DAppData2Struct * wdata = get_app_data_2((*node_list)[ni]);
 		wdata->Enable_ZNormals(onoff);
+	}
+	update_settings_controls(node_list);
+}
+
+void	W3DUtilityClass::enable_keep_normals_in_all_selected(INodeListClass * node_list,bool onoff)
+{
+	for (unsigned int ni=0; ni<node_list->Num_Nodes(); ni++) {
+		W3DAppData2Struct * wdata = get_app_data_2((*node_list)[ni]);
+		wdata->Enable_Keep_Normals(onoff);
 	}
 	update_settings_controls(node_list);
 }
@@ -698,10 +732,22 @@ void W3DUtilityClass::set_region_in_all_selected(INodeListClass * list,char regi
 	if (list->Num_Nodes() == 0) return;
 
 	// Damage regions are stored in each node's AppData1.
-	for (int i = 0; i < list->Num_Nodes(); i++)
+	for (int i = 0; i < (int)list->Num_Nodes(); i++)
 	{
 		W3DAppData1Struct *wdata = get_app_data_1((*list)[i]);
 		wdata->DamageRegion = region;
+	}
+	update_settings_controls(list);
+}
+
+void W3DUtilityClass::set_sort_level_in_all_selected(INodeListClass * list, int sortLevel)
+{
+	if (list->Num_Nodes() == 0) return;
+
+	for (int i = 0; i < (int)list->Num_Nodes(); i++)
+	{
+		W3DAppData2Struct * wdata = get_app_data_2((*list)[i]);
+		wdata->Set_Sort_Level(sortLevel);
 	}
 	update_settings_controls(list);
 }
@@ -827,6 +873,7 @@ void W3DUtilityClass::export_with_standard_materials()
 
 	if (MaterialReferenceMaker::ReferenceCount > 0) {
 		gamenodematerials = new MaterialReferenceMaker [MaterialReferenceMaker::ReferenceCount];
+#line 854
 		assert (gamenodematerials != NULL);
 	}
 
@@ -869,6 +916,7 @@ int W3DUtilityClass::convert_materials (MaterialConversionEnum conversion, Mater
 
 							case GAME_REFERENCE_COUNT:
 								if (nodemtl->ClassID() == GameMaterialClassID) {
+#line 896
 									assert (((GameMtl*) nodemtl)->Substitute_Material() == NULL);
 								}
 								break;
@@ -917,6 +965,7 @@ int W3DUtilityClass::convert_materials (MaterialConversionEnum conversion, Mater
 									
 									case GAME_REFERENCE_COUNT:
 										if (submaterial->ClassID() == GameMaterialClassID) {
+#line 944
 											assert (((GameMtl*) submaterial)->Substitute_Material() == NULL);
 										}
 										break;
@@ -1287,6 +1336,7 @@ void W3DUtilityClass::generate_node_name(INode * node)
 	if (NameOptions.AssignCollisionBits) {
 		
 		W3DAppData2Struct * wdata = W3DAppData2Struct::Get_App_Data(node);
+#line 1314
 		assert(wdata);
 		
 		wdata->Enable_Physical_Collision(NameOptions.PhysicalCollision);
@@ -1360,6 +1410,7 @@ W3DAppData1Struct * W3DUtilityClass::get_app_data_1(INode * node)
 		node->AddAppDataChunk(W3DUtilityClassID,UTILITY_CLASS_ID,1,sizeof(W3DAppData1Struct),wdata);
 
 		appdata = node->GetAppDataChunk(W3DUtilityClassID,UTILITY_CLASS_ID,1);
+#line 1387
 		assert(appdata);
 	}
 
@@ -1521,7 +1572,8 @@ static void _settings_form_selection_changed_callback(void * param,NotifyInfo * 
 
 SettingsFormClass::SettingsFormClass(HWND hwnd) :
 	Hwnd(hwnd),
-	RegionSpin(NULL)
+	RegionSpin(NULL),
+	SortLevelSpin(NULL)
 {
 	/*
 	** Link into the active list
@@ -1557,6 +1609,7 @@ SettingsFormClass::~SettingsFormClass(void)
 			prev = prev->Next;
 		}
 
+#line 1585
 		assert(cur == this);
 		if (cur == this) {
 			prev->Next = cur->Next;
@@ -1596,6 +1649,7 @@ void SettingsFormClass::Init(void)
 	// Initialize the contents of the dazzle combo
 	// Reset the dazzle combo
 	HWND dazzle_combo = GetDlgItem(Hwnd,IDC_DAZZLE_COMBO);
+#line 1624
 	assert(dazzle_combo != NULL);
 	SendMessage(dazzle_combo,CB_RESETCONTENT,0,0);
 
@@ -1644,12 +1698,15 @@ void SettingsFormClass::Init(void)
 		NO_DAMAGE_REGION, MAX_DAMAGE_REGIONS-1, NO_DAMAGE_REGION
 	);
 
+	SortLevelSpin = SetupIntSpinner(Hwnd, IDC_SORT_LEVEL_SPIN, IDC_SORT_LEVEL, 0, MAX_SORT_LEVEL, 0);
 }
 
 void SettingsFormClass::Destroy(void)
 {
 	ReleaseISpinner(RegionSpin);
 	RegionSpin = NULL;
+	ReleaseISpinner(SortLevelSpin);
+	SortLevelSpin = NULL;
 }
 
 bool SettingsFormClass::Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
@@ -1678,6 +1735,7 @@ bool SettingsFormClass::Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM 
 					(control_id == IDC_GEOMETRY_HIDE) ||
 					(control_id == IDC_GEOMETRY_TWO_SIDED) ||
 					(control_id == IDC_GEOMETRY_ZNORMALS) ||
+					(control_id == IDC_GEOMETRY_KEEP_NORMALS) ||
 					(control_id == IDC_GEOMETRY_VERTEX_ALPHA) || 
 					(control_id == IDC_GEOMETRY_CAST_SHADOW) ||
 					(control_id == IDC_GEOMETRY_SHATTERABLE) ||
@@ -1686,7 +1744,8 @@ bool SettingsFormClass::Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM 
 					(control_id == IDC_COLLISION_PROJECTILE) ||
 					(control_id == IDC_COLLISION_VIS) ||
 					(control_id == IDC_COLLISION_CAMERA) ||
-					(control_id == IDC_COLLISION_VEHICLE))
+					(control_id == IDC_COLLISION_VEHICLE) ||
+					(control_id == IDC_SORT_ENABLE))
  			{
 				check = !SendDlgItemMessage(hWnd,LOWORD(wParam),BM_GETCHECK,0,0L);
 				SendDlgItemMessage(hWnd,LOWORD(wParam),BM_SETCHECK,check,0L);
@@ -1721,6 +1780,10 @@ bool SettingsFormClass::Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM 
 				
 				case IDC_GEOMETRY_ZNORMALS:
 					W3DUtilityClass::enable_znormals_in_all_selected(&node_list,check == BST_CHECKED);
+					break;
+
+				case IDC_GEOMETRY_KEEP_NORMALS:
+					W3DUtilityClass::enable_keep_normals_in_all_selected(&node_list,check == BST_CHECKED);
 					break;
 
 				case IDC_GEOMETRY_VERTEX_ALPHA:
@@ -1794,6 +1857,10 @@ bool SettingsFormClass::Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM 
 					W3DUtilityClass::set_geometry_type_in_all_selected(&node_list,W3DAppData2Struct::GEO_TYPE_DAZZLE);
 					break;
 
+				case IDC_SORT_ENABLE:
+					W3DUtilityClass::set_sort_level_in_all_selected(&node_list, check == BST_CHECKED ? 1 : 0);
+					break;
+
 				/*
 				** Dazzle type setting.  Whenever the user changes the selected dazzle type, apply
 				** the new setting to all selected nodes.
@@ -1828,7 +1895,15 @@ bool SettingsFormClass::Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM 
 													::GetCOREInterface()->GetTime(),
 													&_INodeFilter	);
 
-				W3DUtilityClass::set_region_in_all_selected(&node_list,RegionSpin->GetIVal());
+				if (LOWORD(wParam) == IDC_DAMREG_INDEX_SPIN)
+				{
+					W3DUtilityClass::set_region_in_all_selected(&node_list,RegionSpin->GetIVal());
+				}
+				else if (LOWORD(wParam) == IDC_SORT_LEVEL_SPIN)
+				{
+					W3DUtilityClass::set_sort_level_in_all_selected(&node_list, SortLevelSpin->GetIVal());
+				}
+
 				break;
 			}
 
@@ -1922,6 +1997,7 @@ void SettingsFormClass::Update_Controls(INodeListClass * node_list)
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_HIDE),TRUE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_TWO_SIDED),TRUE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_ZNORMALS),TRUE);
+		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_KEEP_NORMALS),TRUE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_VERTEX_ALPHA),TRUE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_CAST_SHADOW),TRUE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_SHATTERABLE),TRUE);
@@ -1932,6 +2008,7 @@ void SettingsFormClass::Update_Controls(INodeListClass * node_list)
 		EnableWindow(GetDlgItem(Hwnd,IDC_COLLISION_VIS),TRUE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_COLLISION_CAMERA),TRUE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_COLLISION_VEHICLE),TRUE);
+		EnableWindow(GetDlgItem(Hwnd,IDC_SORT_ENABLE),TRUE);
 
 	} else {
 
@@ -1946,6 +2023,7 @@ void SettingsFormClass::Update_Controls(INodeListClass * node_list)
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_HIDE),FALSE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_TWO_SIDED),FALSE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_ZNORMALS),FALSE);
+		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_KEEP_NORMALS),FALSE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_VERTEX_ALPHA),FALSE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_CAST_SHADOW),FALSE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_SHATTERABLE),FALSE);
@@ -1956,6 +2034,7 @@ void SettingsFormClass::Update_Controls(INodeListClass * node_list)
 		EnableWindow(GetDlgItem(Hwnd,IDC_COLLISION_VIS),FALSE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_COLLISION_CAMERA),FALSE);
 		EnableWindow(GetDlgItem(Hwnd,IDC_COLLISION_VEHICLE),FALSE);
+		EnableWindow(GetDlgItem(Hwnd,IDC_SORT_ENABLE),FALSE);
 	}
 
 	/*
@@ -1969,6 +2048,7 @@ void SettingsFormClass::Update_Controls(INodeListClass * node_list)
 	SendDlgItemMessage(Hwnd,IDC_GEOMETRY_HIDE,BM_SETCHECK,ns.GeometryHidden,0L);
 	SendDlgItemMessage(Hwnd,IDC_GEOMETRY_TWO_SIDED,BM_SETCHECK,ns.GeometryTwoSided,0L);
 	SendDlgItemMessage(Hwnd,IDC_GEOMETRY_ZNORMALS,BM_SETCHECK,ns.GeometryZNormals,0L);
+	SendDlgItemMessage(Hwnd,IDC_GEOMETRY_KEEP_NORMALS,BM_SETCHECK,ns.GeometryKeepNormals,0L);
 	SendDlgItemMessage(Hwnd,IDC_GEOMETRY_VERTEX_ALPHA,BM_SETCHECK,ns.GeometryVertexAlpha,0L);
 	SendDlgItemMessage(Hwnd,IDC_GEOMETRY_CAST_SHADOW,BM_SETCHECK,ns.GeometryCastShadow,0L);
 	SendDlgItemMessage(Hwnd,IDC_GEOMETRY_SHATTERABLE,BM_SETCHECK,ns.GeometryShatterable,0L);
@@ -2002,6 +2082,33 @@ void SettingsFormClass::Update_Controls(INodeListClass * node_list)
 	}
 	EnableWindow(GetDlgItem(Hwnd,IDC_DAMREG_INDEX_EDIT),spinner_enable);
 	EnableWindow(GetDlgItem(Hwnd,IDC_DAMREG_INDEX_SPIN),spinner_enable);
+
+	spinner_enable = false;
+	if (ns.ExportGeometry == 1)
+	{
+		if (ns.SortLevel == -1)
+		{
+			SortLevelSpin->SetIndeterminate(TRUE);
+			SendDlgItemMessage(Hwnd, IDC_SORT_ENABLE, BM_SETCHECK, BST_INDETERMINATE, 0L);
+		}
+		else if (ns.SortLevel == 0)
+		{
+			SendDlgItemMessage(Hwnd, IDC_SORT_ENABLE, BM_SETCHECK, BST_UNCHECKED, 0L);
+			SortLevelSpin->SetIndeterminate(FALSE);
+			SortLevelSpin->SetValue(0, FALSE);
+		}
+		else
+		{
+			SendDlgItemMessage(Hwnd, IDC_SORT_ENABLE, BM_SETCHECK, BST_CHECKED, 0L);
+			SortLevelSpin->SetIndeterminate(FALSE);
+			SortLevelSpin->SetValue(ns.SortLevel, FALSE);
+			spinner_enable = true;
+		}
+
+	}
+	EnableWindow(GetDlgItem(Hwnd, IDC_SORT_LEVEL_LABLE), spinner_enable);
+	EnableWindow(GetDlgItem(Hwnd, IDC_SORT_LEVEL), spinner_enable);
+	EnableWindow(GetDlgItem(Hwnd, IDC_SORT_LEVEL_SPIN), spinner_enable);
 
 	/*
 	** The dazzle combo box should only be enabled if 
@@ -2058,6 +2165,7 @@ void SettingsFormClass::Disable_Controls(void)
 	EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_HIDE),FALSE);
 	EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_TWO_SIDED),FALSE);
 	EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_ZNORMALS),FALSE);
+	EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_KEEP_NORMALS),FALSE);
 	EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_VERTEX_ALPHA),FALSE);
 	EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_CAST_SHADOW),FALSE);
 	EnableWindow(GetDlgItem(Hwnd,IDC_GEOMETRY_SHATTERABLE),FALSE);
@@ -2068,6 +2176,11 @@ void SettingsFormClass::Disable_Controls(void)
 	EnableWindow(GetDlgItem(Hwnd,IDC_COLLISION_VIS),FALSE);
 	EnableWindow(GetDlgItem(Hwnd,IDC_COLLISION_CAMERA),FALSE);
 	EnableWindow(GetDlgItem(Hwnd,IDC_COLLISION_VEHICLE),FALSE);
+
+	EnableWindow(GetDlgItem(Hwnd, IDC_SORT_ENABLE), FALSE);
+	EnableWindow(GetDlgItem(Hwnd, IDC_SORT_LEVEL_LABLE), FALSE);
+	EnableWindow(GetDlgItem(Hwnd, IDC_SORT_LEVEL), FALSE);
+	EnableWindow(GetDlgItem(Hwnd, IDC_SORT_LEVEL_SPIN), FALSE);
 
 	EnableWindow(GetDlgItem(Hwnd,IDC_DAZZLE_COMBO),FALSE);
 
@@ -2086,6 +2199,7 @@ void SettingsFormClass::Disable_Controls(void)
 	CheckDlgButton(Hwnd,IDC_GEOMETRY_HIDE,BST_UNCHECKED);
 	CheckDlgButton(Hwnd,IDC_GEOMETRY_TWO_SIDED,BST_UNCHECKED);
 	CheckDlgButton(Hwnd,IDC_GEOMETRY_ZNORMALS,BST_UNCHECKED);
+	CheckDlgButton(Hwnd,IDC_GEOMETRY_KEEP_NORMALS,BST_UNCHECKED);
 	CheckDlgButton(Hwnd,IDC_GEOMETRY_VERTEX_ALPHA,BST_UNCHECKED);
 	CheckDlgButton(Hwnd,IDC_GEOMETRY_CAST_SHADOW,BST_UNCHECKED);
 	CheckDlgButton(Hwnd,IDC_GEOMETRY_SHATTERABLE,BST_UNCHECKED);

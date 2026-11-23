@@ -43,9 +43,7 @@
 #define WWMATH_H
 
 #include "always.h"
-#include <math.h>
-#include <float.h>
-#include <assert.h>
+#include "..\math\math.h"
 #include <float.h>
 
 /*
@@ -152,6 +150,7 @@ static float		Sign(float val);
 static float		Ceil(float val) { return ceilf(val); }
 static float		Floor(float val) { return floorf(val); }
 static bool			Fast_Is_Float_Positive(const float & val);
+static bool			Is_Power_Of_2(const unsigned int val);
 
 static float		Random_Float(void);
 static float		Random_Float(float min,float max);
@@ -162,6 +161,8 @@ static float		Wrap(float val, float min = 0.0f, float max = 1.0f);
 static double		Wrap(double val, double min = 0.0f, double max = 1.0f);
 static float		Min(float a, float b);
 static float		Max(float a, float b);
+static float		Median(float a, float b, float c);
+static int			Float_As_Int(const float f) { return *((int*)&f); }
 
 static float		Lerp(float a, float b, float lerp );
 static double		Lerp(double a, double b, float lerp );
@@ -173,7 +174,7 @@ static float			Byte_To_Unit_Float(unsigned char byte) { return ((float)byte) / 2
 
 static bool			Is_Valid_Float(float x);
 static bool			Is_Valid_Double(double x);
-
+static bool			Is_Zero(float x);
 };
 
 WWINLINE float WWMath::Sign(float val) 
@@ -190,6 +191,11 @@ WWINLINE float WWMath::Sign(float val)
 WWINLINE bool WWMath::Fast_Is_Float_Positive(const float & val)
 {
 	return !((*(int *)(&val)) & 0x80000000);
+}
+
+WWINLINE bool WWMath::Is_Power_Of_2(const unsigned int val)
+{
+	return !((val)&val-1);
 }
 
 WWINLINE float WWMath::Random_Float(float min,float max) 
@@ -292,6 +298,11 @@ WWINLINE bool WWMath::Is_Valid_Double(double x)
 		return false;
 	}
 	return true;
+}
+
+WWINLINE bool WWMath::Is_Zero(float x)
+{
+	return Fabs(x) < 0.0001f;
 }
 
 // ----------------------------------------------------------------------------
@@ -488,8 +499,8 @@ WWINLINE float WWMath::Fast_Acos(float val)
 	idx1+=ARC_TABLE_SIZE/2;
 
 	// we dont even get close to the edge of the table...
-	assert((idx0 >= 0) && (idx0 < ARC_TABLE_SIZE));
-	assert((idx1 >= 0) && (idx1 < ARC_TABLE_SIZE));
+	DASSERT((idx0 >= 0) && (idx0 < ARC_TABLE_SIZE));
+	DASSERT((idx1 >= 0) && (idx1 < ARC_TABLE_SIZE));
 
 	// compute and return the interpolated value
 	return (1.0f - frac) * _FastAcosTable[idx0] + frac * _FastAcosTable[idx1];
@@ -525,8 +536,8 @@ WWINLINE float WWMath::Fast_Asin(float val)
 	idx1+=ARC_TABLE_SIZE/2;
 
 	// we dont even get close to the edge of the table...
-	assert((idx0 >= 0) && (idx0 < ARC_TABLE_SIZE));
-	assert((idx1 >= 0) && (idx1 < ARC_TABLE_SIZE));
+	DASSERT((idx0 >= 0) && (idx0 < ARC_TABLE_SIZE));
+	DASSERT((idx1 >= 0) && (idx1 < ARC_TABLE_SIZE));
 
 	// compute and return the interpolated value
 	return (1.0f - frac) * _FastAsinTable[idx0] + frac * _FastAsinTable[idx1];
@@ -563,7 +574,7 @@ WWINLINE float WWMath::Sqrt(float val)
 }
 #endif
 
-WWINLINE int WWMath::Float_To_Int_Chop(const float& f)
+inline int WWMath::Float_To_Int_Chop(const float& f)
 {
     int a	= *reinterpret_cast<const int*>(&f);				// take bit pattern of float into a register
     int sign	= (a>>31);												// sign = 0xFFFFFFFF if original value is negative, 0 if positive
@@ -573,7 +584,7 @@ WWINLINE int WWMath::Float_To_Int_Chop(const float& f)
     return ((r ^ (sign)) - sign ) &~ (exponent>>31);			// add original sign. If exponent was negative, make return value 0.
 }
 
-WWINLINE int WWMath::Float_To_Int_Floor (const float& f)
+inline int WWMath::Float_To_Int_Floor (const float& f)
 {
 	int a			= *reinterpret_cast<const int*>(&f);			// take bit pattern of float into a register
 	int sign		= (a>>31);												// sign = 0xFFFFFFFF if original value is negative, 0 if positive
@@ -594,7 +605,7 @@ WWINLINE int WWMath::Float_To_Int_Floor (const float& f)
 // ----------------------------------------------------------------------------
 
 #if defined(_MSC_VER) && defined(_M_IX86)
-WWINLINE __declspec(naked) float __fastcall WWMath::Inv_Sqrt(float a)
+inline __declspec(naked) float __fastcall WWMath::Inv_Sqrt(float a)
 {
 	__asm {
 		mov		eax, 0be6eb508h

@@ -58,9 +58,9 @@ public:
 	~W3dExportClass() {};
 
 	int				ExtCount()				{ return 1; };				
-	const TCHAR *	Ext(int n)				{ return Get_String(IDS_W3D_FILE_EXTEN); };				
+	const TCHAR *	Ext(int n)				{ return "w3d"; };				
 	const TCHAR *	LongDesc()				{ return Get_String(IDS_W3D_LONG_DESCRIPTION); };				
-	const TCHAR *	ShortDesc()				{ return Get_String(IDS_W3D_SHORT_DESCRIPTION); };			
+	const TCHAR *	ShortDesc()				{ return "W3D Asset"; };			
 	const TCHAR *	AuthorName()			{ return Get_String(IDS_AUTHOR_NAME); };			
 	const TCHAR *	CopyrightMessage()	{ return Get_String(IDS_COPYRIGHT_NOTICE); };		
 	const TCHAR *	OtherMessage1()		{ return _T(""); };		

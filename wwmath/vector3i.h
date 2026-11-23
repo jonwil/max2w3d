@@ -47,6 +47,12 @@
 class Vector3i
 {
 public:
+#if defined(_DEBUG) || defined(_INTERNAL)
+	bool isInitialized()
+	{
+		return true;
+	}
+#endif
 
 	int		I;
 	int		J;
@@ -73,11 +79,15 @@ WWINLINE Vector3i::Vector3i(int i,int j,int k)
 
 WWINLINE bool Vector3i::operator == (const Vector3i & v) const
 { 
+	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
+	DASSERT_MSG((v).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return (I == v.I && J == v.J && K == v.K);	
 }
 
 WWINLINE bool Vector3i::operator !=	(const Vector3i& v) const
 { 
+	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
+	DASSERT_MSG((v).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return !(I == v.I && J == v.J && K == v.K);	
 }
 
@@ -96,6 +106,12 @@ WWINLINE int& Vector3i::operator[] (int n)
 class Vector3i16
 {
 public:
+#if defined(_DEBUG) || defined(_INTERNAL)
+	bool isInitialized()
+	{
+		return true;
+	}
+#endif
 
 	unsigned short I;
 	unsigned short J;
@@ -122,21 +138,27 @@ WWINLINE Vector3i16::Vector3i16(unsigned short i,unsigned short j,unsigned short
 
 WWINLINE bool Vector3i16::operator == (const Vector3i & v) const
 { 
+	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
+	DASSERT_MSG((v).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return (I == v.I && J == v.J && K == v.K);	
 }
 
 WWINLINE bool Vector3i16::operator !=	(const Vector3i& v) const
 { 
+	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
+	DASSERT_MSG((v).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return !(I == v.I && J == v.J && K == v.K);	
 }
 
 WWINLINE const unsigned short & Vector3i16::operator[] (int n) const				
 { 
+	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return ((unsigned short *)this)[n]; 
 }
 
 WWINLINE unsigned short & Vector3i16::operator[] (int n)
 { 
+	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return ((unsigned short *)this)[n]; 
 }
 

@@ -36,11 +36,11 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "stdafx.h"
+#include "util.h"
 #include "logdlg.h"
 #include "resource.h"
 #include "dllmain.h"
 #include "w3dexp.h"
-#include "util.h"
 #include "rawfile.h"
 #include "units.h"
 

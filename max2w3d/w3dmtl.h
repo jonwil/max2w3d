@@ -41,13 +41,16 @@
 #ifndef W3DMTL_H
 #define W3DMTL_H
 
+#include <assert.h>
 #include "always.h"
 #include "w3d_file.h"
 #include "vector.h"
+#include "fxshaderparameter.h"
 
 class GameMtl;
 class Mtl;
 class ChunkSaveClass;
+class IDxMaterial2;
 
 
 /*
@@ -86,7 +89,11 @@ public:
 	W3dMaterialClass(void);
 	~W3dMaterialClass(void);
 
-	enum { MAX_PASSES = 4, MAX_STAGES = 2 };
+	static const int MAX_PASSES = 4;
+	static const int MAX_STAGES = 2;
+	static const int MAX_FX_SHADER_CONSTANTS = 64;
+	static const int MAX_FX_SHADER_TEXCOORDS = 8;
+	static const int INVALID_TEXCOORD_CHANNEL = -10000;
 
 	void								Reset(void);
 
@@ -95,6 +102,7 @@ public:
 	*/
 	void								Init(Mtl * mtl);
 	void								Init(GameMtl * gamemtl);
+	void								Init(Mtl* mtl, IDxMaterial2* dxMtl);
 
 	/*
 	** Manual Construction
@@ -119,14 +127,20 @@ public:
 	W3dShaderStruct				Get_Shader(int pass = 0) const;
 	W3dMapClass *					Get_Texture(int pass = 0,int stage = 0) const;
 	int								Get_Map_Channel(int pass = 0,int stage = 0) const;
+	const W3dFXShaderStruct&			Get_FX_Shader() const;
+	const FXShader::Parameter*			Get_FX_Shader_Constants() const;
+	const int*							Get_FX_Shader_Map_Channels() const;
 
 	bool								Is_Multi_Pass_Transparent(void) const;
+	bool								Is_Tangent_Frame_Neccessary(void) const;
+	bool								Is_FX_Shader(void) const;
 
 protected:
 	
 	void								Free(void);	
 	
 	unsigned int					SurfaceType;
+	bool							NeedsTangentFrame;
 	int								SortLevel;
 	int								PassCount;	
 	
@@ -135,6 +149,9 @@ protected:
 	char *							MapperArgs[MAX_PASSES][MAX_STAGES];
 	W3dMapClass *					Textures[MAX_PASSES][MAX_STAGES];
 	int								MapChannel[MAX_PASSES][MAX_STAGES];
+	W3dFXShaderStruct				FXShader;
+	FXShader::Parameter				FXShaderConstants[MAX_FX_SHADER_CONSTANTS];
+	int								FXShaderMapChannels[MAX_FX_SHADER_TEXCOORDS];
 
 };
 
@@ -179,12 +196,18 @@ public:
 	int								Vertex_Material_Count(void);
 	int								Shader_Count(void);
 	int								Texture_Count(void);
+	int								FX_Shader_Count(void);
 	int								Get_Sort_Level(void);
+	bool							Is_Tangent_Frame_Neccessary() const;
 
 	W3dVertexMaterialStruct *	Get_Vertex_Material(int vmat_index);
 	const char *					Get_Mapper_Args(int vmat_index, int stage);
 	W3dShaderStruct *				Get_Shader(int shader_index);
 	W3dMapClass *					Get_Texture(int texture_index);
+	const W3dFXShaderStruct&		Get_FX_Shader(int shader_index);
+	const FXShader::Parameter*		Get_FX_Shader_Constants(int shader_index);
+	int								Get_FX_Shader_Map_Channel(int shader_index, int channel_index);
+	const int*						Get_FX_Shader_Map_Channels(int shader_index);
 
 	/*
 	** Per-Pass Information.  These methods convert a material index and pass index pair into
@@ -193,6 +216,8 @@ public:
 	int								Get_Vertex_Material_Index(int mat_index,int pass);
 	int								Get_Shader_Index(int mat_index,int pass);
 	int								Get_Texture_Index(int mat_index,int pass,int stage);
+	int								Get_FX_Shader_Index(int mat_index,int pass);
+	bool							Is_FX_Shader_Material(int mat_index);
 	W3dVertexMaterialStruct *	Get_Vertex_Material(int mat_index,int pass);
 	const char *					Get_Mapper_Args(int mat_index,int pass,int stage);
 	W3dShaderStruct *				Get_Shader(int mat_index,int pass);
@@ -210,15 +235,19 @@ public:
 	const char *					Get_Vertex_Material_Name(int mat_index,int pass);
 	const char *					Get_Vertex_Material_Name(int vmat_index);
 
+	static unsigned long					Compute_Crc(const W3dVertexMaterialStruct & vmat,const char *mapper_args0,const char *mapper_args1);
+	static unsigned long					Compute_Crc(const W3dShaderStruct & shader);
+	static unsigned long					Compute_Crc(const W3dMapClass & map);
+	static unsigned long			Compute_Crc(const W3dFXShaderStruct & fxShader, const FXShader::Parameter* constants, const int* mapChannels);
+	static unsigned long			Compute_Parameter_Crc(const FXShader::Parameter& constant, unsigned long crc);
+	static unsigned long					Add_String_To_Crc(const char *str, unsigned long crc);
+
 private:
 
 	int								Add_Vertex_Material(W3dVertexMaterialStruct * vmat,const char *mapper_args0,const char *mapper_args1,int pass,const char * name);
 	int								Add_Shader(const W3dShaderStruct & shader,int pass);
 	int								Add_Texture(W3dMapClass * map,int pass,int stage);
-	unsigned long					Compute_Crc(const W3dVertexMaterialStruct & vmat,const char *mapper_args0,const char *mapper_args1);
-	unsigned long					Compute_Crc(const W3dShaderStruct & shader);
-	unsigned long					Compute_Crc(const W3dMapClass & map);
-	unsigned long					Add_String_To_Crc(const char *str, unsigned long crc);
+	int								Add_FX_Shader(const W3dFXShaderStruct& fxShader, const FXShader::Parameter* constants, const int* mapChannels, int pass);
 
 	/*
 	** MaterialRemapClass
@@ -239,6 +268,7 @@ private:
 		int		ShaderIdx[W3dMaterialClass::MAX_PASSES];
 		int		TextureIdx[W3dMaterialClass::MAX_PASSES][W3dMaterialClass::MAX_STAGES];
 		int		MapChannel[W3dMaterialClass::MAX_PASSES][W3dMaterialClass::MAX_STAGES];
+		int		FXShaderIdx[W3dMaterialClass::MAX_PASSES];
 	};
 
 	/*
@@ -277,6 +307,7 @@ private:
 	public:
 		ShadeClass & operator = (const ShadeClass & that) { Shader = that.Shader; Crc = that.Crc; return *this;}
 		bool operator != (const ShadeClass & that) { return !(*this == that); }
+#line 293
 		bool operator == (const ShadeClass & that) { assert(0); return false; }
 
 		W3dShaderStruct				Shader;
@@ -293,19 +324,35 @@ private:
 	public:
 		TexClass & operator = (const TexClass & that) { Map = that.Map; Crc = that.Crc; return *this; }
 		bool operator != (const TexClass & that) { return !(*this == that); }
+#line 309
 		bool operator == (const TexClass & that) { assert(0); return false; }
 
 		W3dMapClass						Map;
 		int								Crc;
 	};
 	
+	class FXShaderClass
+	{
+	public:
+		FXShaderClass & operator = (const FXShaderClass & that);
+		bool operator != (const FXShaderClass & that) { return !(*this == that); }
+#line 323
+		bool operator == (const FXShaderClass & that) { assert(0); return false; }
+
+		W3dFXShaderStruct				FXShader;
+		FXShader::Parameter				FXShaderConstants[W3dMaterialClass::MAX_FX_SHADER_CONSTANTS];
+		int								FXShaderMapChannels[W3dMaterialClass::MAX_FX_SHADER_TEXCOORDS];
+		int								Crc;
+	};
+
 	int																PassCount;
 	int																SortLevel;
+	bool													NeedsTangentFrame;
 	DynamicVectorClass < MaterialRemapClass >				MaterialRemaps;
 	DynamicVectorClass < ShadeClass >						Shaders;
 	DynamicVectorClass < VertMatClass >						VertexMaterials;
 	DynamicVectorClass < TexClass >							Textures;
-
+	DynamicVectorClass < FXShaderClass >					FXShaders;
 };
 
 

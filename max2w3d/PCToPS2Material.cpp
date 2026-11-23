@@ -85,7 +85,7 @@ void PCToPS2MaterialClass::BeginEditParams(Interface *ip,IUtil *iu)
 		if (meshlist) {
 			int i;
 
-			for (i = 0; i < meshlist->Num_Nodes(); i++) {
+			for (i = 0; i < (int)meshlist->Num_Nodes(); i++) {
 
 				Mtl	*nodemtl = ((*meshlist)[i])->GetMtl();
 
@@ -108,7 +108,7 @@ void PCToPS2MaterialClass::BeginEditParams(Interface *ip,IUtil *iu)
 				} else {
 
 					// Loop through all sub materials of the multi-material.
-					for (unsigned mi = 0; mi < nodemtl->NumSubMtls(); mi++) {
+					for (int mi = 0; mi < nodemtl->NumSubMtls(); mi++) {
 
 						// Only change those that are W3D materials.
 						if (nodemtl->GetSubMtl(mi)->ClassID() == GameMaterialClassID) {

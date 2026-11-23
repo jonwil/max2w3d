@@ -27,7 +27,6 @@
 #endif
 
 #include "always.h"
-#include "vector.h"
 
 struct _EXCEPTION_POINTERS;
 
@@ -49,19 +48,14 @@ struct _EXCEPTION_POINTERS;
 class ThreadClass
 {
 public:
-	typedef int (*ExceptionHandlerType)(int exception_code, struct _EXCEPTION_POINTERS *e_info);
-
-	ThreadClass(const char *name = NULL, ExceptionHandlerType exception_handler = NULL);
+	ThreadClass(const char *name = NULL);
 	virtual ~ThreadClass();
 
 	// Execute Thread_Function(). Note that only one instance can be executed at a time.
-	void Execute();
+	virtual void Execute();
 
 	// Thread priority 0 is normal, positive numbers are higher and normal and negative are lower.
 	void Set_Priority(int priority);
-
-	// Stop thread execution. Kill after ms milliseconds if not responding.
-	void Stop(unsigned ms=3000);
 
 	// Put current thread sleep for ms milliseconds (can be called from any thread, ThreadClass or other)
 	static void Sleep_Ms(unsigned ms=0);
@@ -81,12 +75,13 @@ public:
 	// Get info about a registered thread by it's index.
 	static int Get_Thread_By_Index(int index, char *name_ptr = NULL);
 
+	void Join(void);
+
 protected:
 
 	// User defined thread function. The thread function should check for "running" flag every now and then
 	// and exit the thread if running is false.
 	virtual void Thread_Function() = 0;
-	volatile bool running;
 
 	// Name of thread.
 	char ThreadName[64];
@@ -94,13 +89,13 @@ protected:
 	// ID of thread.
 	unsigned ThreadID;
 
-	// Exception handler for this thread.
-	ExceptionHandlerType ExceptionHandler;
-
 private:
-	static void __cdecl Internal_Thread_Function(void*);
-	volatile unsigned long handle;
+	static unsigned int __stdcall Internal_Thread_Function(void*);
+	unsigned long handle;
 	int thread_priority;
+
+	// Stop thread execution. Kill after ms milliseconds if not responding.
+	void Stop(unsigned ms=3000);
 };
 
 #endif

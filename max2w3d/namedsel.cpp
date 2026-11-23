@@ -58,6 +58,7 @@ void NamedSelSetList::Append_Set(BitArray & nset,TSTR & setname)
 	TSTR * name = new TSTR(setname);
 	Names.Append(1,&name);
 
+#line 43
 	assert(Names.Count() == Sets.Count());
 }
 
@@ -69,6 +70,7 @@ void NamedSelSetList::Delete_Set(int i)
 	delete Names[i];
 	Names.Delete(i,1);
 
+#line 54
 	assert(Names.Count() == Sets.Count());
 }
 
@@ -121,6 +123,7 @@ int NamedSelSetList::Find_Set(TSTR &setname)
 
 IOResult NamedSelSetList::Save(ISave *isave)
 {
+#line 106
 	assert(Sets.Count() == Names.Count());
 
 	for (int i=0; i<Sets.Count(); i++) {
@@ -155,6 +158,7 @@ IOResult NamedSelSetList::Load(ILoad *iload)
 				break;
 			
 			default:
+#line 140
 				assert(0);
 				break;
 		}
@@ -198,6 +202,7 @@ IOResult NamedSelSetList::Load_Set(ILoad * iload)
 		if (res != IO_OK) return res;
 	}
 
+#line 183
 	assert(gotset && gotname);
 	Append_Set(set,TSTR(name));
 	

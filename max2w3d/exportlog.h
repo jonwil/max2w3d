@@ -55,6 +55,9 @@ public:
    static void	printf(char *, ...);
 	static void rprintf(char *, ...);
 	static void	updatebar(float position, float total);
+
+	static void Add_Vertices(int count);
+	static void Display_Vertex_Count(void);
 };
 
 

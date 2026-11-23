@@ -1,6 +1,6 @@
 /*
-**	max2w3d
-**	Copyright 2027 Jonathan Wilson
+**	Command & Conquer Renegade(tm)
+**	Copyright 2025 Electronic Arts Inc.
 **
 **	This program is free software: you can redistribute it and/or modify
 **	it under the terms of the GNU General Public License as published by

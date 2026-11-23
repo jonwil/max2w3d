@@ -45,20 +45,74 @@
 
 #include "stdafx.h"
 #include <MaxScrpt.h>
+#include <MAXObj.h>
 #include <Arrays.h>
 #include <Strings.h>
 #include <definsfn.h>
 
 #include "util.h"
+#include "w3dappdata.h"
 #include "InputDlg.h"
 
 
 /*
 ** Let MAXScript know we're implementing new built-in functions.
 */
+def_visible_primitive(run_shader_compiler,			"wwRunShaderCompiler");
 def_visible_primitive(get_absolute_path,	"wwGetAbsolutePath");
 def_visible_primitive(input_box,				"wwInputBox");
+def_visible_primitive(ww_is_export_geometry,		"wwIsExportGeometry");
+def_visible_primitive(ww_is_export_transform,	"wwIsExportTransform");
+def_visible_primitive(ww_is_export_mesh,			"wwIsExportMesh");
 
+
+Value * run_shader_compiler_cf (Value **arg_list, int count)
+{
+	check_arg_count("wwRunShaderCompiler", 1, count);
+	type_check(arg_list[0], String, "Run directory");
+
+	char runDir[_MAX_PATH];
+	strcpy(runDir, arg_list[0]->to_string());
+	strcat(runDir, "\\");
+
+	char cmdLine[_MAX_PATH];
+	strcpy(cmdLine, runDir);
+	strcat(cmdLine, "ShaderAssetBuilder.exe -3dsmax");
+
+	{
+		PROCESS_INFORMATION pi;
+		STARTUPINFO si;
+		memset(&si, 0, sizeof(si));
+		si.cb = sizeof(si);
+
+		if (CreateProcess(NULL,
+			cmdLine,
+			NULL, NULL, FALSE,
+			CREATE_NEW_CONSOLE,
+			NULL, runDir, &si, &pi))
+		{
+			WaitForSingleObject(pi.hProcess,INFINITE);
+
+			DWORD exitCode;
+			if( GetExitCodeProcess(pi.hProcess, &exitCode) )
+			{
+				if( exitCode != 0 )
+				{
+					return &false_value;
+				}
+			}
+			CloseHandle(pi.hProcess);
+			CloseHandle(pi.hThread);
+
+		}
+		else
+		{
+			return &false_value;
+		}
+	}
+
+	return &true_value;
+}
 
 /***********************************************************************************************
  * get_absolute_path_cf -- Returns the absolute path based on a relative one.                  *
@@ -140,3 +194,38 @@ Value * input_box_cf (Value **arg_list, int count)
 	return_value(vl.val);
 }
 
+Value * ww_is_export_geometry_cf(Value **arg_list, int count)
+{
+	if ((count == 1) && (arg_list[0]->is_kind_of(class_tag(MAXNode))) ) {
+		INode * node = (INode *)(arg_list[0]);
+		
+		if (node && Is_Geometry(node)) {
+			return &true_value;
+		}
+	}
+	return &false_value;
+}
+
+Value * ww_is_export_transform_cf(Value **arg_list, int count)
+{
+	if ((count == 1) && (arg_list[0]->is_kind_of(class_tag(MAXNode))) ) {
+		INode * node = (INode *)(arg_list[0]);
+		
+		if (node && Is_Bone(node)) {
+			return &true_value;
+		}
+	}
+	return &false_value;
+}
+
+Value * ww_is_export_mesh_cf(Value **arg_list, int count)
+{
+	if ((count == 1) && (arg_list[0]->is_kind_of(class_tag(MAXNode))) ) {
+		INode * node = arg_list[0]->to_node();
+		
+		if (node && Is_Normal_Mesh(node)) {
+			return &true_value;
+		}
+	}
+	return &false_value;
+}

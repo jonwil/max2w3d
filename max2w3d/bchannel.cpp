@@ -40,8 +40,7 @@
 #include "logdlg.h"
 #include "exportlog.h"
 
-
-BitChannelClass::BitChannelClass
+MaxBitChannelClass::MaxBitChannelClass
 (
 	uint32 id,
 	int maxframes,
@@ -63,14 +62,14 @@ BitChannelClass::BitChannelClass
 	End = 0;
 }
 
-BitChannelClass::~BitChannelClass(void)
+MaxBitChannelClass::~MaxBitChannelClass(void)
 {
 }
 
-void BitChannelClass::Set_Bit(int frameidx,bool bit)
+void MaxBitChannelClass::Set_Bit(int frameidx,bool bit)
 {
-	assert(frameidx >= 0);
-	assert(frameidx < MaxFrames);
+	DASSERT(frameidx >= 0);
+	DASSERT(frameidx < MaxFrames);
 
 	Data[frameidx] = bit; 
 
@@ -79,7 +78,7 @@ void BitChannelClass::Set_Bit(int frameidx,bool bit)
 	}
 }
 
-void BitChannelClass::Set_Bits(BooleanVectorClass & bits)
+void MaxBitChannelClass::Set_Bits(BooleanVectorClass & bits)
 {
 	for (int i=0; i<bits.Length(); i++) {
 		Set_Bit(i,bits[i]);
@@ -87,16 +86,16 @@ void BitChannelClass::Set_Bits(BooleanVectorClass & bits)
 }
 
 
-bool BitChannelClass::Get_Bit(int frameidx)
+bool MaxBitChannelClass::Get_Bit(int frameidx)
 {
-	assert(frameidx >= 0);
-	assert(frameidx < MaxFrames);
+	DASSERT(frameidx >= 0);
+	DASSERT(frameidx < MaxFrames);
 
 	return Data[frameidx];
 }
 
 
-bool BitChannelClass::Save(ChunkSaveClass & csave, bool compress)
+bool MaxBitChannelClass::Save(ChunkSaveClass & csave, bool compress)
 {
 	if (IsEmpty) return true;
 	
@@ -138,7 +137,7 @@ bool BitChannelClass::Save(ChunkSaveClass & csave, bool compress)
     
     // Compress the new structure
     
-    BitChannelClass::compress( chn );			
+    MaxBitChannelClass::compress( chn );			
     
 	 float originalchannelsize = channelsize;
 
@@ -176,7 +175,7 @@ bool BitChannelClass::Save(ChunkSaveClass & csave, bool compress)
 		compute_range();
 
 		int numbits = End - Begin + 1;
-		assert(numbits > 0);
+		DASSERT(numbits > 0);
 		int numbytes = (numbits + 7) / 8;
 
 		unsigned int channelsize = sizeof(W3dBitChannelStruct);
@@ -218,12 +217,12 @@ bool BitChannelClass::Save(ChunkSaveClass & csave, bool compress)
 }
 
 
-bool BitChannelClass::is_default(bool bit)
+bool MaxBitChannelClass::is_default(bool bit)
 {
 	return (bit == DefaultVal);
 }
 
-void BitChannelClass::compute_range(void)
+void MaxBitChannelClass::compute_range(void)
 {
 	Begin = 0;
 	while ((Begin < MaxFrames) && (is_default(Get_Bit(Begin)))) {
@@ -244,11 +243,11 @@ void BitChannelClass::compute_range(void)
 //      
 #define PACKETS_ALL_USEFUL (0xFFFFFFFF)
 //
-uint32 BitChannelClass::find_useless_packet(W3dTimeCodedBitChannelStruct * c)
+uint32 MaxBitChannelClass::find_useless_packet(W3dTimeCodedBitChannelStruct * c)
 {												
 	
-  assert( c );	// make sure pointer exists
-  assert( c->NumTimeCodes );	// make sure some packets exist
+  DASSERT( c );	// make sure pointer exists
+  DASSERT( c->NumTimeCodes );	// make sure some packets exist
                        
   	if (c->NumTimeCodes > 2)  {
   						 
@@ -270,10 +269,10 @@ uint32 BitChannelClass::find_useless_packet(W3dTimeCodedBitChannelStruct * c)
 //
 //  Remove a packet from a W3dTimeCodedBitChannelStruct
 //
-void BitChannelClass::remove_packet(W3dTimeCodedBitChannelStruct * c, uint32 packet_idx)
+void MaxBitChannelClass::remove_packet(W3dTimeCodedBitChannelStruct * c, uint32 packet_idx)
 {												
-	assert( c );
-  assert( c->NumTimeCodes > 1 );
+	DASSERT( c );
+  DASSERT( c->NumTimeCodes > 1 );
 	
   uint32 packet_size = 1;
   uint32 packet_len  = packet_size * sizeof(uint32);
@@ -300,7 +299,7 @@ void BitChannelClass::remove_packet(W3dTimeCodedBitChannelStruct * c, uint32 pac
 //  Take a non-compressed TimeCoded Bit Channel
 //  and compress the packets
 //
-void BitChannelClass::compress(W3dTimeCodedBitChannelStruct * c)
+void MaxBitChannelClass::compress(W3dTimeCodedBitChannelStruct * c)
 {			
 	while(1) {
 		

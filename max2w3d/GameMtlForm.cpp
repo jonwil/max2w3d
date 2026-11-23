@@ -89,6 +89,7 @@ GameMtlFormClass::GameMtlFormClass
  *=============================================================================================*/
 void GameMtlFormClass::SetThing(ReferenceTarget * target)
 {
+#line 74
 	assert (target->SuperClassID()==MATERIAL_CLASS_ID);
 	assert (target->ClassID()==GameMaterialClassID);
 

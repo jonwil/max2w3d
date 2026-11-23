@@ -57,12 +57,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include <assert.h>
+#include <d3dx9math.h>
 
 #define SLERP_EPSILON		0.001
 
 static int _nxt[3] = { 1 , 2 , 0 };
 
+bool g_SlerpUseFpuCodePath;
 
 // ------------------------------------------------------------
 // 	local functions
@@ -233,6 +234,38 @@ Quaternion Axis_To_Quat(const Vector3 &a, float phi)
 	q[3] =  WWMath::Cos(phi / 2.0f);
 
 	return q;
+}
+
+void Faster_NormalizedLerp(Quaternion &result, const Quaternion &a, const Quaternion &b, float alpha)
+{
+	float dot = a.X * b.X + a.Z * b.Z + a.Y * b.Y + a.W * b.W;
+	float beta = 1.0f - alpha;
+	
+	if (dot < 0.0f)
+	{
+		result.X = beta * a.X - alpha * b.X;
+		result.Y = beta * a.Y - alpha * b.Y;
+		result.Z = beta * a.Z - alpha * b.Z;
+		result.W = beta * a.W - alpha * b.W;
+	}
+	else
+	{
+		result.X = beta * a.X + alpha * b.X;
+		result.Y = beta * a.Y + alpha * b.Y;
+		result.Z = beta * a.Z + alpha * b.Z;
+		result.W = beta * a.W + alpha * b.W;
+	}
+	
+	float length = result.X * result.X + result.Y * result.Y + result.Z * result.Z + result.W * result.W;
+
+	if (0.0f != length)
+	{
+		float scale = WWMath::Inv_Sqrt(length);
+		result.X *= scale;
+		result.Y *= scale;
+		result.Z *= scale;
+		result.W *= scale;
+	}
 }
 
 /*********************************************************************************************** 
@@ -440,6 +473,12 @@ no_negative:
 #else
 void __cdecl Fast_Slerp(Quaternion& res, const Quaternion & p,const Quaternion & q,float alpha)
 {		
+	if (!g_SlerpUseFpuCodePath)
+	{
+		D3DXQuaternionSlerp((D3DXQUATERNION *)&res, (D3DXQUATERNION *)&p, (D3DXQUATERNION *)&q, alpha);
+		return;
+	}
+
 	float beta;			// complementary interploation parameter
 	float theta;		// angle between p and q
 	float cos_t; 		// sine, cosine of theta
@@ -546,7 +585,7 @@ void Slerp_Setup(const Quaternion & p,const Quaternion & q,SlerpInfoStruct * sle
 {
 	float cos_t;
 	
-	assert(slerpinfo != NULL);
+	DASSERT(slerpinfo != NULL);
 
 	// cos theta = dot product of p and q
 	cos_t = p.X * q.X + p.Y * q.Y + p.Z * q.Z + p.W * q.W;
@@ -671,7 +710,7 @@ Quaternion Build_Quaternion(const Matrix3D & mat)
 	
 	if (tr > 0.0f) {
 
-		s = sqrt(tr + 1.0);
+		s = sqrt(tr + 1.0f);
 		q[3] = s * 0.5;
 		s = 0.5 / s;
 
@@ -747,7 +786,7 @@ Quaternion Build_Quaternion(const Matrix3x3 & mat)
 	return q;
 }
 
-Quaternion Build_Quaternion(const Matrix4 & mat)
+Quaternion Build_Quaternion(const Matrix4x4 & mat)
 {
 	float tr,s;
 	int i,j,k;
@@ -802,7 +841,7 @@ Quaternion Build_Quaternion(const Matrix4 & mat)
  * HISTORY:                                                                                    * 
  *   02/28/1997 GH  : Created.                                                                 * 
  *=============================================================================================*/
-Matrix3x3	Build_Matrix3(const Quaternion & q)
+Matrix3x3 Build_Matrix3(const Quaternion & q)
 {
 	Matrix3x3 m;
 
@@ -821,32 +860,9 @@ Matrix3x3	Build_Matrix3(const Quaternion & q)
 	return m;
 }
 
-Matrix3D Build_Matrix3D(const Quaternion & q)
+Matrix4x4 Build_Matrix4(const Quaternion & q)
 {
-	Matrix3D m;
-
-	// initialize the rotation sub-matrix
-	m[0][0] = (float)(1.0 - 2.0 * (q[1] * q[1] + q[2] * q[2]));
-	m[0][1] = (float)(2.0 * (q[0] * q[1] - q[2] * q[3]));
-	m[0][2] = (float)(2.0 * (q[2] * q[0] + q[1] * q[3]));
-
-	m[1][0] = (float)(2.0 * (q[0] * q[1] + q[2] * q[3]));
-	m[1][1] = (float)(1.0 - 2.0f * (q[2] * q[2] + q[0] * q[0]));
-	m[1][2] = (float)(2.0 * (q[1] * q[2] - q[0] * q[3]));
-
-	m[2][0] = (float)(2.0 * (q[2] * q[0] - q[1] * q[3]));
-	m[2][1] = (float)(2.0 * (q[1] * q[2] + q[0] * q[3]));
-	m[2][2] =(float)(1.0 - 2.0 * (q[1] * q[1] + q[0] * q[0]));
-
-	// no translation
-	m[0][3] = m[1][3] = m[2][3] = 0.0f;
-
-	return m;
-}
-
-Matrix4 Build_Matrix4(const Quaternion & q)
-{
-	Matrix4 m;
+	Matrix4x4 m;
 
 	// initialize the rotation sub-matrix
 	m[0][0] = (float)(1.0 - 2.0 * (q[1] * q[1] + q[2] * q[2]));

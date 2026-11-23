@@ -87,6 +87,7 @@ public:
 	void	Normalize(void);
 	WWINLINE float	Length(void) const;
 	WWINLINE float Length2(void) const;
+	WWINLINE float Length2NoW(void) const;
 
 	// unary operators
 	WWINLINE Vector4 operator-() const { return(Vector4(-X,-Y,-Z,-W)); } 
@@ -327,6 +328,10 @@ WWINLINE float Vector4::Length2() const
 	return X*X + Y*Y + Z*Z + W*W;
 }
 
+WWINLINE float Vector4::Length2NoW() const
+{
+	return X*X + Y*Y + Z*Z;
+}
 
 /*********************************************************************************************** 
  * Swap -- swap two Vector4's                                                                  * 

@@ -58,6 +58,7 @@ ExportAllDlg::ExportAllDlg (Interface *max_interface)
 	m_Directory[0] = '\0';
 	m_Recursive = TRUE;
 	m_hWnd = NULL;
+#line 43
 	assert(max_interface != NULL);
 	m_MaxInterface = max_interface;
 }
@@ -162,6 +163,7 @@ void ExportAllDlg::OnInitDialog (void)
 
 	// Set the default directory.
 	HWND edit = GetDlgItem(m_hWnd, IDC_DIRECTORY);
+#line 147
 	assert(edit != NULL);
 	SetWindowText(edit, m_Directory);
 }
@@ -184,6 +186,7 @@ void ExportAllDlg::OnBrowse()
 		if (SHGetPathFromIDList(il, folder_name))
 		{
 			HWND edit = GetDlgItem(m_hWnd, IDC_DIRECTORY);
+#line 169
 			assert(edit != NULL);
 			SetWindowText(edit, folder_name);
 		}
@@ -199,6 +202,7 @@ BOOL ExportAllDlg::OnOK (void)
 	// freak on the user.
 	char	dir[_MAX_PATH];
 	HWND	edit = GetDlgItem(m_hWnd, IDC_DIRECTORY);
+#line 184
 	assert(edit != NULL);
 	if (GetWindowText(edit, dir, sizeof(dir)) == 0)
 	{

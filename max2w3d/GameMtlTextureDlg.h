@@ -80,6 +80,8 @@ private:
 	ICustButton *		Stage1AlphaBitmapButton;
 	ICustButton *		Stage0DisplayButton;
 	ICustButton *		Stage1DisplayButton;
+	HWND	m_hWnd;
+	HWND	m_toolTipControl;
 };
 
 

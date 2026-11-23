@@ -39,11 +39,11 @@
 #ifndef VXLDBG_H
 #define VXLDBG_H
 
+#include <Max.h>
+
 #ifndef ALWAYS_H
 #include "always.h"
 #endif
-
-#include <Max.h>
 
 #ifndef SIMPDIB_H
 #include "simpdib.h"

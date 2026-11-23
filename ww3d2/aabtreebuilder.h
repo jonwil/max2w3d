@@ -49,12 +49,13 @@
 #include "vector3i.h"
 #include "aaplane.h"
 #include "bittype.h"
-#include "meshgeometry.h"
 #include <float.h>
+#include <new>
 
 class AABTreeClass;
 class ChunkSaveClass;
 struct W3dMeshAABTreeNode;
+typedef Vector3i16 TriIndex;
 
 /*
 ** AABTreeBuilderClass
@@ -70,6 +71,7 @@ public:
 	~AABTreeBuilderClass(void);
 
 	void					Build_AABTree(int polycount,TriIndex * polys,int vertcount,Vector3 * verts);
+	void					Build_AABTree(int polycount,Vector3i * polys,int vertcount,Vector3 * verts);
 	void					Export(ChunkSaveClass & csave);
 	
 	int					Node_Count(void);

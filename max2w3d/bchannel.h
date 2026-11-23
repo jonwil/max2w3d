@@ -60,12 +60,12 @@
 
 class LogDataDialogClass;
 
-class BitChannelClass
+class MaxBitChannelClass
 {
 public:
 
-	BitChannelClass(uint32 id,int maxframes,uint32 chntype,bool def_val);
-	~BitChannelClass(void);
+	MaxBitChannelClass(uint32 id,int maxframes,uint32 chntype,bool def_val);
+	~MaxBitChannelClass(void);
 
 	void		Set_Bit(int framenumber,bool bit);
 	void		Set_Bits(BooleanVectorClass & bits);

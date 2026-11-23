@@ -1,5 +1,5 @@
 /*
-**	Command & Conquer Renegade(tm)
+**	Command & Conquer Generals Zero Hour(tm)
 **	Copyright 2025 Electronic Arts Inc.
 **
 **	This program is free software: you can redistribute it and/or modify
@@ -36,7 +36,6 @@
 
 #include "wwstring.h"
 #include "win.h"
-#include "wwmemlog.h"
 #include "mutex.h"
 #include <stdio.h>
 
@@ -66,8 +65,6 @@ unsigned StringClass::ReservedMask=0;
 void
 StringClass::Get_String (int length, bool is_temp)
 {
-	WWMEMLOG(MEM_STRINGS);
-
 	if (!is_temp && length == 0) {
 		m_Buffer = m_EmptyString;
 		return;
@@ -137,8 +134,6 @@ StringClass::Get_String (int length, bool is_temp)
 void
 StringClass::Resize (int new_len)
 {
-	WWMEMLOG(MEM_STRINGS);
-
 	int allocated_len = Get_Allocated_Length ();
 	if (new_len > allocated_len) {
 
@@ -167,8 +162,6 @@ StringClass::Resize (int new_len)
 void
 StringClass::Uninitialised_Grow (int new_len)
 {
-	WWMEMLOG(MEM_STRINGS);
-
 	int allocated_len = Get_Allocated_Length ();
 	if (new_len > allocated_len) {
 		
@@ -308,6 +301,7 @@ StringClass::Format (const TCHAR *format, ...)
 void
 StringClass::Release_Resources (void)
 {
+	Free_String();
 }
 
 

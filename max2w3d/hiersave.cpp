@@ -69,6 +69,7 @@
 #include "errclass.h"
 #include "exportlog.h"
 #include "resource.h"
+#include <new>
 
 bool HierarchySaveClass::TerrainModeEnabled = false;
 extern HINSTANCE					AppInstance;
@@ -92,6 +93,7 @@ extern HINSTANCE					AppInstance;
  * HISTORY:                                                                                    * 
  *   10/26/1997 GH  : Created.                                                                 * 
  *=============================================================================================*/
+
 HierarchySaveClass::HierarchySaveClass
 (
 	INode * root,
@@ -119,6 +121,7 @@ HierarchySaveClass::HierarchySaveClass
 	** Build our tree from the given tree of nodes
 	*/
 	int rootidx = add_node(NULL,-1);
+#line 104
  	assert(rootidx == 0);
 	add_tree(root,rootidx);
 
@@ -173,6 +176,7 @@ HierarchySaveClass::HierarchySaveClass
 	** Build the tree with all leaves of all of the nodes given
 	*/
 	int rootidx = add_node(NULL,-1);
+#line 158
  	assert(rootidx == 0);
 
 	for (unsigned int i = 0; i < rootlist->Num_Nodes(); i++) {
@@ -241,6 +245,28 @@ void HierarchySaveClass::Free(void)
 	Node.Clear();
 }
 
+float HierarchySaveClass::Get_Node_Visibility(int nodeidx) const
+{
+	float tv=1.0f;
+
+	int idx = nodeidx;
+
+	while (idx != -1) {
+		tv = tv * get_relative_visibility(idx);
+		idx = Node[idx].Pivot.ParentIdx;
+	}
+
+	return tv;
+}
+
+float HierarchySaveClass::get_relative_visibility(int nodeidx) const
+{
+#line 267
+	assert(nodeidx >= 0);
+	assert(nodeidx < CurNode);
+
+	return Node[nodeidx].MaxNode->GetVisibility(CurTime);
+}
 
 /*********************************************************************************************** 
  * HierarchySaveClass::Get_Node_Transform -- returns the transformation matrix of specified no * 
@@ -283,6 +309,7 @@ Matrix3 HierarchySaveClass::Get_Node_Transform(int nodeidx) const
  *=============================================================================================*/
 Matrix3 HierarchySaveClass::get_relative_transform(int nodeidx) const
 {
+#line 314
 	assert(nodeidx >= 0);
 	assert(nodeidx < CurNode);
 
@@ -343,6 +370,7 @@ const char * HierarchySaveClass::Get_Name(void) const
  *=============================================================================================*/
 INode * HierarchySaveClass::Get_Node(int node) const
 {
+#line 374
 	assert(node >= 0);
 	assert(node < CurNode);
 
@@ -363,6 +391,7 @@ INode * HierarchySaveClass::Get_Node(int node) const
  *=============================================================================================*/
 const char * HierarchySaveClass::Get_Node_Name(int node) const
 {
+#line 394
 	assert(node >= 0);
 	assert(node < CurNode);
 
@@ -454,6 +483,7 @@ void HierarchySaveClass::Get_Export_Coordinate_System
 			** Nope, try the next parent
 			*/
 			pbone = pbone->GetParentNode();
+#line 485
 			assert(pbone != NULL);
 
 #if 0
@@ -479,6 +509,20 @@ void HierarchySaveClass::Get_Export_Coordinate_System
 	if (set_transform != NULL) {
 		*set_transform = Get_Fixup_Transform(boneidx) * pbone->GetNodeTM(CurTime);
 	}
+}
+
+int HierarchySaveClass::Get_Bone_Index_For_INode(INode * node)
+{
+	char w3dname[W3D_NAME_LEN];
+	Set_W3D_Name(w3dname,node->GetName());
+	int bindex = Find_Named_Node(w3dname);
+
+	if (bindex == -1)
+	{
+		bindex = 0;
+	}
+
+	return bindex;
 }
 
 /*********************************************************************************************** 
@@ -687,6 +731,7 @@ int HierarchySaveClass::add_node(INode * node,int pidx)
 	**
 	** Note that if FixupType is not "NONE", FixupTree must be NULL,
 	*/
+#line 747
 	assert(!((FixupTree != NULL) && (FixupType != MATRIX_FIXUP_NONE)));
 
 	if (FixupTree != NULL) {
@@ -750,12 +795,14 @@ int HierarchySaveClass::add_node(INode * node,int pidx)
 	** Compute the Euler angles and set them.
 	*/
 	Matrix3 rotmat;
-	//rot.MakeMatrix(rotmat);
-	//EulerAnglesClass eangs(rotmat,EulerOrderXYZr);
+	rot.MakeMatrix(rotmat);
+	Matrix3D wwmatrix;
+	Convert_Max_Matrix3_To_Westwood_Matrix3D(rotmat,&wwmatrix);
+	EulerAnglesClass eangs(wwmatrix,EulerOrderXYZr);
 
-	//Node[CurNode].Pivot.EulerAngles.X = eangs.Get_Angle(0);
-	//Node[CurNode].Pivot.EulerAngles.Y = eangs.Get_Angle(1);
-	//Node[CurNode].Pivot.EulerAngles.Z = eangs.Get_Angle(2);
+	Node[CurNode].Pivot.EulerAngles.X = eangs.Get_Angle(0);
+	Node[CurNode].Pivot.EulerAngles.Y = eangs.Get_Angle(1);
+	Node[CurNode].Pivot.EulerAngles.Z = eangs.Get_Angle(2);
 
 	return CurNode++;
 }
@@ -774,6 +821,7 @@ int HierarchySaveClass::add_node(INode * node,int pidx)
  *=============================================================================================*/
 Matrix3 HierarchySaveClass::Get_Fixup_Transform(int node) const
 {
+#line 838
 	assert(node >= 0);
 	assert(node < CurNode);
 

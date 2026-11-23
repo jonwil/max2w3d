@@ -39,12 +39,11 @@
 #ifndef MOTION_H
 #define MOTION_H
 
+#include <Max.h>
 
 #ifndef ALWAYS_H
 #include "always.h"
 #endif
-
-#include <Max.h>
 
 #ifndef HIERSAVE_H
 #include "hiersave.h"
@@ -134,6 +133,7 @@ private:
 	
 	// Visibility bits, one bit per node per frame
 	BooleanVectorClass *		VisData;
+	VectorClass<float> *		VisDataF;
 
 	// Movement bits, one bit per node per frame, to designate a movement as interpolated, or not
 	BooleanVectorClass *		BinMoveData;
@@ -148,8 +148,8 @@ private:
 	Matrix3		get_motion_matrix(int node,int frame);
 	void			set_eulers(int node,int frame,float x,float y,float z);
 	Point3		get_eulers(int node,int frame);
-	void			set_visibility(int node,int frame,bool visible);
-	bool			get_visibility(int node,int frame);
+	void			set_visibility(int node,int frame,bool visible,float visibility);
+	bool			get_visibility(int node,int frame,float &visibility);
 	void			set_binary_movement(int node,int frame,bool visible);
 	bool			get_binary_movement(int node,int frame);
 

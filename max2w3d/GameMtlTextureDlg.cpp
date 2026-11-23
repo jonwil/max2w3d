@@ -44,7 +44,6 @@
 
 
 
-
 #include "stdafx.h"
 #include "GameMtlTextureDlg.h"
 #include "GameMtl.h"
@@ -53,6 +52,7 @@
 #include <Max.h>
 #include <bmmlib.h>
 #include <stdmat.h>
+#include "util.h"
 
 
 /***********************************************************************************************
@@ -95,14 +95,23 @@ GameMtlTextureDlg::GameMtlTextureDlg
 	Stage1DisplayButton = NULL;
 
 	if (mtl->Get_Shader_Type() == GameMtl::STE_PC_SHADER) {
-		Create_Form(parent,IDD_GAMEMTL_TEXTURES);
+		m_hWnd=Create_Form(parent,IDD_GAMEMTL_TEXTURES);
+		m_toolTipControl=CreateControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE0_ENABLE));
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE0_BUTTON), m_toolTipControl);
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE0_DISPLAY_BUTTON), m_toolTipControl);
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE0_CLAMP_U_BUTTON), m_toolTipControl);
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE0_CLAMP_V_BUTTON), m_toolTipControl);
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE0_NOLOD_BUTTON), m_toolTipControl);
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE1_ENABLE), m_toolTipControl);
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE1_BUTTON), m_toolTipControl);
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE1_DISPLAY_BUTTON), m_toolTipControl);
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE1_CLAMP_U_BUTTON), m_toolTipControl);
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE1_CLAMP_V_BUTTON), m_toolTipControl);
+		AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE1_NOLOD_BUTTON), m_toolTipControl);
 	} else {
-		// Use the PS2 dialog.  It is the same but it disables some functions that aren't
-		// supported yet.
 		Create_Form(parent,IDD_GAMEMTL_PS2_TEXTURES);
 	}
 }
-
 
 /***********************************************************************************************
  * GameMtlTextureDlg::~GameMtlTextureDlg -- destructor                                         *
@@ -118,6 +127,7 @@ GameMtlTextureDlg::GameMtlTextureDlg
  *=============================================================================================*/
 GameMtlTextureDlg::~GameMtlTextureDlg()
 {
+#line 118
 	assert(Stage0FramesSpin && Stage1FramesSpin && Stage0RateSpin && Stage1RateSpin);
 	ReleaseISpinner(Stage0FramesSpin);
 	ReleaseISpinner(Stage1FramesSpin);
@@ -480,6 +490,59 @@ BOOL GameMtlTextureDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, 
 			}
 			break;
 		}
+		case WM_NOTIFY:
+		{
+			LPTOOLTIPTEXT lpttt; 
+			int idCtrl; 
+ 
+			if ((((LPNMHDR) lparam)->code) == TTN_NEEDTEXT)
+			{ 
+				idCtrl = GetDlgCtrlID((HWND) ((LPNMHDR) lparam)->idFrom); 
+				lpttt = (LPTOOLTIPTEXT) lparam;
+
+				switch (idCtrl)
+				{
+					case IDC_STAGE0_ENABLE:
+						lpttt->lpszText = "Activates primary texture.";
+						break;
+					case IDC_STAGE0_BUTTON:
+						lpttt->lpszText = "Press to select primary texture.";
+						break;
+					case IDC_STAGE0_DISPLAY_BUTTON:
+						lpttt->lpszText = "Show map in viewport.";
+						break;
+					case IDC_STAGE0_CLAMP_U_BUTTON:
+						lpttt->lpszText = "Stretches the outer texture edge in the U direction. Useful to blend seams.";
+						break;
+					case IDC_STAGE0_CLAMP_V_BUTTON:
+						lpttt->lpszText = "Stretches the outer texture edge in the V direction. Useful to blend seams.";
+						break;
+					case IDC_STAGE0_NOLOD_BUTTON:
+						lpttt->lpszText = "Turns off automatic video card MIP maps. Usually always unselected.";
+						break;
+					case IDC_STAGE1_ENABLE:
+						lpttt->lpszText = "Activates detail texture.";
+						break;
+					case IDC_STAGE1_BUTTON:
+						lpttt->lpszText = "Press to select detail texture.";
+						break;
+					case IDC_STAGE1_DISPLAY_BUTTON:
+						lpttt->lpszText = "Show map in viewport.";
+						break;
+					case IDC_STAGE1_CLAMP_U_BUTTON:
+						lpttt->lpszText = "Stretches the outer texture edge in the U direction. Useful to blend seams.";
+						break;
+					case IDC_STAGE1_CLAMP_V_BUTTON:
+						lpttt->lpszText = "Stretches the outer texture edge in the V direction. Useful to blend seams.";
+						break;
+					case IDC_STAGE1_NOLOD_BUTTON:
+						lpttt->lpszText = "Turns off automatic video card MIP maps. Usually always unselected.";
+						break;
+				}
+			}
+			break;
+		}
+
 	}
 
 	return FALSE;
@@ -501,6 +564,7 @@ BOOL GameMtlTextureDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, 
 void GameMtlTextureDlg::ReloadDialog(void)
 {
 	DebugPrint("GameMtlTextureDlg::ReloadDialog\n");
+#line 555
 	assert(Stage0FramesSpin && Stage1FramesSpin && Stage0RateSpin && Stage1RateSpin);
 	Stage0FramesSpin->SetValue(TheMtl->Get_Texture_Frame_Count(PassIndex,0),FALSE);
 	Stage1FramesSpin->SetValue(TheMtl->Get_Texture_Frame_Count(PassIndex,1),FALSE);
@@ -582,6 +646,7 @@ void GameMtlTextureDlg::ActivateDlg(BOOL onOff)
  *=============================================================================================*/
 void GameMtlTextureDlg::Enable_Stage(int stage,BOOL onoff)
 {
+#line 636
 	assert((stage >= 0) && (stage < W3dMaterialClass::MAX_STAGES));
 	TheMtl->Set_Texture_Enable(PassIndex,stage,(onoff == TRUE ? true : false));
 		

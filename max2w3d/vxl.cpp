@@ -91,6 +91,7 @@ VoxelClass::VoxelClass
 	// assert that none of the dimensions
 	// were too big.  (if this happened, VoxelData is going
 	// to be a *HUMONGOUS* amount of memory...)
+#line 76
 	assert(XDim < 256);
 	assert(YDim < 256);
 	assert(ZDim < 256);

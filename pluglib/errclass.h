@@ -37,7 +37,6 @@
 
 #ifndef ERRCLASS_H
 #define ERRCLASS_H
-
 #include <stdarg.h>
 
 
@@ -59,6 +58,7 @@ inline ErrorClass::ErrorClass(char * format,...)
 	char tmp[1024];
 	va_start(va,format);
 	vsprintf(tmp,format,va);
+#line 44
 	assert(strlen(tmp) < 1024);
 	va_end(va);
 	error_message = strdup(tmp);

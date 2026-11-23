@@ -312,7 +312,7 @@ bool HLodSaveClass::save_header (ChunkSaveClass &csave)
  *=============================================================================================*/
 bool HLodSaveClass::save_lod_arrays(ChunkSaveClass &csave)
 {
-	for (int i = 0; i < header.LodCount; i++)
+	for (int i = 0; i < (int)header.LodCount; i++)
 	{
 		if (!csave.Begin_Chunk(W3D_CHUNK_HLOD_LOD_ARRAY))
 			return false;

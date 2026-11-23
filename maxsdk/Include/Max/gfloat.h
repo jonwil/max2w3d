@@ -38,6 +38,7 @@ inline void SinCos (float angle, float *sine, float *cosine)
 #endif
 }
 
+/*
 inline float Sin(float angle)
 {
 #ifdef _M_IX86
@@ -59,6 +60,7 @@ inline float Cos(float angle)
 	return (float)cos((double)angle);
 #endif
 }
+*/
 
 inline float Sqrt(float arg)
 {

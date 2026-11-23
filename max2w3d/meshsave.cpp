@@ -59,10 +59,11 @@
 
 
 #include "stdafx.h"
-#include "meshsave.h"
 #include <Max.h>
+#include "meshsave.h"
 #include <stdmat.h>
 #include <modstack.h>
+#include <MeshNormalSpec.h>
 #include "gamemtl.h"
 #include "errclass.h"
 #include "vxl.h"
@@ -77,6 +78,7 @@
 #include "alphamodifier.h"
 #include "aabtreebuilder.h"
 #include "exportlog.h"
+#include "fxshaderparameter.h"
 
 
 static char _string1[512];
@@ -223,6 +225,7 @@ MeshSaveClass::MeshSaveClass
 	const Mesh * input_mesh,
 	Matrix3 & exportspace,
 	W3DAppData2Struct	& exportoptions,
+	const W3dExportOptionsStruct& globalExportOptions,
 	HierarchySaveClass * htree,
 	TimeValue curtime,
 	Progress_Meter_Class & meter,
@@ -230,12 +233,14 @@ MeshSaveClass::MeshSaveClass
 ) :
 	MaxINode(inode),
 	ExportOptions(exportoptions),
+	GlobalExportOptions(globalExportOptions),
 	CurTime(curtime),
 	ExportSpace(exportspace),
 	HTree(htree),
 	UserText(NULL),
 	VertInfluences(NULL),
-	MaterialRemapTable(NULL)
+	MaterialRemapTable(NULL),
+	ExportSecondaryInfo(false)
 {
 	Mesh			mesh = *input_mesh;		// copy the mesh so we can modify it
 	Mtl *		   nodemtl = inode->GetMtl();
@@ -277,6 +282,7 @@ MeshSaveClass::MeshSaveClass
 	//////////////////////////////////////////////////////////////////////
 	// Prepare the mesh header.
 	//////////////////////////////////////////////////////////////////////
+#line 272
 	assert(mesh_name != NULL);
 	assert(container_name != NULL);
 
@@ -312,7 +318,12 @@ MeshSaveClass::MeshSaveClass
 	DebugPrint("processing materials\n");
 	scan_used_materials(mesh,nodemtl);
 	create_materials(nodemtl,wirecolor);
-	
+
+	if (ExportOptions.Get_Sort_Level())
+	{
+		Header.SortLevel = ExportOptions.Get_Sort_Level();
+	}
+
 	//////////////////////////////////////////////////////////////////////
 	// what face and vertex attributes are we going to export?
 	//////////////////////////////////////////////////////////////////////
@@ -326,7 +337,12 @@ MeshSaveClass::MeshSaveClass
 	if (((Header.Attributes & W3D_MESH_FLAG_GEOMETRY_TYPE_MASK) == W3D_MESH_FLAG_GEOMETRY_TYPE_SKIN) && (HTree != NULL)) {
 		Header.VertexChannels |= W3D_VERTEX_CHANNEL_BONEID;
 	}
-	
+
+	if (MaterialDesc.Is_Tangent_Frame_Neccessary())
+	{
+		Header.VertexChannels |= W3D_VERTEX_CHANNEL_TANGENT | W3D_VERTEX_CHANNEL_BINORMAL;
+	}
+
 	//////////////////////////////////////////////////////////////////////
 	// Process the mesh
 	//////////////////////////////////////////////////////////////////////
@@ -437,12 +453,25 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 	SkinDataClass *				skindata = NULL;
 	SkinWSMObjectClass *			skinobj = NULL;
 	
-	get_skin_modifier_objects(&skindata,&skinobj);
+	::Get_Skin_Modifier_Objects(MaxINode,&skindata,&skinobj);
 	
 	if (	((Header.Attributes & W3D_MESH_FLAG_GEOMETRY_TYPE_MASK) == W3D_MESH_FLAG_GEOMETRY_TYPE_SKIN) && 
 			(HTree != NULL)	) 
 	{ 
 		is_skin = ((skindata != NULL) && (skinobj != NULL));
+	}
+
+	bool computeNormals = !ExportOptions.Is_Keep_Normals_Enabled();
+	MeshNormalSpec* normalSpecifier = mesh.GetSpecifiedNormals();
+
+	if (!normalSpecifier)
+	{
+		computeNormals = true;
+	}
+
+	if (is_skin)
+	{
+		computeNormals = true;
 	}
 
 	/*
@@ -457,10 +486,12 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 		if (Header.NumMaterials > 0) {
 			mat_index = MaterialRemapTable[(maxface.getMatID() % Header.NumMaterials)];
 		}		
+#line 477
 		assert(mat_index != -1); 
 
 		for (pass=0; pass<MaterialDesc.Pass_Count(); pass++) {
 			face.ShaderIndex[pass] = MaterialDesc.Get_Shader_Index(mat_index,pass);
+			face.FXShaderIndex[pass] = MaterialDesc.Get_FX_Shader_Index(mat_index,pass);
 			for (stage=0; stage<W3dMaterialClass::MAX_STAGES; stage++) {
 				face.TextureIndex[pass][stage] = MaterialDesc.Get_Texture_Index(mat_index,pass,stage);
 			}
@@ -517,9 +548,9 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 			/*
 			** Vertex Position
 			*/
-			face.Verts[vert_counter].Position.X =	mesh.verts[max_vert_index].x;
-			face.Verts[vert_counter].Position.Y =	mesh.verts[max_vert_index].y;
-			face.Verts[vert_counter].Position.Z =	mesh.verts[max_vert_index].z;
+			face.Verts[vert_counter].Position[W3D_PRIMARY_BONE].X =	mesh.verts[max_vert_index].x;
+			face.Verts[vert_counter].Position[W3D_PRIMARY_BONE].Y =	mesh.verts[max_vert_index].y;
+			face.Verts[vert_counter].Position[W3D_PRIMARY_BONE].Z =	mesh.verts[max_vert_index].z;
 
 			if (vdata) {
 
@@ -532,6 +563,14 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 				}
 			}
 
+			if (normalSpecifier)
+			{
+				Point3& normal = normalSpecifier->GetNormal(face_index, vert_counter);
+				face.Verts[vert_counter].Normal[W3D_PRIMARY_BONE].X = normal.x;
+				face.Verts[vert_counter].Normal[W3D_PRIMARY_BONE].Y = normal.y;
+				face.Verts[vert_counter].Normal[W3D_PRIMARY_BONE].Z = normal.z;
+				face.Verts[vert_counter].Normal[W3D_PRIMARY_BONE].Normalize();
+			}
 
 			/*
 			** Texture coordinate.  Apply uv coords if the mesh has them and is not being
@@ -542,7 +581,7 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 			** - copy the values into each vertex
 			*/
 			for (pass=0; pass<MaterialDesc.Pass_Count(); pass++) {
-				for (stage=0; stage<W3dMaterialClass::MAX_STAGES; stage++) {
+				for (int tcSet=0; tcSet < MeshBuilderClass::MAX_TEXCOORDS; tcSet++) {
 
 					/*
 					** Start with a 0,0 uv coordinate
@@ -554,10 +593,31 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 					*/
 					if (!use_simple_rendering(Header.Attributes)) {
 					
-						int channel = MaterialDesc.Get_Map_Channel(mat_index,pass,stage);
-						
-						UVVert * uvarray = mesh.mapVerts(channel);
-						TVFace * tvfacearray = mesh.mapFaces(channel);
+						UVVert * uvarray = NULL;
+						TVFace * tvfacearray = NULL;
+
+						if (MaterialDesc.Is_FX_Shader_Material(mat_index))
+						{
+							int shaderIndex = MaterialDesc.Get_FX_Shader_Index(mat_index, pass);
+							if (shaderIndex != -1)
+							{
+								int channel = MaterialDesc.Get_FX_Shader_Map_Channel(shaderIndex, tcSet);
+								if (channel != W3dMaterialClass::INVALID_TEXCOORD_CHANNEL)
+								{
+									uvarray = mesh.mapVerts(channel);
+									tvfacearray = mesh.mapFaces(channel);
+								}
+							}
+						}
+						else
+						{
+							if (tcSet < MeshBuilderClass::MAX_STAGES)
+							{
+								int channel = MaterialDesc.Get_Map_Channel(mat_index,pass,tcSet);
+								uvarray = mesh.mapVerts(channel);
+								tvfacearray = mesh.mapFaces(channel);
+							}
+						}
 
 						if ((uvarray != NULL) && (tvfacearray != NULL)) {
 							
@@ -569,8 +629,8 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 					/*
 					** Copy the texture coordinate into the vertex structure
 					*/
-					face.Verts[vert_counter].TexCoord[pass][stage].X = tvert.x;
-					face.Verts[vert_counter].TexCoord[pass][stage].Y = tvert.y;
+					face.Verts[vert_counter].TexCoord[pass][tcSet].X = tvert.x;
+					face.Verts[vert_counter].TexCoord[pass][tcSet].Y = tvert.y;
 
 				}
 			}
@@ -621,6 +681,7 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 			*/
 			for (pass = 0; pass<MaterialDesc.Pass_Count(); pass++) {
 				face.Verts[vert_counter].VertexMaterialIndex[pass] = MaterialDesc.Get_Vertex_Material_Index(mat_index,pass);
+				face.Verts[vert_counter].MaterialIndex = mat_index;
 			}
 
 			face.Verts[vert_counter].Attribute0 = max_vert_index;
@@ -629,17 +690,22 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 			/*
 			** Skin attachment
 			*/
-			face.Verts[vert_counter].BoneIndex = 0;
+			face.Verts[vert_counter].BoneIndex[W3D_PRIMARY_BONE]		= 0;
+			face.Verts[vert_counter].BoneIndex[W3D_SECONDARY_BONE]	= 0;
+			face.Verts[vert_counter].BoneWeight[W3D_PRIMARY_BONE]		= 100;
+			face.Verts[vert_counter].BoneWeight[W3D_SECONDARY_BONE] = 0;
 			if (is_skin) {
 				
-				int skin_bone_index = skindata->VertData[max_vert_index].BoneIdx[0];
-	
-				// If this is a valid bone, try to find the corresponding bone index in the HTree
-				if (	(skin_bone_index != -1) && 
-						(skin_bone_index < skinobj->Num_Bones()) &&
-						(skinobj->BoneTab[skin_bone_index] != NULL)	) 
+				for (int bone_index = 0; bone_index < 2; ++bone_index)
 				{
-					face.Verts[vert_counter].BoneIndex = get_htree_bone_index_for_inode(skinobj->BoneTab[skin_bone_index]);
+					int skin_bone_index = skindata->VertData[max_vert_index].BoneIdx[bone_index];
+
+					// If this is a valid bone, try to find the corresponding bone index in the HTree
+					if (	(skin_bone_index != -1) && (skin_bone_index < skinobj->Num_Bones()) && (skinobj->BoneTab[skin_bone_index] != NULL)	) 
+					{
+						face.Verts[vert_counter].BoneIndex[bone_index] = HTree->Get_Bone_Index_For_INode(skinobj->BoneTab[skin_bone_index]);
+						face.Verts[vert_counter].BoneWeight[bone_index] = skindata->VertData[max_vert_index].BoneWeight[bone_index];
+					}
 				}
 			} 
 		}
@@ -650,7 +716,7 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 	/*
 	** Process the mesh
 	*/
-	Builder.Build_Mesh(true);
+	Builder.Build_Mesh(computeNormals);
 
 	const MeshBuilderClass::MeshStatsStruct & stats = Builder.Get_Mesh_Stats();
 	int vcount = Builder.Get_Vertex_Count();
@@ -663,79 +729,9 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 	ExportLog::printf(" strip count: %d\n",stats.StripCount);
 	ExportLog::printf(" average strip length: %f\n",stats.AvgStripLength);
 	ExportLog::printf(" longest strip: %d\n",stats.MaxStripLength);
+	ExportLog::Add_Vertices(vcount);
 }
 
-
-/***********************************************************************************************
- * MeshSaveClass::get_skin_modifier_objects -- Searches for the WWSkin modifier for this mesh  *
- *                                                                                             *
- * INPUT:                                                                                      *
- *                                                                                             *
- * OUTPUT:                                                                                     *
- *                                                                                             *
- * WARNINGS:                                                                                   *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *=============================================================================================*/
-void MeshSaveClass::get_skin_modifier_objects(SkinDataClass ** skin_data_ptr,SkinWSMObjectClass ** skin_obj_ptr)
-{	
-	*skin_data_ptr = NULL;
-	*skin_obj_ptr = NULL;
-
-	// loop through the references that our node has
-	for (int i = 0; i < MaxINode->NumRefs(); i++) {
-
-		ReferenceTarget *refTarg = MaxINode->GetReference(i);
-     
-		// if the reference is a WSM Derived Object.
-		if (refTarg != NULL && refTarg->ClassID() == Class_ID(WSM_DERIVOB_CLASS_ID,0)) {
-
-			IDerivedObject * wsm_der_obj = (IDerivedObject *)refTarg;
-
-			// loop through the WSM's attached to this WSM Derived object
-			for (int j = 0; j < wsm_der_obj->NumModifiers(); j++) {
-				Modifier * mod = wsm_der_obj->GetModifier(j);
-				if (mod->ClassID() == SKIN_MOD_CLASS_ID) {
-
-					// This is our modifier!  Get the data from it!
-					SkinModifierClass * skinmod = (SkinModifierClass *)mod;
-					ModContext * mc = wsm_der_obj->GetModContext(j);	
-					*skin_data_ptr = (SkinDataClass *)(mc->localData);
-					*skin_obj_ptr = (SkinWSMObjectClass *)skinmod->GetReference(SkinModifierClass::OBJ_REF);
-				}
-			}
-		}
-	}
-}
-
-
-/***********************************************************************************************
- * MeshSaveClass::get_htree_bone_index_for_inode -- searches the htree for the given INode     *
- *                                                                                             *
- * INPUT:                                                                                      *
- *                                                                                             *
- * OUTPUT:                                                                                     *
- *                                                                                             *
- * WARNINGS:                                                                                   *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   5/1/2000   gth : Created.                                                                 *
- *=============================================================================================*/
-int MeshSaveClass::get_htree_bone_index_for_inode(INode * node)
-{
-	// index of this INode in the hierarchy tree (it better be there :-)
-	char w3dname[W3D_NAME_LEN];
-	Set_W3D_Name(w3dname,node->GetName());
-	int bindex = HTree->Find_Named_Node(w3dname);
-
-	// If the desired bone isn't being exported, export the point
-	// relative to the root.
-	if (bindex == -1) {
-		bindex = 0;
-	}
-
-	return bindex;
-}
 
 /*********************************************************************************************** 
  * MeshSaveClass::inv_deform_mesh -- preprocess the mesh for skinning                          * 
@@ -757,17 +753,21 @@ void MeshSaveClass::inv_deform_mesh()
 	VertInfluences = new W3dVertInfStruct[Builder.Get_Vertex_Count()];
 	memset(VertInfluences,0,sizeof(W3dVertInfStruct) * Builder.Get_Vertex_Count());
 	Header.VertexChannels |= W3D_VERTEX_CHANNEL_BONEID;
+	ExportSecondaryInfo = false;
 
 	for (int vert_index = 0; vert_index < Builder.Get_Vertex_Count(); vert_index++) {
 				
 		MeshBuilderClass::VertClass & vert = Builder.Get_Vertex(vert_index);
 
-		if (vert.BoneIndex == 0) {
+		if (vert.BoneIndex[0] == 0) {
 
 			// set the influence to 0 (root node) and leave the vert and normal unchanged
 			// (gth) 07/11/2000: Note that in this case, the mesh coordinates have already been 
 			// transformed relative to the user or scene origin and do not need to be further modified.
-			VertInfluences[vert_index].BoneIdx = 0;
+			VertInfluences[vert_index].BoneIdx[W3D_PRIMARY_BONE]		= 0;
+			VertInfluences[vert_index].BoneIdx[W3D_SECONDARY_BONE]	= 0;
+			VertInfluences[vert_index].Weight[W3D_PRIMARY_BONE]			= 100;
+			VertInfluences[vert_index].Weight[W3D_SECONDARY_BONE]		= 0;
 
 		} else {
 		
@@ -776,39 +776,100 @@ void MeshSaveClass::inv_deform_mesh()
 			// (gth) 07/11/2000: The origin_offset_tm is no longer needed because
 			// skin meshes are transformed into the origin coordinate system before
 			// we get to this code.
-			Matrix3 bonetm = HTree->Get_Node_Transform(vert.BoneIndex);
-			Matrix3 invbonetm = Inverse(bonetm);
-			Point3 pos;
-			
-			pos.x = vert.Position.X;
-			pos.y = vert.Position.Y;
-			pos.z = vert.Position.Z;
-			
-			pos = pos * invbonetm;
-			
-			vert.Position.X = pos.x;
-			vert.Position.Y = pos.y;
-			vert.Position.Z = pos.z;
+			int numInfluenceBones = W3D_SINGLE_BONE_SKINNING;
+			if(vert.BoneIndex[W3D_SECONDARY_BONE] != 0)
+			{
+				numInfluenceBones = W3D_DOUBLE_BONE_SKINNING;
+				ExportSecondaryInfo = true;
 
-			// Now, transform the normal into the bone's coordinate system.  
-			invbonetm.NoTrans();
-			Point3 norm;
+				vert.Position[W3D_SECONDARY_BONE] = vert.Position[W3D_PRIMARY_BONE];
+				vert.Normal[W3D_SECONDARY_BONE]		= vert.Normal[W3D_PRIMARY_BONE];
+			}
 
-			norm.x = vert.Normal.X;
-			norm.y = vert.Normal.Y;
-			norm.z = vert.Normal.Z;
+			Matrix3		bonetm[W3D_NUM_SKINNING_BONES];
+			Matrix3D	bone3D[W3D_NUM_SKINNING_BONES];
 
-			norm = norm * invbonetm;
+			for( int i = 0; i < numInfluenceBones; ++i)
+			{
+				bonetm[i] = HTree->Get_Node_Transform(vert.BoneIndex[i]);
 
-			vert.Normal.X = norm.x;
-			vert.Normal.Y = norm.y;
-			vert.Normal.Z = norm.z;
+				Vector3 vec[4];
+				for (int j=0; j < 4; ++j)
+				{
+					vec[j].X = bonetm[i].GetRow(j).x;
+					vec[j].Y = bonetm[i].GetRow(j).y;
+					vec[j].Z = bonetm[i].GetRow(j).z;
+				}
 
-			VertInfluences[vert_index].BoneIdx = vert.BoneIndex;
+				bone3D[i].Set(vec[0],vec[1],vec[2],vec[3]);				
+
+				Vector3 position = vert.Position[i];
+				Matrix3D::Inverse_Transform_Vector(bone3D[i], position, &position);
+				vert.Position[i] = position;
+
+				Vector3 normal = vert.Normal[i];
+				bone3D[i].Set_Translation(Vector3(0.0f, 0.0f, 0.0f));
+				Matrix3D::Inverse_Transform_Vector(bone3D[i], normal, &normal);
+				vert.Normal[i] = normal;
+			}
+
+			if(numInfluenceBones == W3D_SINGLE_BONE_SKINNING)
+			{
+				vert.Position[W3D_SECONDARY_BONE] = vert.Position[W3D_PRIMARY_BONE];
+				vert.Normal[W3D_SECONDARY_BONE]		= vert.Normal[W3D_PRIMARY_BONE];
+			}
+
+			VertInfluences[vert_index].BoneIdx[W3D_PRIMARY_BONE]		= vert.BoneIndex[W3D_PRIMARY_BONE];
+			VertInfluences[vert_index].BoneIdx[W3D_SECONDARY_BONE]	= vert.BoneIndex[W3D_SECONDARY_BONE];
+			VertInfluences[vert_index].Weight[W3D_PRIMARY_BONE]			= vert.BoneWeight[W3D_PRIMARY_BONE];
+			VertInfluences[vert_index].Weight[W3D_SECONDARY_BONE]		= vert.BoneWeight[W3D_SECONDARY_BONE];
+		}
+	}
+	CheckSpanCounts();
+}
+
+void MeshSaveClass::CheckSpanCounts()
+{
+	int spanCount=0;
+	int vertexCount = Builder.Get_Vertex_Count(); 
+
+	for (int vi = 0; vi < vertexCount;)
+	{
+		uint16 idx[W3D_NUM_SKINNING_BONES];
+		idx[W3D_PRIMARY_BONE] = VertInfluences[vi].BoneIdx[W3D_PRIMARY_BONE];
+		idx[W3D_SECONDARY_BONE] = VertInfluences[vi].BoneIdx[W3D_SECONDARY_BONE];
+
+		uint16 weight[W3D_NUM_SKINNING_BONES];
+		weight[W3D_PRIMARY_BONE] = VertInfluences[vi].Weight[W3D_PRIMARY_BONE];
+		weight[W3D_SECONDARY_BONE] = VertInfluences[vi].Weight[W3D_SECONDARY_BONE];
+
+		int cnt;
+		for (cnt = vi; cnt < vertexCount; cnt++)
+		{
+			if (idx[W3D_PRIMARY_BONE] != VertInfluences[cnt].BoneIdx[W3D_PRIMARY_BONE] || 
+				idx[W3D_SECONDARY_BONE] != VertInfluences[cnt].BoneIdx[W3D_SECONDARY_BONE] || 
+				weight[W3D_PRIMARY_BONE] != VertInfluences[cnt].Weight[W3D_PRIMARY_BONE] || 
+				weight[W3D_SECONDARY_BONE] != VertInfluences[cnt].Weight[W3D_SECONDARY_BONE]			
+				)
+					break;
+		}
+		spanCount++;
+		vi=cnt;
+	}
+
+	if (spanCount > 0)
+	{
+		float spanCountFactor = float(vertexCount)/spanCount;
+		ExportLog::printf("Skin optimization factor: %.1f (the greater the better, less than 2.0 really bad)\n", spanCountFactor);
+
+		if (spanCountFactor < 3)
+		{
+			char spanCountMsg[256];
+			sprintf(spanCountMsg,"Please optimize %s skinning for better performance\nVertices do not share skinning very much", Header.MeshName);
+			::MessageBox(NULL,spanCountMsg,"Warning",MB_OK | MB_SETFOREGROUND);
 		}
 	}
 }
-
 
 /*********************************************************************************************** 
  * MeshSaveClass::Write_To_File -- Append the mesh to an open wtm file                         * 
@@ -848,6 +909,10 @@ int MeshSaveClass::Write_To_File(ChunkSaveClass & csave,bool export_aabtree)
 		return 1;
 	}
 
+	if (write_vert_tangent_frames(csave) != 0) {
+		return 1;
+	}
+
 	if (write_triangles(csave) != 0) {
 		return 1;
 	}
@@ -882,6 +947,10 @@ int MeshSaveClass::Write_To_File(ChunkSaveClass & csave,bool export_aabtree)
 
 	
 	if (write_textures(csave) != 0) {
+		return 1;
+	}
+
+	if (write_fx_shaders(csave) != 0) {
 		return 1;
 	}
 
@@ -989,30 +1058,33 @@ int MeshSaveClass::write_verts(ChunkSaveClass & csave)
 	if (!csave.Begin_Chunk(W3D_CHUNK_VERTICES)) {
 		return 1;
 	}
-	
+		
+#line 1060
 	assert(Builder.Get_Vertex_Count() > 0);
 	assert(Builder.Get_Vertex_Count() == (int)Header.NumVertices);
 
-	for (int i=0; i<Builder.Get_Vertex_Count(); i++) {
+	int i;
+	for (i=0; i<Builder.Get_Vertex_Count(); i++) {
 
 		const MeshBuilderClass::VertClass & vert = Builder.Get_Vertex(i);
 
 		if ((Header.Attributes & W3D_MESH_FLAG_GEOMETRY_TYPE_MASK) != W3D_MESH_FLAG_GEOMETRY_TYPE_SKIN) {
 			
-			assert(vert.Position.X <= Header.Max.X);
-			assert(vert.Position.Y <= Header.Max.Y);
-			assert(vert.Position.Z <= Header.Max.Z);
+#line 1070
+			assert(vert.Position[W3D_PRIMARY_BONE].X <= Header.Max.X);
+			assert(vert.Position[W3D_PRIMARY_BONE].Y <= Header.Max.Y);
+			assert(vert.Position[W3D_PRIMARY_BONE].Z <= Header.Max.Z);
 
-			assert(vert.Position.X >= Header.Min.X);
-			assert(vert.Position.Y >= Header.Min.Y);
-			assert(vert.Position.Z >= Header.Min.Z);
+			assert(vert.Position[W3D_PRIMARY_BONE].X >= Header.Min.X);
+			assert(vert.Position[W3D_PRIMARY_BONE].Y >= Header.Min.Y);
+			assert(vert.Position[W3D_PRIMARY_BONE].Z >= Header.Min.Z);
 		
 		}
 
 		W3dVectorStruct w3dvert;
-		w3dvert.X = vert.Position.X;
-		w3dvert.Y = vert.Position.Y;
-		w3dvert.Z = vert.Position.Z;
+		w3dvert.X = vert.Position[W3D_PRIMARY_BONE].X;
+		w3dvert.Y = vert.Position[W3D_PRIMARY_BONE].Y;
+		w3dvert.Z = vert.Position[W3D_PRIMARY_BONE].Z;
 		
 		if (csave.Write(&(w3dvert),sizeof(W3dVectorStruct)) != sizeof(W3dVectorStruct)) {
 			return 1;
@@ -1022,6 +1094,48 @@ int MeshSaveClass::write_verts(ChunkSaveClass & csave)
 	if (!csave.End_Chunk()) {
 		return 1;
 	}
+
+	if(!ExportSecondaryInfo) return 0;
+
+	if (!csave.Begin_Chunk(W3D_CHUNK_VERTICES_SECONDARY)) {
+		return 1;
+	}
+		
+#line 1101
+	assert(Builder.Get_Vertex_Count() > 0);
+	assert(Builder.Get_Vertex_Count() == (int)Header.NumVertices);
+
+	for (i=0; i<Builder.Get_Vertex_Count(); i++) {
+
+		const MeshBuilderClass::VertClass & vert = Builder.Get_Vertex(i);
+
+		if ((Header.Attributes & W3D_MESH_FLAG_GEOMETRY_TYPE_MASK) != W3D_MESH_FLAG_GEOMETRY_TYPE_SKIN) {
+			
+#line 1110
+			assert(vert.Position[W3D_SECONDARY_BONE].X <= Header.Max.X);
+			assert(vert.Position[W3D_SECONDARY_BONE].Y <= Header.Max.Y);
+			assert(vert.Position[W3D_SECONDARY_BONE].Z <= Header.Max.Z);
+
+			assert(vert.Position[W3D_SECONDARY_BONE].X >= Header.Min.X);
+			assert(vert.Position[W3D_SECONDARY_BONE].Y >= Header.Min.Y);
+			assert(vert.Position[W3D_SECONDARY_BONE].Z >= Header.Min.Z);
+		
+		}
+
+		W3dVectorStruct w3dvert;
+		w3dvert.X = vert.Position[W3D_SECONDARY_BONE].X;
+		w3dvert.Y = vert.Position[W3D_SECONDARY_BONE].Y;
+		w3dvert.Z = vert.Position[W3D_SECONDARY_BONE].Z;
+		
+		if (csave.Write(&(w3dvert),sizeof(W3dVectorStruct)) != sizeof(W3dVectorStruct)) {
+			return 1;
+		}
+	}
+	
+	if (!csave.End_Chunk()) {
+		return 1;
+	}
+
 	return 0;
 }
 
@@ -1048,7 +1162,8 @@ int MeshSaveClass::write_vert_normals(ChunkSaveClass & csave)
 		return 1;
 	}
 	
-	for (int i=0; i < Builder.Get_Vertex_Count(); i++) {
+	int i;
+	for (i=0; i < Builder.Get_Vertex_Count(); i++) {
 
 		const MeshBuilderClass::VertClass & vert = Builder.Get_Vertex(i);
 
@@ -1059,12 +1174,103 @@ int MeshSaveClass::write_vert_normals(ChunkSaveClass & csave)
 			norm.Y = 0.0f;
 			norm.Z = 1.0f;
 		} else {
-			norm.X = vert.Normal.X;
-			norm.Y = vert.Normal.Y;
-			norm.Z = vert.Normal.Z;
+			norm.X = vert.Normal[W3D_PRIMARY_BONE].X;
+			norm.Y = vert.Normal[W3D_PRIMARY_BONE].Y;
+			norm.Z = vert.Normal[W3D_PRIMARY_BONE].Z;
 		}
 		
 		if (csave.Write(&(norm),sizeof(W3dVectorStruct)) != sizeof(W3dVectorStruct)) {
+			return 1;
+		}
+	}
+
+	if (!csave.End_Chunk()) {
+		return 1;
+	}
+
+	if(!ExportSecondaryInfo) return 0;
+
+	if (!csave.Begin_Chunk(W3D_CHUNK_VERTEX_NORMALS_SECONDARY)) {
+		return 1;
+	}
+	
+	for (i=0; i < Builder.Get_Vertex_Count(); i++) {
+
+		const MeshBuilderClass::VertClass & vert = Builder.Get_Vertex(i);
+
+		W3dVectorStruct norm;
+
+		if (ExportOptions.Is_ZNormals_Enabled()) {
+			norm.X = 0.0f;
+			norm.Y = 0.0f;
+			norm.Z = 1.0f;
+		} else {
+			norm.X = vert.Normal[W3D_SECONDARY_BONE].X;
+			norm.Y = vert.Normal[W3D_SECONDARY_BONE].Y;
+			norm.Z = vert.Normal[W3D_SECONDARY_BONE].Z;
+		}
+		
+		if (csave.Write(&(norm),sizeof(W3dVectorStruct)) != sizeof(W3dVectorStruct)) {
+			return 1;
+		}
+	}
+
+	if (!csave.End_Chunk()) {
+		return 1;
+	}
+
+	return 0;
+}
+
+int MeshSaveClass::write_vert_tangent_frames(ChunkSaveClass & csave)
+{
+	if (!(Header.VertexChannels & W3D_VERTEX_CHANNEL_TANGENT) && !(Header.VertexChannels & W3D_VERTEX_CHANNEL_BINORMAL)) return 0;
+
+	if (!csave.Begin_Chunk(W3D_CHUNK_VERTEX_TANGENTS))
+	{
+		return 1;
+	}
+	
+	int i;
+	for (i=0; i < Builder.Get_Vertex_Count(); i++)
+	{
+
+		const MeshBuilderClass::VertClass & vert = Builder.Get_Vertex(i);
+
+		W3dVectorStruct v;
+
+		v.X = vert.S.X;
+		v.Y = vert.S.Y;
+		v.Z = vert.S.Z;
+		
+		if (csave.Write(&v,sizeof(W3dVectorStruct)) != sizeof(W3dVectorStruct))
+		{
+			return 1;
+		}
+	}
+
+	if (!csave.End_Chunk())
+	{
+		return 1;
+	}
+
+	if (!csave.Begin_Chunk(W3D_CHUNK_VERTEX_BINORMALS))
+	{
+		return 1;
+	}
+	
+	for (i=0; i < Builder.Get_Vertex_Count(); i++) {
+
+		const MeshBuilderClass::VertClass & vert = Builder.Get_Vertex(i);
+
+		W3dVectorStruct v;
+
+		v.X = vert.T.X;
+		v.Y = vert.T.Y;
+		v.Z = vert.T.Z;
+		
+		if (csave.Write(&v,sizeof(W3dVectorStruct)) != sizeof(W3dVectorStruct))
+		{
 			return 1;
 		}
 	}
@@ -1133,6 +1339,7 @@ int MeshSaveClass::write_triangles(ChunkSaveClass & csave)
 		return 1;
 	}
 
+#line 1349
 	assert(Builder.Get_Face_Count() == (int)Header.NumTris);
 	for (int i=0; i<Builder.Get_Face_Count(); i++) {
 
@@ -1273,7 +1480,8 @@ int MeshSaveClass::write_vertex_materials(ChunkSaveClass & csave)
 
 int MeshSaveClass::write_shaders(ChunkSaveClass & csave)
 {
-	assert(MaterialDesc.Shader_Count() > 0);
+	if (MaterialDesc.Shader_Count() <= 0)
+		return 0;
 	
 	if (PS2Material == TRUE) {
 
@@ -1466,6 +1674,7 @@ int MeshSaveClass::write_textures(ChunkSaveClass & csave)
 
 int MeshSaveClass::write_pass(ChunkSaveClass & csave,int pass)
 {
+#line 1682
 	assert(pass >= 0);
 	assert(pass < MaterialDesc.Pass_Count());
 
@@ -1487,10 +1696,20 @@ int MeshSaveClass::write_pass(ChunkSaveClass & csave,int pass)
 		write_dcg(csave,pass);
 	}
 
-	for (int stage = 0; stage < MeshBuilderClass::MAX_STAGES; stage++) {
-		write_texture_stage(csave,pass,stage);
+	if (stats.HasFXShader[pass]) {
+		write_fx_shader_ids(csave,pass);
+
+		for (int i = 0; i < MeshBuilderClass::MAX_TEXCOORDS; i++) {
+			write_texture_coords(csave, pass, i);
+		}
 	}
-	
+	else
+	{
+		for (int stage = 0; stage < MeshBuilderClass::MAX_STAGES; stage++) {
+			write_texture_stage(csave,pass,stage);
+		}
+	}
+
 	if (!csave.End_Chunk()) {
 		return 1;
 	}
@@ -1550,8 +1769,6 @@ int MeshSaveClass::write_shader_ids(ChunkSaveClass & csave,int pass)
 
 int MeshSaveClass::write_dcg(ChunkSaveClass & csave,int pass)
 {
-	const MeshBuilderClass::MeshStatsStruct & stats = Builder.Get_Mesh_Stats();
-
 	if (!csave.Begin_Chunk(W3D_CHUNK_DCG)) {
 		return 1;
 	}
@@ -1571,6 +1788,31 @@ int MeshSaveClass::write_dcg(ChunkSaveClass & csave,int pass)
 		}
 	}
 
+	if (!csave.End_Chunk()) {
+		return 1;
+	}
+	return 0;
+}
+
+int MeshSaveClass::write_fx_shader_ids(ChunkSaveClass & csave,int pass)
+{
+	const MeshBuilderClass::MeshStatsStruct & stats = Builder.Get_Mesh_Stats();
+
+	if (!csave.Begin_Chunk(W3D_CHUNK_FX_SHADER_IDS)) {
+		return 1;
+	}
+
+	uint32 fxshaderid;
+	if (stats.HasPerPolyFXShader[pass]) {
+		for (int i=0; i<Builder.Get_Face_Count(); i++) {
+			fxshaderid = Builder.Get_Face(i).FXShaderIndex[pass];
+			if (csave.Write(&fxshaderid,sizeof(uint32)) != sizeof(uint32)) return 1;
+		}
+	} else {
+		fxshaderid = Builder.Get_Face(0).FXShaderIndex[pass];
+		if (csave.Write(&fxshaderid,sizeof(uint32)) != sizeof(uint32)) return 1;
+	}
+		
 	if (!csave.End_Chunk()) {
 		return 1;
 	}
@@ -1646,6 +1888,113 @@ int MeshSaveClass::write_texture_coords(ChunkSaveClass & csave,int pass,int stag
 	return 0;
 }
 
+int MeshSaveClass::write_fx_shaders(ChunkSaveClass & csave)
+{
+	if (MaterialDesc.FX_Shader_Count() <= 0)
+		return 0;
+
+	if (!csave.Begin_Chunk(W3D_CHUNK_FX_SHADERS)) {
+		return 1;
+	}
+
+	for (int i = 0; i < MaterialDesc.FX_Shader_Count(); i++)
+	{
+		if (!csave.Begin_Chunk(W3D_CHUNK_FX_SHADER)) {
+			return 1;
+		}
+
+		if (!csave.Begin_Chunk(W3D_CHUNK_FX_SHADER_INFO)) {
+			return 1;
+		}
+
+		unsigned char versionNumber = 1;
+		if (csave.Write(&versionNumber, sizeof(versionNumber)) != sizeof(versionNumber))
+		{
+			return 1;
+		}
+
+		const W3dFXShaderStruct& shader = MaterialDesc.Get_FX_Shader(i);
+		if (csave.Write(&shader, sizeof(W3dFXShaderStruct)) != sizeof(W3dFXShaderStruct)) {
+			return 1;
+		}
+		if (!csave.End_Chunk()) {
+			return 1;
+		}
+
+		const FXShader::Parameter* constants = MaterialDesc.Get_FX_Shader_Constants(i);
+		for (int j = 0; constants[j].Type != W3dFXShaderConstantInfo::CT_UNDEFINED; j++)
+		{
+			if (!csave.Begin_Chunk(W3D_CHUNK_FX_SHADER_CONSTANT)) {
+				return 1;
+			}
+
+			const FXShader::Parameter& c = constants[j];
+
+			if (csave.Write(&c.Type, sizeof(c.Type)) != sizeof(c.Type)) {
+				return 1;
+			}
+
+			int len = c.Name.getLength() + 1;
+			if (csave.Write(&len, sizeof(len)) != sizeof(len)) {
+				return 1;
+			}
+			if (csave.Write(c.Name.str(), len) != len) {
+				return 1;
+			}
+
+			if (c.Type == W3dFXShaderConstantInfo::CT_TEXTURE)
+			{
+				len = c.TextureValue.getLength() + 1;
+				if (csave.Write(&len, sizeof(len)) != sizeof(len)) {
+					return 1;
+				}
+				if (csave.Write(c.TextureValue.str(), len) != len) {
+					return 1;
+				}
+			}
+			else if (c.Type >= W3dFXShaderConstantInfo::CT_FLOAT
+				&& c.Type <= W3dFXShaderConstantInfo::CT_FLOAT4)
+			{
+				int s = sizeof(float) * (c.Type - W3dFXShaderConstantInfo::CT_FLOAT + 1);
+				if (csave.Write(c.FloatValue, s) != s) {
+					return 1;
+				}
+			}
+			else if (c.Type == W3dFXShaderConstantInfo::CT_INT)
+			{
+				if (csave.Write(&c.IntValue, sizeof(c.IntValue)) != sizeof(c.IntValue)) {
+					return 1;
+				}
+			}
+			else if (c.Type == W3dFXShaderConstantInfo::CT_BOOL)
+			{
+				if (csave.Write(&c.BoolValue, sizeof(c.BoolValue)) != sizeof(c.BoolValue)) {
+					return 1;
+				}
+			}
+			else
+			{
+#line 1982
+				assert(false);
+				return 1;
+			}
+
+			if (!csave.End_Chunk()) {
+				return 1;
+			}
+		}
+
+		if (!csave.End_Chunk()) {
+			return 1;
+		}
+	}
+
+	if (!csave.End_Chunk()) {
+		return 1;
+	}
+	return 0;
+}
+
 int MeshSaveClass::write_aabtree(ChunkSaveClass & csave)
 {
 	/*
@@ -1665,7 +2014,7 @@ int MeshSaveClass::write_aabtree(ChunkSaveClass & csave)
 		Vector3i * polys = new Vector3i[polycount];
 		
 		for (int vi=0; vi<vertcount; vi++) {
-			verts[vi] = Builder.Get_Vertex(vi).Position;
+			verts[vi] = Builder.Get_Vertex(vi).Position[0];
 		}
 
 		for (int pi=0; pi<polycount; pi++) {
@@ -1678,7 +2027,7 @@ int MeshSaveClass::write_aabtree(ChunkSaveClass & csave)
 		** Build the AABTree and save it
 		*/
 		AABTreeBuilderClass aabtree_builder;
-		//aabtree_builder.Build_AABTree(polycount,polys,vertcount,verts);
+		aabtree_builder.Build_AABTree(polycount,polys,vertcount,verts);
 		aabtree_builder.Export(csave);
 			
 		/*
@@ -1728,6 +2077,7 @@ int MeshSaveClass::scan_used_materials(Mesh & mesh,Mtl * nodemtl)
 			}
 		}
 		
+#line 2084
 		assert(matcount > 0);
 		return matcount;
 	}
@@ -1748,8 +2098,6 @@ int MeshSaveClass::scan_used_materials(Mesh & mesh,Mtl * nodemtl)
  *=============================================================================================*/
 void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor)
 {
-	bool domaps = !use_simple_rendering(Header.Attributes);
-	
 	//////////////////////////////////////////////////////////////////////
 	// Create materials
 	// Four cases:
@@ -1795,6 +2143,7 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor)
 		material.Set_Shader(shader,0);
 		MaterialDesc.Add_Material(material);
 
+#line 2151
 		assert(MaterialDesc.Material_Count() == 1);
 
 	} else if (!nodemtl) {
@@ -1818,6 +2167,7 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor)
 		material.Set_Shader(shader,0);
 
 		MaterialDesc.Add_Material(material,"WireColor");
+#line 2174
 		assert(MaterialDesc.Material_Count() == 1);
 
 	} else if (!nodemtl->IsMultiMtl()) {
@@ -1835,6 +2185,7 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor)
 			ExportLog::printf(_string1);
 			throw ErrorClass(_string1);
 		}
+#line 2191
 		assert(MaterialDesc.Material_Count() == 1);
 
 	} else {

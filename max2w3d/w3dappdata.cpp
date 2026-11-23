@@ -52,7 +52,6 @@
  *   Is_Hidden -- checks whether the node should be hidden                                     *
  *   Is_Two_Sided -- Checks whether the node should be two sided                               *
  *   Is_ZNormals -- checks if the node should be exported with 0,0,1 vert normals              *
- *   Is_Dazzle -- check if a node is a dazzle object                                           *
  *   Is_Aggregate -- check if a node is an aggregate object                                    *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
@@ -84,7 +83,8 @@ W3DAppData2Struct::W3DAppData2Struct(void) :
 	ExportFlags(0),
 	GeometryType(0),
 	GeometryFlags(0),
-	CollisionFlags(0)
+	CollisionFlags(0),
+	SortLevel(0)
 { 
 	memset(UnUsed,0,sizeof(UnUsed));
 	Init_With_Other_Defaults(); 
@@ -94,7 +94,8 @@ W3DAppData2Struct::W3DAppData2Struct(W3DAppData0Struct & olddata)	:
 	ExportFlags(0),
 	GeometryType(0),
 	GeometryFlags(0),
-	CollisionFlags(0)
+	CollisionFlags(0),
+	SortLevel(0)
 { 
 	memset(UnUsed,0,sizeof(UnUsed));
 	Init_From_AppData0(olddata); 
@@ -106,6 +107,7 @@ void W3DAppData2Struct::Init_With_Mesh_Defaults(void)
 	GeometryType = GEO_TYPE_NORMAL_MESH; 
 	GeometryFlags = 0; 
 	CollisionFlags = 0;
+	SortLevel = 0;
 	memset(UnUsed,0,sizeof(UnUsed));
 
 	Set_Version(W3DAPPDATA2_CURRENT_VERSION);
@@ -117,6 +119,7 @@ void	W3DAppData2Struct::Init_With_Other_Defaults(void)
 	GeometryType = 0; 
 	GeometryFlags = 0; 
 	CollisionFlags = 0; 
+	SortLevel = 0;
 	memset(UnUsed,0,sizeof(UnUsed));
 	
 	Set_Version(W3DAPPDATA2_CURRENT_VERSION);
@@ -191,6 +194,7 @@ bool	W3DAppData2Struct::operator == (const W3DAppData2Struct & that)
 		if (Get_Geometry_Type() != that.Get_Geometry_Type()) return false;
 		if (GeometryFlags != that.GeometryFlags) return false;
 		if (CollisionFlags != that.CollisionFlags) return false;
+		if (SortLevel != that.SortLevel) return false;
 	}
 	
 	return true;
@@ -201,6 +205,7 @@ bool W3DAppData2Struct::Geometry_Options_Match(const W3DAppData2Struct & that)
 	if (Get_Geometry_Type() != that.Get_Geometry_Type()) return false;
 	if (GeometryFlags != that.GeometryFlags) return false;
 	if (CollisionFlags != that.CollisionFlags) return false;
+	if (SortLevel != that.SortLevel) return false;
 	return true;
 }
 
@@ -266,6 +271,7 @@ W3DAppData2Struct * W3DAppData2Struct::Get_App_Data
 		}
 		node->AddAppDataChunk(W3DUtilityClassID,UTILITY_CLASS_ID,2,sizeof(W3DAppData2Struct),wdata);
 		appdata = node->GetAppDataChunk(W3DUtilityClassID,UTILITY_CLASS_ID,2);
+#line 256
 		assert(appdata);
 		
 	}
@@ -314,6 +320,7 @@ W3DDazzleAppDataStruct * W3DDazzleAppDataStruct::Get_App_Data(INode * node,bool 
 		node->AddAppDataChunk(W3DUtilityClassID,UTILITY_CLASS_ID,W3D_DAZZLE_APPDATA,sizeof(W3DDazzleAppDataStruct),dazzledata);
 		
 		appdata = node->GetAppDataChunk(W3DUtilityClassID,UTILITY_CLASS_ID,W3D_DAZZLE_APPDATA);
+#line 304
 		assert(appdata);
 	}
 	return dazzledata;
@@ -331,6 +338,7 @@ W3DDazzleAppDataStruct * W3DDazzleAppDataStruct::Get_App_Data(INode * node,bool 
 
 static int get_geometry_type(INode * node)
 {
+#line 321
 	assert(node != NULL);
 	return W3DAppData2Struct::Get_App_Data(node)->Get_Geometry_Type();
 }
@@ -542,25 +550,6 @@ bool Is_Null_Object(INode * node)
 {
 	if (!Is_Geometry(node)) return false;
 	return (get_geometry_type(node) == W3DAppData2Struct::GEO_TYPE_NULL);
-}
-
-
-/***********************************************************************************************
- * Is_Dazzle -- check if a node is a dazzle object                                             *
- *                                                                                             *
- * INPUT:                                                                                      *
- *                                                                                             *
- * OUTPUT:                                                                                     *
- *                                                                                             *
- * WARNINGS:                                                                                   *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   8/5/2000   gth : Created.                                                                 *
- *=============================================================================================*/
-bool	Is_Dazzle(INode * node)
-{
-	if (!Is_Geometry(node)) return false;
-	return (get_geometry_type(node) == W3DAppData2Struct::GEO_TYPE_DAZZLE);
 }
 
 

@@ -75,7 +75,7 @@ FormClass::Create_Form
 											parent_wnd,
 											fnFormProc,
 											(LPARAM)this);
-
+#line 61
 	assert(m_hWnd);
 
 	// Remove the caption from the dialog (if there was any)
@@ -162,6 +162,7 @@ BOOL FormClass::ExecuteDlgInit(LPCTSTR lpszResourceName)
 				return FALSE;
 			// lock it
 			lpResource = LockResource(hResource);
+#line 147
 			assert(lpResource != NULL);
 		}
 	}
@@ -217,6 +218,7 @@ BOOL FormClass::ExecuteDlgInit(LPVOID lpResource)
 				nMsg = CB_ADDSTRING;
 
 			// check for invalid/unknown message types
+#line 202
 			assert(nMsg == LB_ADDSTRING || nMsg == CB_ADDSTRING);
 
 			if (nMsg == LB_ADDSTRING || nMsg == CB_ADDSTRING)

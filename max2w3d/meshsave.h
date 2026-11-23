@@ -53,6 +53,7 @@
 #include "w3dmtl.h"
 #include "meshbuild.h"
 #include "w3dappdata.h"
+#include "w3dutil.h"
 
 class HierarchySaveClass;
 class MeshConnectionsClass;
@@ -114,6 +115,7 @@ public:
 			const Mesh *				input_mesh,
 			Matrix3 &					exportspace,
 			W3DAppData2Struct	&		exportoptions,
+			const W3dExportOptionsStruct &globalExportOptions,
 			HierarchySaveClass *		htree,
 			TimeValue					curtime,
 			Progress_Meter_Class &	meter,
@@ -128,6 +130,7 @@ private:
 	
 	INode *								MaxINode;
 	W3DAppData2Struct &				ExportOptions;
+	const W3dExportOptionsStruct &  GlobalExportOptions;
 
 	W3dMeshHeader3Struct				Header;
 	W3dMaterialDescClass 			MaterialDesc;
@@ -145,6 +148,7 @@ private:
 
 	// Flag set if the mesh uses a PS2 material.
 	int									PS2Material;
+	bool								ExportSecondaryInfo;
 
 private:
 	
@@ -168,6 +172,7 @@ private:
 
 	int write_verts(ChunkSaveClass & csave);
 	int write_vert_normals(ChunkSaveClass & csave);
+	int write_vert_tangent_frames(ChunkSaveClass & csave);
 	int write_vert_influences(ChunkSaveClass & csave);
 	int write_vert_shade_indices(ChunkSaveClass & csave);	
 	
@@ -182,19 +187,20 @@ private:
 	int write_vertex_material_ids(ChunkSaveClass & csave,int pass);
 	int write_shader_ids(ChunkSaveClass & csave,int pass);
 	int write_dcg(ChunkSaveClass & csave,int pass);
+	int write_fx_shader_ids(ChunkSaveClass & csave,int pass);
 	
 	int write_texture_stage(ChunkSaveClass & csave,int pass,int stage);
 	int write_texture_ids(ChunkSaveClass & csave,int pass,int stage);
 	int write_texture_coords(ChunkSaveClass & csave,int pass,int stage);
 
+	int write_fx_shaders(ChunkSaveClass & csave);
 	int write_aabtree(ChunkSaveClass & csave);
 
 	// transforms mesh so that it uses the desired coordinate system
 	void prep_mesh(Mesh & mesh,Matrix3 & objoff);
 
 	// inverse deform the mesh so that its ready to be used as a skin!
-	void get_skin_modifier_objects(SkinDataClass ** skin_data_ptr,SkinWSMObjectClass ** skin_obj_ptr);
-	int  get_htree_bone_index_for_inode(INode * node);
+	void CheckSpanCounts();
 	void inv_deform_mesh(void);
 
 	// get rendering settings for the materials

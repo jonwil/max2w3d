@@ -59,29 +59,6 @@ new_wsm = wwCopySkinInfo source_root target_root new_wsm
 
 
 /*
-** Forward declarations
-*/
-
-Value *find_skin_node_in_tree (INode *root);
-
-SkinModifierClass *find_skin_binding (INode *skinned_obj);
-
-INode *find_skin_wsm (INode *skinned_obj);
-
-SkinWSMObjectClass *get_skin_wsm_obj (INode *wsm_node);
-
-INode *duplicate_wsm (INode *skinned_obj, INode *tree_root);
-
-INode *find_equivalent_node (INode *source, INode *tree, bool name_is_valid = false);
-
-Value *copy_skin_info (INode *source, INode *target, INode *wsm);
-
-IDerivedObject *setup_wsm_derived_obj (INode *node);
-
-ModContext *find_skin_mod_context (INode *node);
-
-
-/*
 ** Let MAXScript know we're implementing a new built-in function.
 */
 def_visible_primitive(find_skin_node, "wwFindSkinNode");

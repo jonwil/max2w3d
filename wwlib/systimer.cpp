@@ -40,6 +40,46 @@ SysTimeClass SystemTime;
 
 
 /***********************************************************************************************
+ * SysTimeClass::SysTimeClass -- default constructor, sets resolution                          *
+ *                                                                                             *
+ *                                                                                             *
+ *                                                                                             *
+ * INPUT:    Nothing                                                                           *
+ *                                                                                             *
+ * OUTPUT:   Nothing                                                                           *
+ *                                                                                             *
+ * WARNINGS: None                                                                              *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   01/04/2003 : Created by Mark Wilczynski (EAP)                                             *
+ *=============================================================================================*/
+SysTimeClass::SysTimeClass(void) : StartTime(0), WrapAdd(0)
+{
+	//tell windows we need single ms precision.
+	timeBeginPeriod(1);
+}
+
+/***********************************************************************************************
+ * SysTimeClass::~SysTimeClass -- default destructor, resets resolution                         *
+ *                                                                                             *
+ *                                                                                             *
+ *                                                                                             *
+ * INPUT:    Nothing                                                                           *
+ *                                                                                             *
+ * OUTPUT:   Nothing                                                                           *
+ *                                                                                             *
+ * WARNINGS: None                                                                              *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   01/04/2003 : Created by Mark Wilczynski (EAP)                                             *
+ *=============================================================================================*/
+SysTimeClass::~SysTimeClass(void)
+{
+	//tell windows we need single ms precision.
+	timeEndPeriod(1);
+}
+
+/***********************************************************************************************
  * SysTimeClass::Reset -- Reset class to good state                                            *
  *                                                                                             *
  *                                                                                             *

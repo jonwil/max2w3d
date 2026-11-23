@@ -59,8 +59,7 @@
 #include "errclass.h"
 #include "w3dutil.h"
 #include "exportlog.h"
-
-
+#include <new>
 
 /*********************************************************************************************** 
  * MotionClass::MotionClass -- constructor                                                     * 
@@ -225,15 +224,18 @@ void MotionClass::init(void)
 	** allocate boolean vectors for the visiblity data
 	*/
 	VisData = new BooleanVectorClass[BasePose->Num_Nodes()];
+	VisDataF = new VectorClass<float>[BasePose->Num_Nodes()];
 
 	for (i=0; i<BasePose->Num_Nodes(); i++) {
 		VisData[i].Resize(NumFrames);
+		VisDataF[i].Resize(NumFrames);
 
 		/* 
 		** initialize to always visible
 		*/
 		for (j=0; j<NumFrames; j++) {
 			VisData[i][j] = true;
+			VisDataF[i][j] = 1.0f;
 		}
 	}
 
@@ -270,13 +272,12 @@ void MotionClass::init(void)
 	** Compute motion data for each frame
 	*/
 	for (i=0; i < NumFrames; i++) {
-		ExportLog::rprintf("( %d ) ", i);
 		ExportLog::updatebar(i, NumFrames);
 		compute_frame_motion(i);
 	}
 
 	ExportLog::updatebar(1, 1);	// 100%
-	ExportLog::rprintf("Extraction Complete.\n");
+	ExportLog::printf("Extraction Complete.\n");
 }
 
 
@@ -313,6 +314,10 @@ MotionClass::~MotionClass(void)
 
 	if (VisData) {
 		delete[] VisData;
+	}
+
+	if (VisDataF) {
+		delete[] VisDataF;
 	}
 
 	if (BinMoveData) {
@@ -391,7 +396,6 @@ void MotionClass::compute_frame_motion(int frame)
 			*/
 			Matrix3 basetm = BasePose->Get_Node_Relative_Transform(bindex);
 			Matrix3 thistm = tree->Get_Node_Relative_Transform(tindex);
-			INode *tree_node = tree->Get_Node(tindex);
 			
 			Matrix3 motion = thistm * Inverse(basetm);
 
@@ -402,24 +406,30 @@ void MotionClass::compute_frame_motion(int frame)
 			/*
 			** Also, store the Euler angles for this node
 			*/
-			//EulerAnglesClass my_eulers(motion,EulerOrderXYZr);
-			//float ex = my_eulers.Get_Angle(0);
-			//float ey = my_eulers.Get_Angle(1);
-			//float ez = my_eulers.Get_Angle(2);
+			Matrix3D wwmotion;
+			Convert_Max_Matrix3_To_Westwood_Matrix3D(motion,&wwmotion);
 
-			//set_eulers(bindex,frame,ex,ey,ez);							
+			EulerAnglesClass my_eulers(wwmotion,EulerOrderXYZr);
+			float ex = my_eulers.Get_Angle(0);
+			float ey = my_eulers.Get_Angle(1);
+			float ez = my_eulers.Get_Angle(2);
+
+			set_eulers(bindex,frame,ex,ey,ez);							
 
 			/*
 			** Store the visibility bit for this node
 			*/
 			INode * node = tree->Get_Node(tindex);
 			bool vis;
+			float visf;
 			if (node) {
-				vis = (node->GetVisibility(frametime) > 0.0f);
+				visf=node->GetVisibility(frametime);
+				vis = (visf > 0.0f);
 			} else {
 				vis = 1;
+				visf=1.0f;
 			}
-			set_visibility(bindex,frame,vis);
+			set_visibility(bindex,frame,vis,visf);
 
 			//
 			// Store out binary move or not
@@ -435,61 +445,17 @@ void MotionClass::compute_frame_motion(int frame)
 					TimeValue frametime_prev = frametime - GetTicksPerFrame();
 					TimeValue frametime_mid	 = (frametime + frametime_prev) / 2;
 
-					// if data at frametime_prev == data at frametime_mid and != data at frametime
-					// then we have a binary movement! 
-						
-               Control *c;
-               
-               c = node->GetTMController()->GetPositionController();
-				
-					if (c) {
+					Matrix3 prev_tm;
+					Matrix3 mid_tm;
+					Matrix3 cur_tm;
 
-            		Interval iValid;
-               
-						Matrix3 smat1;	// sample matrix 1
-						Matrix3 smat2;	// sample matrix 2
-						Matrix3 smat3; // sample matrix 3
-               
-						iValid = FOREVER;
-						smat1  = node->GetParentTM(frametime_prev);
-						c->GetValue(frametime_prev, &smat1, iValid, CTRL_RELATIVE);
-               
-						iValid = FOREVER;
-						smat2  = node->GetParentTM(frametime_mid);
-						c->GetValue(frametime_mid, &smat2, iValid, CTRL_RELATIVE);
-               
-						iValid = FOREVER;
-						smat3  = node->GetParentTM(frametime);
-						c->GetValue(frametime, &smat3, iValid, CTRL_RELATIVE);
-               
-						if ((smat1 == smat2) && (!(smat2 == smat3))) {
-               		binary_move = true;
-							DebugPrint(_T("Binary Move on Translation\n"));
-						}	
-               
-						if (false == binary_move)  {
-							c = node->GetTMController()->GetRotationController();   
-							 
-							if (c) {
-
-								iValid = FOREVER;
-								smat1  = node->GetParentTM(frametime_prev);
-								c->GetValue(frametime_prev, &smat1, iValid, CTRL_RELATIVE);
-								
-								iValid = FOREVER;
-								smat2  = node->GetParentTM(frametime_mid);
-								c->GetValue(frametime_mid, &smat2, iValid, CTRL_RELATIVE);
-								
-								iValid = FOREVER;
-								smat3  = node->GetParentTM(frametime);
-								c->GetValue(frametime, &smat3, iValid, CTRL_RELATIVE);
-                  
-								if ((smat1 == smat2) && (!(smat2 == smat3)))  {
-                  			binary_move = true;
-									DebugPrint(_T("Binary Move on Rotation\n"));
-								}
-							}
-						}
+					prev_tm = node->GetNodeTM(frametime_prev);
+					mid_tm = node->GetNodeTM(frametime_mid);
+					cur_tm = node->GetNodeTM(frametime);
+					
+					if ((prev_tm == mid_tm) && (!(mid_tm == cur_tm))) {
+						binary_move = true;
+						ExportLog::printf("Binary move: bone %s, frame %d\n",tree->Get_Node_Name(tindex),frame);
 					}
 	         }
          }  
@@ -521,6 +487,7 @@ void MotionClass::compute_frame_motion(int frame)
  *=============================================================================================*/
 void MotionClass::set_motion_matrix(int node,int frame,const Matrix3 & motion)
 {
+#line 546
 	assert(node >= 0);
 	assert(frame >= 0);
 	assert(node < BasePose->Num_Nodes());
@@ -545,6 +512,7 @@ void MotionClass::set_motion_matrix(int node,int frame,const Matrix3 & motion)
  *=============================================================================================*/
 Matrix3 MotionClass::get_motion_matrix(int node,int frame)
 {
+#line 570
 	assert(node >= 0);
 	assert(frame >= 0);
 	assert(node < BasePose->Num_Nodes());
@@ -653,9 +621,10 @@ Point3 MotionClass::get_eulers(int node,int frame)
  * HISTORY:                                                                                    *
  *   1/15/98    GTH : Created.                                                                 *
  *=============================================================================================*/
-void MotionClass::set_visibility(int node,int frame,bool visible)
+void MotionClass::set_visibility(int node,int frame,bool visible,float visibility)
 {
 	VisData[node][frame] = visible;
+	VisDataF[node][frame] = visibility;
 	NodeValidFlags[node] = 1;
 }
 
@@ -672,8 +641,9 @@ void MotionClass::set_visibility(int node,int frame,bool visible)
  * HISTORY:                                                                                    *
  *   1/15/98    GTH : Created.                                                                 *
  *=============================================================================================*/
-bool MotionClass::get_visibility(int node,int frame)
+bool MotionClass::get_visibility(int node,int frame,float& visibility)
 {
+	visibility=VisDataF[node][frame];
 	return VisData[node][frame];
 }
 
@@ -781,8 +751,8 @@ bool MotionClass::save_header(ChunkSaveClass & csave)
 			return false;
 		}
 
-		W3dCompressedAnimHeaderStruct aheader;
-		aheader.Version = W3D_CURRENT_COMPRESSED_HANIM_VERSION;
+		W3dCompressedAnimHeaderStructV0_1 aheader;
+		aheader.Version = W3D_MAKE_VERSION(0,1);
 		Set_W3D_Name(aheader.Name,Name);
 		Set_W3D_Name(aheader.HierarchyName,BasePose->Get_Name());
 		aheader.NumFrames = NumFrames;
@@ -868,6 +838,7 @@ bool MotionClass::save_channels(ChunkSaveClass & csave)
 		if (NodeValidFlags[nodeidx]) {
 			
 			float identity[] = { 0.0f,0.0f,0.0f,1.0f };
+			float identityVisF = 1.0f;
 
 			VectorChannelClass	xchan (nodeidx, NumFrames, ANIM_CHANNEL_X,  1, identity);
 			VectorChannelClass	ychan (nodeidx, NumFrames, ANIM_CHANNEL_Y,  1, identity);
@@ -885,10 +856,13 @@ bool MotionClass::save_channels(ChunkSaveClass & csave)
 			zrchan.SetSaveOptions(CompressAnimation, CompressAnimationFlavor, CompressAnimationTranslationError, CompressAnimationRotationError, ReduceAnimation, ReduceAnimationPercent);
 			qchan.SetSaveOptions(CompressAnimation, CompressAnimationFlavor, CompressAnimationTranslationError, CompressAnimationRotationError, ReduceAnimation, ReduceAnimationPercent);
 
-			BitChannelClass  vischan(nodeidx, NumFrames, BIT_CHANNEL_VIS, 1);
+			MaxBitChannelClass  vischan(nodeidx, NumFrames, BIT_CHANNEL_VIS, 1);
 			vischan.Set_Bits(VisData[nodeidx]);
 
-			BitChannelClass binmovechan(nodeidx, NumFrames, 0, 0);
+			VectorChannelClass	vischanf (nodeidx, NumFrames, ANIM_CHANNEL_VISF,  1, &identityVisF);
+			vischanf.SetSaveOptions(CompressAnimation, CompressAnimationFlavor, CompressAnimationTranslationError, CompressAnimationRotationError, ReduceAnimation, ReduceAnimationPercent);
+
+			MaxBitChannelClass binmovechan(nodeidx, NumFrames, 0, 0);
 			binmovechan.Set_Bits(BinMoveData[nodeidx]);
 
 			for (int frameidx = 0; frameidx < NumFrames; frameidx++) {
@@ -964,7 +938,10 @@ bool MotionClass::save_channels(ChunkSaveClass & csave)
 				/*
 				** build the visibility channel
 				*/
-				vischan.Set_Bit(frameidx,get_visibility(nodeidx,frameidx));
+				float visf=1.0f;
+				vischan.Set_Bit(frameidx,get_visibility(nodeidx,frameidx,visf));
+				vischanf.Set_Vector(frameidx,&visf);
+
 				//
 				// build binarymovement channel
 				//
@@ -979,7 +956,7 @@ bool MotionClass::save_channels(ChunkSaveClass & csave)
 				if (!ychan.Is_Empty()) ychan.ClearInvisibleData(&vischan);
 				if (!zchan.Is_Empty()) zchan.ClearInvisibleData(&vischan);
 				if (!qchan.Is_Empty()) qchan.ClearInvisibleData(&vischan);
-
+				if (!vischanf.Is_Empty()) vischanf.ClearInvisibleData(&vischan);
 			}
 
 			if (!xchan.Is_Empty()) {
@@ -1009,6 +986,11 @@ bool MotionClass::save_channels(ChunkSaveClass & csave)
 			if (!vischan.Is_Empty()) {
 				ExportLog::printf("v");
 				vischan.Save(csave, CompressAnimation);
+			}
+
+			if (!vischanf.Is_Empty()) {
+				ExportLog::printf("vf");
+				vischanf.Save(csave, NULL);
 			}
 		}
 

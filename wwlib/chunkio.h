@@ -57,6 +57,7 @@
 #include "iostruct.h"
 #endif
 
+class File;
 
 /************************************************************************************
 
@@ -184,6 +185,7 @@ class ChunkLoadClass
 public:
 
 	ChunkLoadClass(FileClass * file);
+	ChunkLoadClass(File * file);
 
 	// Chunk methods
 	bool					Open_Chunk();
@@ -206,18 +208,17 @@ public:
 	uint32				Read(IOVector4Struct * v);
 	uint32				Read(IOQuaternionStruct * q);
 
-	// Seek over a block of bytes in the stream (same as Read but don't copy the data to a buffer)
-	uint32				Seek(uint32 nbytes);
+	const char *Get_Filename();
 
-	// Sneak peek at the next chunk that will be opened.  Beware, if you need
-	// this, then you are probably hacking so be careful!
-	bool					Peek_Next_Chunk(uint32 * set_id,uint32 * set_size);
+	// Seek over a block of bytes in the stream (same as Read but don't copy the data to a buffer)
+	sint32				Seek(sint32 nbytes);
 
 private:
 
 	enum { MAX_STACK_DEPTH = 256 };
 
-	FileClass *			File;
+	FileClass *			m_FileClass;
+	File *			m_File;
 
 	// Chunk reading support
 	int					StackIndex;
@@ -350,7 +351,7 @@ private:
 	}
 
 #define READ_MICRO_CHUNK_STRING(cload,id,var,size)		\
-	case (id):	WWASSERT(cload.Cur_Micro_Chunk_Length() <= size); cload.Read(var,cload.Cur_Micro_Chunk_Length()); break;	\
+	case (id):	DASSERT(cload.Cur_Micro_Chunk_Length() <= size); cload.Read(var,cload.Cur_Micro_Chunk_Length()); break;	\
 
 #define READ_MICRO_CHUNK_WWSTRING(cload,id,var)		\
 	case (id):	cload.Read(var.Get_Buffer(cload.Cur_Micro_Chunk_Length()),cload.Cur_Micro_Chunk_Length()); break;	\

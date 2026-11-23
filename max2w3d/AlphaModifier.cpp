@@ -63,6 +63,7 @@ void AlphaModifierClass::ModifyObject(TimeValue t, ModContext &mc, ObjectState *
 
 	Mesh *mesh = &object->mesh;
 
+#line 48
 	assert(mesh);
 
 	int numVert = mesh->getNumVerts();
@@ -85,6 +86,7 @@ void AlphaModifierClass::ModifyObject(TimeValue t, ModContext &mc, ObjectState *
 
 	// Start from 0.
 	pass -= 1;
+#line 70
 	assert(pass >= 0);
 
 	// Use a channel for each pass.
@@ -96,6 +98,7 @@ void AlphaModifierClass::ModifyObject(TimeValue t, ModContext &mc, ObjectState *
 		mesh->setVDataSupport(ALPHA_VERTEX_CHANNEL + pass);
 		vdata = mesh->vertexFloat(ALPHA_VERTEX_CHANNEL + pass);
 
+#line 81
 		assert(vdata);
 
 		for (i = 0; i < numVert; i++)
@@ -115,6 +118,7 @@ void AlphaModifierClass::ModifyObject(TimeValue t, ModContext &mc, ObjectState *
 	if (Message == AM_UPDATE_DATA)
 	{
 		// The user has updated the dialog box, so update the data.
+#line 100
 		assert(vdata);
 
 		pblock->GetValue(DL_FIND_CHECK_BOX, t, box_checked, valid);
@@ -139,6 +143,7 @@ void AlphaModifierClass::ModifyObject(TimeValue t, ModContext &mc, ObjectState *
 	// The user is trying to find vertices with certain values.
 	if (box_checked)
 	{
+#line 124
 		assert(vdata);
 		// Find the vertices that have the user entered value.
 		for (i = 0; i < numVert; i++)
@@ -160,6 +165,7 @@ void AlphaModifierClass::ModifyObject(TimeValue t, ModContext &mc, ObjectState *
 
 	if (Message == AM_INITIALIZE)
 	{
+#line 145
 		assert(vdata);
 
 		SelectedVertices = mesh->VertSel();
@@ -338,6 +344,7 @@ BOOL AlphaModDlgProc::DlgProc(TimeValue t, IParamMap2 *map, HWND hWnd, UINT msg,
 AlphaModifierClass::AlphaModifierClass()
 {
 	AlphaCD.MakeAutoParamBlocks(this);
+#line 323
 	assert(pblock);
 	Message = 0;
 }
@@ -417,6 +424,7 @@ RefTargetHandle AlphaModifierClass::GetReference(int i)
 	{
 		case 0: return pblock;
 		default: 
+#line 402
 			assert(TRUE);
 			return NULL;
 	}
@@ -428,6 +436,7 @@ void AlphaModifierClass::SetReference(int i, RefTargetHandle rtarg)
 	{
 		case 0: pblock = (IParamBlock2*)rtarg; break;
 		default:
+#line 413
 			assert(TRUE);
 			break;
 	}

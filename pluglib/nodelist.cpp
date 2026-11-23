@@ -281,7 +281,7 @@ void INodeListClass::Insert(INode * node)
  *=============================================================================================*/
 void INodeListClass::Remove(int i)
 {
-	if ((i < 0) || (i > Num_Nodes())) {
+	if ((i < 0) || (i > (int)Num_Nodes())) {
 		return;
 	}
 
@@ -405,6 +405,7 @@ INodeListEntryClass * INodeListClass::get_nth_item(int index)
 INodeListIterator::INodeListIterator(INodeListClass * list) :
 	List(list)
 {
+#line 390
 	assert(list != NULL);
 	First();
 }
@@ -418,6 +419,7 @@ void INodeListIterator::First(INodeListClass * list)
 	if (list != NULL) {
 		List = list;
 	}
+#line 403
 	assert(List != NULL);
 	Node = List->ListHead;
 }

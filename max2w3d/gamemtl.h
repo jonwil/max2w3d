@@ -90,6 +90,8 @@
 #define	GAMEMTL_MAPPING_RANDOM					16
 #define	GAMEMTL_MAPPING_EDGE						17
 #define	GAMEMTL_MAPPING_BUMPENV					18
+#define	GAMEMTL_MAPPING_GRID_WS_CLASSIC_ENV 19
+#define	GAMEMTL_MAPPING_GRID_WS_ENVIRONMENT 20
 
 
 ///////////////////////////////////////////////////////////////////////////
@@ -306,6 +308,7 @@ public:
 		// This returns the mapping args string buffer for that pass after
 		// assuring that it is at least of length 'len'.
 		char *				Get_Mapping_Arg_Buffer(int pass, int stage=0, unsigned int len = 0U);
+		void Set_MapperVal(int pass, int stage, unsigned int val) { MapperVal[pass][stage]=val; }
 
 		int					pass_stage_to_texmap_index(int pass,int stage);
 		void					texmap_index_to_pass_stage(int index,int * set_pass,int * set_stage);
@@ -357,6 +360,7 @@ private:
 		Texmap *				Texture[W3dMaterialClass::MAX_PASSES][W3dMaterialClass::MAX_STAGES];	
 		char *				MapperArg[W3dMaterialClass::MAX_PASSES][W3dMaterialClass::MAX_STAGES];
 		unsigned int		MapperArgLen[W3dMaterialClass::MAX_PASSES][W3dMaterialClass::MAX_STAGES];
+		unsigned int		MapperVal[W3dMaterialClass::MAX_PASSES][W3dMaterialClass::MAX_STAGES];
 		Texmap *				DisplacementMap;
 		float					DisplacementAmt;
 		// MLL			

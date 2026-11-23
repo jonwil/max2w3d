@@ -123,10 +123,12 @@ BOOL BonePickerClass::Pick(IObjParam *ip,ViewExp *vpt)
 		** Tell the "owning" skin modifier about the
 		** bone which was picked.
 		*/
+#line 108
 		assert(User);
-		User->User_Picked_Bone(node);
+		User->User_Picked_Bone(node, IsSecondaryBone);
 		User = NULL;
 		BoneList = NULL;
+		IsSecondaryBone = FALSE;
 		//Moumine 2/21/2002    12:11:24 PM
 		MessageBeep(MB_ICONHAND);
 		//End Moumine
@@ -141,12 +143,16 @@ BOOL BonePickerClass::filter(INode * inode)
 	return Filter(inode);
 }
 
+
+
 void BonePickerClass::proc(INodeTab & nodetab)
 {
+#line 131
 	assert(User != NULL);
-	User->User_Picked_Bones(nodetab);	
+	User->User_Picked_Bones(nodetab, IsSecondaryBone);	
 	User = NULL;
 	BoneList = NULL;
+	IsSecondaryBone = FALSE;
 }
 
 TCHAR * BonePickerClass::dialogTitle(void) 

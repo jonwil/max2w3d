@@ -70,6 +70,8 @@ private:
 	ISpinnerControl * TranslucencySpin;
 	ISpinnerControl * ShininessSpin;
 	ISpinnerControl * UVChannelSpin[MAX_STAGES];
+	HWND	m_hWnd;
+	HWND	m_toolTipControl;
 };
 
 

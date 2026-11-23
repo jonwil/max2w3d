@@ -45,7 +45,7 @@
 #include "vector2.h"
 #include "vector3.h"
 #include "bittype.h"
-
+#include "w3d_file.h"
 #include <assert.h>
 
 /*
@@ -97,6 +97,7 @@ public:
 	
 		MAX_PASSES = 4,					// maximum number of material passes supported
 		MAX_STAGES = 2,					// maximum number of texture stages supported in a single pass
+		MAX_TEXCOORDS = 8,
 	};
 
 	/*
@@ -116,21 +117,26 @@ public:
 
 	public:
 
-		Vector3					Position;			// position of the vertex
-		Vector3					Normal;				// vertex normal (can be calculated by mesh builder)
+		Vector3					Position[W3D_NUM_SKINNING_BONES];			// position of the vertex
+		Vector3					Normal[W3D_NUM_SKINNING_BONES];				// vertex normal (can be calculated by mesh builder)
 		int						SmGroup;				// smoothing group of the face this vertex was submitted with
 		int						Id;					// id of the vertex, must match for vert to be welded, ok at zero if you don't care
-		int						BoneIndex;			// bone influence if the mesh is a skin
+		int						BoneIndex[W3D_NUM_SKINNING_BONES];			// bone influence if the mesh is a skin
+		int						BoneWeight[W3D_NUM_SKINNING_BONES];
 
+		int						MaterialIndex;
 		int						MaxVertColIndex;	// Index into the Max mesh.vertCol array of this vertex.
 		
-		Vector2					TexCoord[MAX_PASSES][MAX_STAGES];				
+		Vector2					TexCoord[MAX_PASSES][MAX_TEXCOORDS];				
 		Vector3					DiffuseColor[MAX_PASSES];			// diffuse color
 		Vector3					SpecularColor[MAX_PASSES];			// specular color
 		Vector3					DiffuseIllumination[MAX_PASSES];	// pre-calced diffuse illum
 		float						Alpha[MAX_PASSES];					// alpha
 		int						VertexMaterialIndex[MAX_PASSES];	// vertex material index
 
+		Vector3					S;
+		Vector3					T;
+		Vector3					SxT;
 		int						Attribute0;			// user-set attributes (passed on through...)
 		int						Attribute1;			// user-set attributes
 
@@ -161,6 +167,7 @@ public:
 		int						Attributes;										// user-set attributes
 		int						TextureIndex[MAX_PASSES][MAX_STAGES];	// texture to use for each pass
 		int						ShaderIndex[MAX_PASSES];					// shader for each pass
+		int						FXShaderIndex[MAX_PASSES];
 		uint32					SurfaceType;									// surface type identifier
 
 		int						AddIndex;			// set by builder: index of addition
@@ -221,8 +228,9 @@ public:
 	** Bounding volume information about the mesh.  These functions can compute
 	** various types of bounding volumes for the mesh you just processed...
 	*/
-	void							Compute_Bounding_Box(Vector3 * set_min,Vector3 * set_max);
-	void							Compute_Bounding_Sphere(Vector3 * set_center,float * set_radius);
+	void							Compute_Bounding_Box(Vector3 * set_min,Vector3 * set_max, int material_index=-1);
+	void							Compute_Bounding_Sphere(Vector3 * set_center,float * set_radius, int material_index=-1);
+	void							Compute_Tangent_Basis();
 
 	/*
 	** World information managment.  Used to give the mesh builder information
@@ -242,16 +250,18 @@ public:
 		bool		HasTexture[MAX_PASSES][MAX_STAGES];				// has at least one texture in given pass/stage
 		bool		HasShader[MAX_PASSES];								// has at least one shader in given pass
 		bool		HasVertexMaterial[MAX_PASSES];					// has at least one vert material in given pass
+		bool		HasFXShader[MAX_PASSES];
 
 		bool		HasPerPolyTexture[MAX_PASSES][MAX_STAGES];	// has 2+ textures in given pass/stage
 		bool		HasPerPolyShader[MAX_PASSES];						// has 2+ shaders in given pass 
 		bool		HasPerVertexMaterial[MAX_PASSES];				// has 2+ vertex materials in given pass
+		bool		HasPerPolyFXShader[MAX_PASSES];
 
 		bool		HasDiffuseColor[MAX_PASSES];						// has diffuse colors in given pass
 		bool		HasSpecularColor[MAX_PASSES];						// has specular colors in given pass
 		bool		HasDiffuseIllumination[MAX_PASSES];				// has diffuse illum in given pass
 
-		bool		HasTexCoords[MAX_PASSES][MAX_STAGES];			// has texture coords in given pass
+		bool		HasTexCoords[MAX_PASSES][MAX_TEXCOORDS];			// has texture coords in given pass
 
 		int		UVSplitCount;											// how many vertices were split due solely to UV discontinuities
 		int		StripCount;												// number of strips that were created
@@ -312,6 +322,7 @@ private:
 
 inline void	MeshBuilderClass::Set_Polygon_Ordering_Channel(int pass,int texstage)
 {
+#line 317
 	assert(pass >= 0);
 	assert(pass < MAX_PASSES);
 	assert(texstage >= 0);
@@ -328,18 +339,21 @@ inline int MeshBuilderClass::Get_Pass_Count(void) const
 
 inline int MeshBuilderClass::Get_Vertex_Count(void) const
 {
+#line 333
 	assert(State == STATE_MESH_PROCESSED);
 	return VertCount;
 }
 
 inline int MeshBuilderClass::Get_Face_Count(void) const
 {
+#line 339
 	assert(State == STATE_MESH_PROCESSED);
 	return FaceCount;
 }
 
 inline const MeshBuilderClass::VertClass & MeshBuilderClass::Get_Vertex(int index) const
 {
+#line 345
 	assert(State == STATE_MESH_PROCESSED);
 	assert(index >= 0);
 	assert(index < VertCount);
@@ -348,6 +362,7 @@ inline const MeshBuilderClass::VertClass & MeshBuilderClass::Get_Vertex(int inde
 
 inline const MeshBuilderClass::FaceClass & MeshBuilderClass::Get_Face(int index) const
 {
+#line 353
 	assert(State == STATE_MESH_PROCESSED);
 	assert(index >= 0);
 	assert(index < FaceCount);
@@ -356,6 +371,7 @@ inline const MeshBuilderClass::FaceClass & MeshBuilderClass::Get_Face(int index)
 
 inline MeshBuilderClass::VertClass & MeshBuilderClass::Get_Vertex(int index)
 {
+#line 361
 	assert(State == STATE_MESH_PROCESSED);
 	assert(index >= 0);
 	assert(index < VertCount);
@@ -364,6 +380,7 @@ inline MeshBuilderClass::VertClass & MeshBuilderClass::Get_Vertex(int index)
 
 inline MeshBuilderClass::FaceClass & MeshBuilderClass::Get_Face(int index)
 {
+#line 369
 	assert(State == STATE_MESH_PROCESSED);
 	assert(index >= 0);
 	assert(index < FaceCount);
@@ -372,6 +389,7 @@ inline MeshBuilderClass::FaceClass & MeshBuilderClass::Get_Face(int index)
 
 inline const MeshBuilderClass::MeshStatsStruct & MeshBuilderClass::Get_Mesh_Stats(void) const
 {
+#line 377
 	assert(State == STATE_MESH_PROCESSED);
 	return Stats;
 }

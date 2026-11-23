@@ -154,6 +154,7 @@ void RCMenuClass::Toggle_Hierarchy(INode * node)
 {
 	
 	W3DAppData2Struct * wdata = W3DAppData2Struct::Get_App_Data(SelNode);
+#line 139
 	assert(wdata);
 
 	if (wdata->Is_Bone()) {
@@ -178,6 +179,7 @@ void RCMenuClass::Toggle_Hierarchy(INode * node)
 void RCMenuClass::Toggle_Geometry(INode * node)
 {
 	W3DAppData2Struct * wdata = W3DAppData2Struct::Get_App_Data(SelNode);
+#line 163
 	assert(wdata);
 
 	if (wdata->Is_Geometry()) {

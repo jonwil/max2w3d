@@ -52,14 +52,64 @@ struct InfluenceStruct
 	** vertices can be influenced by up to two bones.
 	*/
 	int		BoneIdx[2];
-	float		BoneWeight[2];
+	int		BoneWeight[2];
 
-	InfluenceStruct(void) { BoneIdx[0] = -1; BoneIdx[1] = -1; BoneWeight[0] = 1.0f; BoneWeight[1] = 0.0f; }
+	InfluenceStruct(void) { BoneIdx[0] = -1; BoneIdx[1] = -1; BoneWeight[0] = 100; BoneWeight[1] = 0; }
 	
-	void Set_Influence(int boneidx) {
-		// TODO: make this actually let you set two bones with
-		// weighting values.  Need UI to furnish this info...
+	void Set_Influence(int boneidx) 
+	{
 		BoneIdx[0] = boneidx;
+
+		if(BoneIdx[1] != -1)
+		{
+			BoneWeight[0] = 100 - BoneWeight[1];
+		}
+		else
+		{
+			BoneWeight[0] = 100;
+			BoneWeight[1] = 0;
+		}
+	}
+
+    int Get_Influence() 
+	{
+        return BoneWeight[0];
+	}
+ 
+	void Set_Secondary_Influence(int boneidx, int weight) 
+	{
+		BoneIdx[1] = boneidx;
+		BoneWeight[0] = 100 - weight;
+		BoneWeight[1] = weight;
+	}
+
+    int Get_Secondary_Influence() 
+	{
+        return BoneWeight[1];
+	}
+
+	void Update_Secondary_Influence(int weight) 
+	{
+		if(BoneIdx[1] != -1)
+		{
+			BoneWeight[0] = 100 - weight;
+			BoneWeight[1] = weight;
+		}
+	}
+
+	void Clear_Influence(void) 
+	{
+		BoneIdx[0] = -1;
+		BoneIdx[1] = -1;
+		BoneWeight[0] = 100;
+		BoneWeight[1] = 0;
+	}
+
+	void Clear_Secondary_Influence(void) 
+	{
+		BoneIdx[1] = -1;
+		BoneWeight[0] = 100;
+		BoneWeight[1] = 0;
 	}
 };
 
@@ -80,10 +130,11 @@ public:
 	{
 		VertSel = mesh->vertSel;
 		VertData.SetCount(mesh->getNumVerts());
-		for (int i=0; i<VertData.Count(); i++) {
+		for (int i=0; i<VertData.Count(); i++)
+		{
 			VertData[i].BoneIdx[0] = VertData[i].BoneIdx[1] = -1;
-			VertData[i].BoneWeight[0] = 1.0f;
-			VertData[i].BoneWeight[1] = 0.0f;
+			VertData[i].BoneWeight[0] = 100;
+			VertData[i].BoneWeight[1] = 0;
 		}
 		Valid = TRUE;
 		Held = FALSE;
@@ -119,6 +170,18 @@ public:
 		for (int i=0; i<VertData.Count(); i++) {
 			if (VertSel[i]) {
 				VertData[i].Set_Influence(boneidx);
+			}
+		}
+	}
+
+	void Add_Secondary_Influence(int boneidx, int weight) 
+	{
+		/*
+		** Make this INode influence all currently selected vertices
+		*/
+		for (int i=0; i<VertData.Count(); i++) {
+			if (VertSel[i]) {
+				VertData[i].Set_Secondary_Influence(boneidx, weight);
 			}
 		}
 	}

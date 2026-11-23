@@ -56,7 +56,7 @@
 #endif
 
 
-class BitChannelClass;
+class MaxBitChannelClass;
 
 /*
 
@@ -86,8 +86,8 @@ public:
 	float *	Get_Vector(int frameidx);
 	bool		Is_Empty(void) { return IsEmpty; }
 	void		SetSaveOptions(bool compress, int flavor, float Terr, float Rerr, bool reduce, int reduce_percent);
-	bool		Save(ChunkSaveClass & csave, BitChannelClass *binmov);
-	void		ClearInvisibleData(BitChannelClass *vis);
+	bool		Save(ChunkSaveClass & csave, MaxBitChannelClass *binmov);
+	void		ClearInvisibleData(MaxBitChannelClass *vis);
 
 private:
 
@@ -124,16 +124,16 @@ private:
 	void compute_range(void);
 
 	// compress functions
-	void		compress(W3dTimeCodedAnimChannelStruct * c);
+	void		compress(W3dTimeCodedAnimChannelStructOld * c);
    float		compress(int filter_index, float scale, float value1, float *indata, unsigned char *pPacket, float *outdata);
    float		test_compress(int filter_index, float scale, float value1, float *indata, float *outdata);
-	uint32	find_useless_packet(W3dTimeCodedAnimChannelStruct * c, double tolerance);
-	uint32	find_useless_packetQ(W3dTimeCodedAnimChannelStruct * c, double tolerance);
-	uint32	find_least_useful_packet(W3dTimeCodedAnimChannelStruct *c);
-	uint32	find_least_useful_packetQ(W3dTimeCodedAnimChannelStruct *c);
-	void		remove_packet(W3dTimeCodedAnimChannelStruct * c, uint32 packet_idx);
-	bool		SaveTimeCoded(ChunkSaveClass & csave, BitChannelClass *binmov);
-	bool		SaveAdaptiveDelta(ChunkSaveClass & csave, BitChannelClass *binmov);
+	uint32	find_useless_packet(W3dTimeCodedAnimChannelStructOld * c, double tolerance);
+	uint32	find_useless_packetQ(W3dTimeCodedAnimChannelStructOld * c, double tolerance);
+	uint32	find_least_useful_packet(W3dTimeCodedAnimChannelStructOld *c);
+	uint32	find_least_useful_packetQ(W3dTimeCodedAnimChannelStructOld *c);
+	void		remove_packet(W3dTimeCodedAnimChannelStructOld * c, uint32 packet_idx);
+	bool		SaveTimeCoded(ChunkSaveClass & csave, MaxBitChannelClass *binmov);
+	bool		SaveAdaptiveDelta(ChunkSaveClass & csave, MaxBitChannelClass *binmov);
   
 };
 

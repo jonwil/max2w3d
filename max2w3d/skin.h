@@ -126,8 +126,8 @@ public:
 	/*
 	** Bone picking.
 	*/
-	virtual void User_Picked_Bone(INode * node);
-	virtual void User_Picked_Bones(INodeTab & nodetab);
+	virtual void User_Picked_Bone(INode * node, bool issecondary);
+	virtual void User_Picked_Bones(INodeTab & nodetab, bool issecondary);
 	void Set_Bone_Selection_Mode(int mode);
 	
 	int  Add_Bone(INode * node);
@@ -323,8 +323,8 @@ public:
 	/*
 	** Bone picking
 	*/
-	virtual void User_Picked_Bone(INode * node);
-	virtual void User_Picked_Bones(INodeTab & nodetab);
+	virtual void User_Picked_Bone(INode * node, bool issecondary);
+	virtual void User_Picked_Bones(INodeTab & nodetab, bool issecondary);
 
 	/*
 	** Auto-Attach vertices to nearest bone
@@ -335,6 +335,8 @@ public:
 	** Unlink selected verts (links them to the root or origin)
 	*/
 	void Unlink_Verts(void);
+	void Unlink_Verts_From_Secondary(void);
+	void Update_Vert_Weights_For_Secondary(void);
 
 private:
 	
@@ -378,6 +380,12 @@ public:
 	ICustButton *		LinkByNameButton;
 	ICustButton *		AutoLinkButton;
 	ICustButton *		UnLinkButton;
+	ICustButton *		LinkSecButton;
+	ICustButton *		LinkSecByNameButton;
+	ICustButton *		UnLinkSecButton;
+	ICustEdit *				SecWeightEdit;
+	ISpinnerControl *	SecWeightSpinner;
+	ICustButton *			SecWeightUpdateButton;
 	
 	/*
 	**  Cached pointers to some MAX objects
@@ -398,8 +406,23 @@ public:
 	friend BOOL CALLBACK _bone_influence_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
 };
 
+Value *find_skin_node_in_tree (INode *root);
 
+SkinModifierClass *find_skin_binding (INode *skinned_obj);
 
+INode *find_skin_wsm (INode *skinned_obj);
+
+SkinWSMObjectClass *get_skin_wsm_obj (INode *wsm_node);
+
+INode *duplicate_wsm (INode *skinned_obj, INode *tree_root);
+
+INode *find_equivalent_node (INode *source, INode *tree, bool name_is_valid = false);
+
+Value *copy_skin_info (INode *source, INode *target, INode *wsm);
+
+IDerivedObject *setup_wsm_derived_obj (INode *node);
+
+ModContext *find_skin_mod_context (INode *node);
 
 #endif
 

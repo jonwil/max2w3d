@@ -48,6 +48,7 @@
 #include "GameMtlDlg.h"
 #include "GameMtl.h"
 #include "resource.h"
+#include "util.h"
 
 /*
 ** Shader Blend Setting Presets
@@ -109,7 +110,16 @@ GameMtlShaderDlg::GameMtlShaderDlg
 ) :
 	GameMtlFormClass(imp,mtl,pass)
 {
-	Create_Form(parent,IDD_GAMEMTL_SHADER);
+	m_hWnd=Create_Form(parent,IDD_GAMEMTL_SHADER);
+	m_toolTipControl=CreateControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_PRESET_COMBO));
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_SRCBLEND_COMBO), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_DESTBLEND_COMBO), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_DEPTHMASK_CHECK), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_ALPHATEST_CHECK), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_PRIGRADIENT_COMBO), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_DEPTHCOMPARE_COMBO), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_DETAILCOLOR_COMBO), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_DETAILALPHA_COMBO), m_toolTipControl);
 }
 
 
@@ -241,7 +251,51 @@ BOOL GameMtlShaderDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, L
 							break;
 					}
 				}
+				break;
 			}
+		case WM_NOTIFY:
+		{
+			LPTOOLTIPTEXT lpttt; 
+			int idCtrl; 
+ 
+			if ((((LPNMHDR) lparam)->code) == TTN_NEEDTEXT)
+			{ 
+				idCtrl = GetDlgCtrlID((HWND) ((LPNMHDR) lparam)->idFrom); 
+				lpttt = (LPTOOLTIPTEXT) lparam;
+
+				switch (idCtrl)
+				{
+					case IDC_PRESET_COMBO:
+						lpttt->lpszText = "Presets for common material types. Avoid Custom.";
+						break;
+					case IDC_SRCBLEND_COMBO:
+						lpttt->lpszText = "Controlled by Blend Mode Presets.";
+						break;
+					case IDC_DESTBLEND_COMBO:
+						lpttt->lpszText = "Controlled by Blend Mode Presets.";
+						break;
+					case IDC_DEPTHMASK_CHECK:
+						lpttt->lpszText = "Controlled by Blend Mode Presets.";
+						break;
+					case IDC_ALPHATEST_CHECK:
+						lpttt->lpszText = "Controlled by Blend Mode Presets.";
+						break;
+					case IDC_PRIGRADIENT_COMBO:
+						lpttt->lpszText = "Controls the Stage 0 (Primary) shader.";
+						break;
+					case IDC_DEPTHCOMPARE_COMBO:
+						lpttt->lpszText = "Overrides sorting in the 3d scene. Usually unused.";
+						break;
+					case IDC_DETAILCOLOR_COMBO:
+						lpttt->lpszText = "Controls Stage 1 (Detail Texture) shader.";
+						break;
+					case IDC_DETAILALPHA_COMBO:
+						lpttt->lpszText = "Controls Stage 1 Alpha (Detail Texture) shader.";
+						break;
+				}
+			}
+			break;
+		}
 	}
 
 	return FALSE;

@@ -51,7 +51,8 @@
 ** Static variables
 */
 LogDataDialogClass * _LogDialog = NULL;
-
+static int _VertexCount=0;
+static int _PrimitiveCount=0;
 
 /*
 **
@@ -74,8 +75,10 @@ LogDataDialogClass * _LogDialog = NULL;
  *=============================================================================================*/
 void ExportLog::Init(HWND parent)
 {
+#line 62
 	assert(_LogDialog == NULL);
 	_LogDialog = new LogDataDialogClass(parent);
+	_VertexCount=0;
 }
 
 
@@ -169,4 +172,16 @@ void ExportLog::updatebar(float position, float total)
 	}
 }
 
+void ExportLog::Add_Vertices(int count)
+{
+	_VertexCount += count;
+}
 
+void ExportLog::Display_Vertex_Count(void)
+{
+	printf("\n");
+	printf("-------------------------------------------------------------\n");
+	printf("\n");
+	printf("Vertex Count: %d\n",_VertexCount);
+	printf("\n");
+}

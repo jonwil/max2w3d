@@ -38,9 +38,9 @@
 #ifndef HLODSAVE_H
 #define HLODSAVE_H
 
+#include <Max.h>
 #include "always.h"
 
-#include <Max.h>
 #include <stdio.h>
 
 #include "w3d_file.h"

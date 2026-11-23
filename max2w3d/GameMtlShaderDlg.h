@@ -65,6 +65,8 @@ private:
 	void					Set_Preset(void);
 	bool					CompareShaderToBlendPreset(const ShaderBlendSettingPreset &blend_preset);
 	void					Set_Advanced_Defaults(void);
+	HWND	m_hWnd;
+	HWND	m_toolTipControl;
 };
 
 #endif

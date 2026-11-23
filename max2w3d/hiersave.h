@@ -38,9 +38,9 @@
 #ifndef HIERSAVE_H
 #define HIERSAVE_H
 
+#include <Max.h>
 #include "always.h"
 
-#include <Max.h>
 #include <stdio.h>
 
 #ifndef W3D_FILE_H
@@ -123,6 +123,9 @@ public:
 	// Returns the node's transform relative to its parent
 	Matrix3			Get_Node_Relative_Transform(int node) const { return get_relative_transform(node); }
 
+	float			Get_Node_Visibility(int node) const;
+	float			Get_Node_Relative_Visibility(int node) const { return get_relative_visibility(node); }
+
 	// Get the fixup matrix for the given pivot (always applied to the *relative* transform)
 	Matrix3			Get_Fixup_Transform(int node) const;
 
@@ -136,6 +139,8 @@ public:
 	// Turning on terrian mode will cause all HTrees to force all normal meshes to be
 	// attached to the RootTransform regardless of the status of their 'Export_Transform' flag
 	static void		Enable_Terrain_Optimization(bool onoff)	{ TerrainModeEnabled = onoff; }
+
+	int				Get_Bone_Index_For_INode(INode * node);
 
 private:
 
@@ -164,6 +169,7 @@ private:
 
 	Matrix3	get_relative_transform(int nodeidx) const;
 	Matrix3	fixup_matrix(const Matrix3 & src) const;
+	float	get_relative_visibility(int nodeidx) const;
 	void	 	Free(void);
 };
 

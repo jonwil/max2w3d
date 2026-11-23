@@ -37,7 +37,6 @@
 
 #include "wwmath.h"
 #include <stdlib.h>
-#include "wwdebug.h"
 
 // TODO: convert to use loouptablemanager...
 float _FastAcosTable[ARC_TABLE_SIZE];
@@ -72,4 +71,9 @@ void		WWMath::Shutdown(void)
 float		WWMath::Random_Float(void) 
 { 
 	return ((float)(rand() & 0xFFF)) / (float)(0xFFF); 
+}
+
+float		WWMath::Median(float a, float b, float c)
+{
+	return a < b ? (b < c ? b : (a < c ? c : a)) : (a < c ? a : (b < c ? c : b));
 }

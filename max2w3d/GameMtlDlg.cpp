@@ -175,6 +175,7 @@ Class_ID GameMtlDlg::ClassID()
  *=============================================================================================*/
 void GameMtlDlg::SetThing(ReferenceTarget *m) 
 {
+#line 160
 	assert (m);
 	assert (m->SuperClassID()==MATERIAL_CLASS_ID);
 	assert ((m->ClassID()==GameMaterialClassID) || (m->ClassID()==PS2GameMaterialClassID));
@@ -240,6 +241,7 @@ void GameMtlDlg::ReloadDialog()
 	/*
 	** Init the pass count panel
 	*/
+#line 225
 	assert(TheMtl && HwndPassCount && HwndSurfaceType);
 
 	/*
@@ -283,6 +285,7 @@ void GameMtlDlg::ActivateDlg(BOOL onoff)
 {
 	for(int i = 0; i < TheMtl->Get_Pass_Count(); i++)
 	{
+#line 268
 		assert(PassDialog[i]);
 		PassDialog[i]->ActivateDlg(onoff);
 	}
@@ -394,6 +397,7 @@ BOOL	GameMtlDlg::SurfaceTypeProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
 			//
 			int sort_level = TheMtl->Get_Sort_Level();
 			ISpinnerControl *spinner = GetISpinner(::GetDlgItem(hDlg, IDC_SORT_LEVEL_SPIN));
+#line 379
 			assert(spinner);
 			spinner->SetValue(sort_level, FALSE);
 			::SendDlgItemMessage(hDlg, IDC_ENABLE_SORT_LEVEL, BM_SETCHECK,
@@ -417,6 +421,7 @@ BOOL	GameMtlDlg::SurfaceTypeProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
 					// If the 'enable' checkbox was unchecked, set the sort level to NONE.
 					int state = ::IsDlgButtonChecked(hDlg, IDC_ENABLE_SORT_LEVEL);
 					ISpinnerControl *spinner = GetISpinner(::GetDlgItem(hDlg, IDC_SORT_LEVEL_SPIN));
+#line 402
 					assert(spinner);
 					if (state == BST_UNCHECKED)
 					{

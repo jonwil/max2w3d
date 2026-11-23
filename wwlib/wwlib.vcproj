@@ -3,63 +3,14 @@
 	ProjectType="Visual C++"
 	Version="7.10"
 	Name="wwlib"
-	ProjectGUID="{A7944192-E813-4596-351A-510DEEA66FC3}"
-	SccProjectName="Perforce Project"
-	SccAuxPath=""
-	SccLocalPath="."
-	SccProvider="MSSCCI:Perforce SCM">
+	ProjectGUID="{0CE2C3EB-FA0A-467A-B9CB-443816E52F45}">
 	<Platforms>
 		<Platform
 			Name="Win32"/>
 	</Platforms>
 	<Configurations>
 		<Configuration
-			Name="GMax Hybrid|Win32"
-			OutputDirectory="$(ConfigurationName)"
-			IntermediateDirectory="$(ConfigurationName)"
-			ConfigurationType="4"
-			UseOfMFC="0"
-			ATLMinimizesCRunTimeLibraryUsage="FALSE">
-			<Tool
-				Name="VCCLCompilerTool"
-				Optimization="0"
-				AdditionalIncludeDirectories="..\wwdebug"
-				PreprocessorDefinitions="WIN32;_WINDOWS"
-				RuntimeLibrary="2"
-				UsePrecompiledHeader="2"
-				BrowseInformation="1"
-				WarningLevel="3"
-				SuppressStartupBanner="TRUE"
-				DebugInformationFormat="1"
-				CompileAs="0"/>
-			<Tool
-				Name="VCCustomBuildTool"/>
-			<Tool
-				Name="VCLibrarianTool"
-				OutputFile=".\GMax_Hybrid\wwlib.lib"
-				SuppressStartupBanner="TRUE"/>
-			<Tool
-				Name="VCMIDLTool"/>
-			<Tool
-				Name="VCPostBuildEventTool"/>
-			<Tool
-				Name="VCPreBuildEventTool"/>
-			<Tool
-				Name="VCPreLinkEventTool"/>
-			<Tool
-				Name="VCResourceCompilerTool"
-				Culture="1033"/>
-			<Tool
-				Name="VCWebServiceProxyGeneratorTool"/>
-			<Tool
-				Name="VCXMLDataGeneratorTool"/>
-			<Tool
-				Name="VCManagedWrapperGeneratorTool"/>
-			<Tool
-				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
-		</Configuration>
-		<Configuration
-			Name="GMax Release|Win32"
+			Name="maxpluginrelease|Win32"
 			OutputDirectory="$(ConfigurationName)"
 			IntermediateDirectory="$(ConfigurationName)"
 			ConfigurationType="4"
@@ -68,67 +19,23 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				InlineFunctionExpansion="1"
-				AdditionalIncludeDirectories="..\wwdebug"
-				PreprocessorDefinitions="NDEBUG;_WINDOWS;WIN32"
+				InlineFunctionExpansion="2"
+				AdditionalIncludeDirectories="..\sys_util;..\string;..\debug"
+				PreprocessorDefinitions="NDEBUG;_WINDOWS;WIN32;W3D_MAX4;PARAM_EDITING_ON;WINVER=0x400;WIN32_LEAN_AND_MEAN"
 				StringPooling="TRUE"
-				RuntimeLibrary="2"
-				EnableFunctionLevelLinking="TRUE"
-				UsePrecompiledHeader="2"
-				WarningLevel="3"
-				SuppressStartupBanner="TRUE"
-				CompileAs="0"/>
-			<Tool
-				Name="VCCustomBuildTool"/>
-			<Tool
-				Name="VCLibrarianTool"
-				OutputFile=".\GMax_Release\wwlib.lib"
-				SuppressStartupBanner="TRUE"/>
-			<Tool
-				Name="VCMIDLTool"/>
-			<Tool
-				Name="VCPostBuildEventTool"/>
-			<Tool
-				Name="VCPreBuildEventTool"/>
-			<Tool
-				Name="VCPreLinkEventTool"/>
-			<Tool
-				Name="VCResourceCompilerTool"
-				Culture="1033"/>
-			<Tool
-				Name="VCWebServiceProxyGeneratorTool"/>
-			<Tool
-				Name="VCXMLDataGeneratorTool"/>
-			<Tool
-				Name="VCManagedWrapperGeneratorTool"/>
-			<Tool
-				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
-		</Configuration>
-		<Configuration
-			Name="MaxPluginRelease|Win32"
-			OutputDirectory="$(ConfigurationName)"
-			IntermediateDirectory="$(ConfigurationName)"
-			ConfigurationType="4"
-			UseOfMFC="0"
-			ATLMinimizesCRunTimeLibraryUsage="FALSE">
-			<Tool
-				Name="VCCLCompilerTool"
-				Optimization="2"
-				InlineFunctionExpansion="1"
-				AdditionalIncludeDirectories="..\wwdebug"
-				PreprocessorDefinitions="NDEBUG;_WINDOWS;WIN32;W3D_MAX4;PARAM_EDITING_ON"
-				StringPooling="TRUE"
+				ExceptionHandling="TRUE"
 				RuntimeLibrary="0"
+				BufferSecurityCheck="TRUE"
 				EnableFunctionLevelLinking="TRUE"
-				UsePrecompiledHeader="2"
+				TreatWChar_tAsBuiltInType="FALSE"
 				WarningLevel="3"
 				SuppressStartupBanner="TRUE"
+				DebugInformationFormat="3"
 				CompileAs="0"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLibrarianTool"
-				OutputFile=".\Max4Release\wwlib.lib"
 				SuppressStartupBanner="TRUE"/>
 			<Tool
 				Name="VCMIDLTool"/>
@@ -201,15 +108,6 @@
 				RelativePath=".\iostruct.h">
 			</File>
 			<File
-				RelativePath=".\listnode.h">
-			</File>
-			<File
-				RelativePath=".\mempool.h">
-			</File>
-			<File
-				RelativePath=".\multilist.h">
-			</File>
-			<File
 				RelativePath=".\mutex.h">
 			</File>
 			<File
@@ -222,16 +120,7 @@
 				RelativePath=".\realcrc.h">
 			</File>
 			<File
-				RelativePath=".\refcount.h">
-			</File>
-			<File
 				RelativePath=".\rgb.h">
-			</File>
-			<File
-				RelativePath=".\sharebuf.h">
-			</File>
-			<File
-				RelativePath=".\simplevec.h">
 			</File>
 			<File
 				RelativePath=".\thread.h">

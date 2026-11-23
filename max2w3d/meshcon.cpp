@@ -41,8 +41,8 @@
 
 
 #include "stdafx.h"
-#include "meshcon.h"
 #include "util.h"
+#include "meshcon.h"
 #include "w3dappdata.h"
 #include "geometryexporttask.h"
 #include "geometryexportcontext.h"
@@ -69,6 +69,7 @@ MeshConnectionsClass::MeshConnectionsClass
 	Origin(context.Origin)
 {
 	unsigned int i;
+#line 54
 	assert(Origin != NULL);
 
 	/*
@@ -80,7 +81,7 @@ MeshConnectionsClass::MeshConnectionsClass
 	** For each sub-object, record the bone it is attached to and its name
 	*/
 	int count = sub_object_list.Count();
-	for (i=0; i<count; i++) {
+	for (i=0; (int)i<count; i++) {
 
 		ConnectionStruct con;
 		sub_object_list[i]->Get_Full_Name(con.ObjectName,sizeof(con.ObjectName));

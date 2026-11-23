@@ -1,5 +1,5 @@
 //{{NO_DEPENDENCIES}}
-// Microsoft Developer Studio generated include file.
+// Microsoft Visual C++ generated include file.
 // Used by max2w3d.rc
 //
 #define IDS_COPYRIGHT_NOTICE            1
@@ -93,7 +93,6 @@
 #define IDD_EXPORT_PANE_TERRAIN         155
 #define IDD_ANIMATION_COMPRESSION       156
 #define IDI_DISK                        157
-#define IDB_WW3D                        158
 #define IDD_GRIDSNAP_PARAMS             159
 #define IDR_GAMEMTL_SHORTCUTS           160
 #define IDD_GMAXMTL_TEXTURES            160
@@ -107,15 +106,20 @@
 #define IDB_ASSIGN                      167
 #define IDD_W3DUTILITY_CSTOOLS          167
 #define IDB_DELETEMTL                   168
+#define IDD_SHDMTL_SHADER_TYPE          168
+#define IDD_SHDMTL_SHADER_PARAMS        169
 #define IDB_GETMTL                      172
 #define IDB_NEWMTL                      173
 #define IDD_GMAXMATERIAL                174
 #define IDB_NEXTSIBLING                 175
-#define IDB_BANNER                      180
-#define IDB_HAVOC                       187
-#define IDI_RENX                        189
-#define IDB_HAVOC_SMALL                 190
-#define IDB_BANNER_SMALL                191
+#define IDD_SH_PARAM_VECTOR3            192
+#define IDD_SH_PARAM_VECTOR2            193
+#define IDD_SH_PARAM_COLOR              194
+#define IDD_SH_PARAM_BOOL               195
+#define IDD_SH_PARAM_FLOAT              196
+#define IDD_SH_PARAM_FILENAME           197
+#define IDD_SH_PARAM_TEXTURE_FILENAME   198
+#define IDD_SH_PARAM_ENUM               199
 #define IDC_TRANSLATION_ONLY_CHECK      1000
 #define IDC_TERRAIN_MODE_CHECK          1001
 #define IDC_SETPASSCOUNT                1014
@@ -187,12 +191,16 @@
 #define IDC_TRANSLUCENCY_SPIN           1044
 #define IDC_COLLECTION_NAMES_INCREMENT_LOD 1044
 #define IDC_SELECT_PHYSICAL             1044
+#define IDC_LINK_SEC_BUTTON             1044
 #define IDC_SIT_FRAMES_EDIT             1045
 #define IDC_GEOMETRY_CAMERA_ALIGNED     1045
+#define IDC_UNLINK_SEC_BUTTON           1045
 #define IDC_SIT_FRAMES_SPIN             1046
 #define IDC_GEOMETRY_CAMERA_ORIENTED    1046
+#define IDC_LINK_SEC_BY_NAME_BUTTON     1046
 #define IDC_SHININESS_EDIT              1047
 #define IDC_GEOMETRY_NORMAL             1047
+#define IDC_UPDATE_WEIGHT_BUTTON        1047
 #define IDC_SHININESS_SPIN              1048
 #define IDC_GEOMETRY_AABOX              1048
 #define IDC_SELECT_PROJECTILE           1049
@@ -298,6 +306,7 @@
 #define IDC_GEOMETRY_SHATTERABLE        1126
 #define IDC_SUFFIX_EDIT                 1126
 #define IDC_GEOMETRY_NPATCH             1127
+#define IDC_GEOMETRY_KEEP_NORMALS       1128
 #define IDC_AFFECT_ALL_RADIO            1131
 #define IDC_AFFECT_SELECTED_RADIO       1132
 #define IDC_LOD_INDEX_EDIT              1133
@@ -411,6 +420,23 @@
 #define IDB_PREVIOUSSIBLING             1245
 #define IDC_DELETEALL                   1250
 #define IDC_REMOVE_NONUNIFORM           1251
+#define IDC_TYPE_COMBO                  1252
+#define IDC_X_EDIT                      1256
+#define IDC_Y_EDIT                      1257
+#define IDC_NAME_TEXT                   1257
+#define IDC_Z_EDIT                      1258
+#define IDC_COLOR                       1258
+#define IDC_CHECKBOX                    1259
+#define IDC_VALUE_EDIT                  1260
+#define IDC_BROWSE_BUTTON               1261
+#define IDC_COMBO                       1262
+#define IDC_PARAM_NAME_STATIC           1263
+#define IDC_SHOW_ALPHA_BUTTON           1264
+#define IDC_DISPLAY_BUTTON              1265
+#define IDC_SEC_WEIGHT                  1266
+#define IDC_SEC_WEIGHT_SPIN             1267
+#define IDC_SORT_ENABLE                 1268
+#define IDC_SORT_LEVEL_LABLE            1270
 #define IDA_GAMEMTL_DODLG               40001
 #define IDS_SKIN_CLASS_NAME             60011
 #define IDS_SKIN_OBJECT_NAME            60012
@@ -474,14 +500,16 @@
 #define IDS_DELETE_ALLMTLS              60070
 #define IDS_W3DUTILITY_CSTOOLS          60071
 #define IDS_ERROR_DUPNAMES              60072
+#define IDS_WESTWOOD_SHADER             60073
+#define IDC_STATIC_TEXT                 65535
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        192
+#define _APS_NEXT_RESOURCE_VALUE        193
 #define _APS_NEXT_COMMAND_VALUE         40002
-#define _APS_NEXT_CONTROL_VALUE         1252
+#define _APS_NEXT_CONTROL_VALUE         1271
 #define _APS_NEXT_SYMED_VALUE           102
 #endif
 #endif

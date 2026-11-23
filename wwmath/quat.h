@@ -46,6 +46,7 @@
 #include "wwmath.h"
 #include "matrix3.h"
 #include "vector3.h"
+#include "matrix3d.h"
 
 
 class Quaternion
@@ -107,6 +108,7 @@ public:
 	// transform (rotate) a vector with this quaternion
 	WWINLINE Vector3	Rotate_Vector(const Vector3 & v) const;
 	WWINLINE void		Rotate_Vector(const Vector3 & v,Vector3 * set_result) const;
+	WWINLINE void	    PostMultiply(const Quaternion& q);
 
 	// verify that none of the members of this quaternion are invalid floats
 	bool		Is_Valid(void) const;
@@ -196,15 +198,37 @@ void __cdecl Slerp(Quaternion& result, const Quaternion & a,const Quaternion & b
 // Fast slerp is innaccurate but multiple times faster
 void __cdecl Fast_Slerp(Quaternion& result, const Quaternion & a,const Quaternion & b,float t);
 
+void Faster_NormalizedLerp(Quaternion& result, const Quaternion & a, const Quaternion & b, float t);
+
 // Convert a rotation matrix into a quaternion
 Quaternion Build_Quaternion(const Matrix3x3 & matrix);
 Quaternion Build_Quaternion(const Matrix3D & matrix);
-Quaternion Build_Quaternion(const Matrix4 & matrix);
+Quaternion Build_Quaternion(const Matrix4x4 & matrix);
 
 // Convert a quaternion into a rotation matrix
-Matrix3x3	Build_Matrix3(const Quaternion & quat);
-Matrix3D Build_Matrix3D(const Quaternion & quat);
-Matrix4  Build_Matrix4(const Quaternion & quat);
+Matrix3x3 Build_Matrix3(const Quaternion & quat);
+Matrix3D &Build_Matrix3D(const Quaternion & q, Matrix3D &out);
+WWINLINE Matrix3D &Build_Matrix3D(const Quaternion & q, Matrix3D &out)
+{
+	out[0][0] = (float)(1.0 - 2.0 * (q[1] * q[1] + q[2] * q[2]));
+	out[0][1] = (float)(2.0 * (q[0] * q[1] - q[2] * q[3]));
+	out[0][2] = (float)(2.0 * (q[2] * q[0] + q[1] * q[3]));
+
+	out[1][0] = (float)(2.0 * (q[0] * q[1] + q[2] * q[3]));
+	out[1][1] = (float)(1.0 - 2.0f * (q[2] * q[2] + q[0] * q[0]));
+	out[1][2] = (float)(2.0 * (q[1] * q[2] - q[0] * q[3]));
+
+	out[2][0] = (float)(2.0 * (q[2] * q[0] - q[1] * q[3]));
+	out[2][1] = (float)(2.0 * (q[1] * q[2] + q[0] * q[3]));
+	out[2][2] =(float)(1.0 - 2.0 * (q[1] * q[1] + q[0] * q[0]));
+
+	// no translation
+	out[0][3] = out[1][3] = out[2][3] = 0.0f;
+
+	return out;
+}
+
+Matrix4x4  Build_Matrix4(const Quaternion & quat);
 
 
 // Some values can be cached if you are performing multiple slerps
@@ -239,7 +263,7 @@ WWINLINE Vector3 Quaternion::Rotate_Vector(const Vector3 & v) const
 
 WWINLINE void Quaternion::Rotate_Vector(const Vector3 & v,Vector3 * result) const
 {
-	assert(result != NULL);
+	DASSERT(result != NULL);
 	
 	float x = W*v.X + (Y*v.Z - v.Y*Z);
 	float y = W*v.Y - (X*v.Z - v.X*Z);
@@ -250,6 +274,18 @@ WWINLINE void Quaternion::Rotate_Vector(const Vector3 & v,Vector3 * result) cons
 	result->Y = w*(-Y) + W*y - (x*(-Z) - (-X)*z);
 	result->Z = w*(-Z) + W*z + (x*(-Y) - (-X)*y);
 }
+
+WWINLINE void Quaternion::PostMultiply(const Quaternion& q)
+{
+	DASSERT(&q != this);
+	Quaternion a(*this);
+
+	X = a.W * q.X + q.W * a.X + (a.Y * q.Z - q.Y * a.Z);
+	Y = a.W * q.Y + q.W * a.Y - (a.X * q.Z - q.X * a.Z);
+	Z = a.W * q.Z + q.W * a.Z + (a.X * q.Y - q.X * a.Y);
+	W = a.W * q.W - (a.X * q.X + a.Y * q.Y + a.Z * q.Z);
+
+}	
 
 WWINLINE bool Quaternion::Is_Valid(void) const
 {

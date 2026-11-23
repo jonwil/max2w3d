@@ -37,11 +37,11 @@
 #ifndef SIMPDIB_H
 #define SIMPDIB_H
 
+#include <Max.h>
+
 #ifndef ALWAYS_H
 #include "always.h"
 #endif
-
-#include <Max.h>
 
 #ifndef WIN_H
 #include "win.h"

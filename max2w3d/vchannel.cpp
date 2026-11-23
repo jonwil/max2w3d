@@ -45,7 +45,7 @@
 #include "quat.h"
 #include "bchannel.h"
 #include "exportlog.h"
-
+#include <new>
 
 #define FILTER_TABLE_SIZE (256)
 #define FILTER_TABLE_GEN_START (16)
@@ -98,9 +98,11 @@ VectorChannelClass::VectorChannelClass
 	CompressAnimationRotationError(0.0f)
 {
 
+#line 86
 	assert(VectorLen > 0);
 	IdentVect = new float32[VectorLen];
 	Data = new float32[MaxFrames * VectorLen];
+#line 89
 	assert(Data);
 	assert(IdentVect);
 
@@ -144,6 +146,7 @@ VectorChannelClass::~VectorChannelClass(void)
 
 void VectorChannelClass::Set_Vector(int frameidx,float32 * vector)
 {
+#line 132
 	assert(frameidx >= 0);
 	assert(frameidx < MaxFrames);
 
@@ -158,6 +161,7 @@ void VectorChannelClass::Set_Vector(int frameidx,float32 * vector)
 
 float * VectorChannelClass::Get_Vector(int frameidx)
 {
+#line 146
 	assert(frameidx >= 0);
 	assert(frameidx < MaxFrames);
 
@@ -165,14 +169,14 @@ float * VectorChannelClass::Get_Vector(int frameidx)
 }
 	
 
-bool VectorChannelClass::SaveTimeCoded(ChunkSaveClass & csave, BitChannelClass *binmov)
+bool VectorChannelClass::SaveTimeCoded(ChunkSaveClass & csave, MaxBitChannelClass *binmov)
 {
-	uint32 channelsize  = sizeof(W3dTimeCodedAnimChannelStruct);
+	uint32 channelsize  = sizeof(W3dTimeCodedAnimChannelStructOld);
 	uint32 packetsize   = (VectorLen * sizeof(float32)) + sizeof(uint32);
 	channelsize			 += packetsize * MaxFrames;
 	channelsize			 -= sizeof(uint32);
 
-	W3dTimeCodedAnimChannelStruct * chn = (W3dTimeCodedAnimChannelStruct *)malloc(channelsize);
+	W3dTimeCodedAnimChannelStructOld * chn = (W3dTimeCodedAnimChannelStructOld *)malloc(channelsize);
 	
 	if (chn == NULL) {
 		return false;
@@ -202,11 +206,9 @@ bool VectorChannelClass::SaveTimeCoded(ChunkSaveClass & csave, BitChannelClass *
 			bool binary_move = binmov->Get_Bit( fcount );
 
 			// check for false binary movement
-			if (fcount != Begin) {
 				if (binary_move)  {
-   				*pivec |= W3D_TIMECODED_BINARY_MOVEMENT_FLAG;
+   				*pivec |= W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD;
 				}																		  
-			}
 			else {
 				//if (log) log->printf("\nFALSE Binary\n");
 			}
@@ -228,7 +230,7 @@ bool VectorChannelClass::SaveTimeCoded(ChunkSaveClass & csave, BitChannelClass *
 
 	float original_channelsize = channelsize;
 
-	channelsize  = sizeof(W3dTimeCodedAnimChannelStruct);
+	channelsize  = sizeof(W3dTimeCodedAnimChannelStructOld);
 	channelsize += packetsize * chn->NumTimeCodes;
 	channelsize -= sizeof(uint32);
 
@@ -311,6 +313,7 @@ float VectorChannelClass::test_compress(int filter_index, float scale, float val
    
    float filter = filtertable[filter_index] * scale;
    			  
+#line 299
    assert(filter_index < FILTER_TABLE_SIZE);
                           
    float last_value = value1;	
@@ -332,6 +335,7 @@ float VectorChannelClass::test_compress(int filter_index, float scale, float val
             best_factor = try_factor;
          }
       }
+#line 320
       assert(best_factor <= 7);
       assert(best_factor >=-8);
       																	 
@@ -371,6 +375,7 @@ float VectorChannelClass::compress(int filter_index, float scale, float value1, 
    
    float filter = filtertable[filter_index] * scale;
    			  
+#line 359
    assert(filter_index < FILTER_TABLE_SIZE);
                           
    *pPacket = filter_index;
@@ -395,6 +400,7 @@ float VectorChannelClass::compress(int filter_index, float scale, float value1, 
                best_factor = try_factor;
             }
        	}
+#line 383
          assert(best_factor <= 7);
          assert(best_factor >=-8);
          																	 
@@ -429,16 +435,16 @@ float VectorChannelClass::compress(int filter_index, float scale, float value1, 
 } // compress	
                       
 
-bool VectorChannelClass::SaveAdaptiveDelta(ChunkSaveClass & csave, BitChannelClass *binmov)
+bool VectorChannelClass::SaveAdaptiveDelta(ChunkSaveClass & csave, MaxBitChannelClass *binmov)
 {
-	uint32 channelsize  = sizeof(W3dAdaptiveDeltaAnimChannelStruct);
+	uint32 channelsize  = sizeof(W3dAdaptiveDeltaAnimChannelStructOld);
 	int packetsize   = sizeof(AdaptiveDeltaPacketStruct);
 	int numpackets   = (MaxFrames + 15) / 16;
 	channelsize		 += packetsize * numpackets * VectorLen;
 	channelsize		 -= sizeof(char);
 	channelsize     += VectorLen * sizeof(float);
 
-	W3dAdaptiveDeltaAnimChannelStruct * chn = (W3dAdaptiveDeltaAnimChannelStruct *)malloc(channelsize);
+	W3dAdaptiveDeltaAnimChannelStructOld * chn = (W3dAdaptiveDeltaAnimChannelStructOld *)malloc(channelsize);
 	
 	if (chn == NULL) {
 		return false;
@@ -452,8 +458,9 @@ bool VectorChannelClass::SaveAdaptiveDelta(ChunkSaveClass & csave, BitChannelCla
 	chn->VectorLen = VectorLen;
 	chn->Flags = Flags;
 	chn->Scale = 0.0f;
-	memset(&chn->Data[0], channelsize - (sizeof(W3dAdaptiveDeltaAnimChannelStruct) - sizeof(char)), 0x00);
+	memset(&chn->Data[0], channelsize - (sizeof(W3dAdaptiveDeltaAnimChannelStructOld) - sizeof(char)), 0x00);
 	
+#line 442
 	assert(VectorLen <= 4);	// otherwise temp vector won't have room
 
 	float	*initial = (float *)&chn->Data[0];
@@ -523,6 +530,7 @@ bool VectorChannelClass::SaveAdaptiveDelta(ChunkSaveClass & csave, BitChannelCla
                               
          }	 
          
+#line 511
          assert(best_filter < FILTER_TABLE_SIZE);
 			
          //log->printf("\nvi= %d frames %d to %d : error = %f ",vi, frame, frame+15, least_error);		
@@ -576,7 +584,7 @@ bool VectorChannelClass::SaveAdaptiveDelta(ChunkSaveClass & csave, BitChannelCla
 } // SaveAdaptiveDelta
 
 			
-bool VectorChannelClass::Save(ChunkSaveClass & csave, BitChannelClass *binmov)
+bool VectorChannelClass::Save(ChunkSaveClass & csave, MaxBitChannelClass *binmov)
 {
 	if (IsEmpty) return true;
  	
@@ -590,7 +598,7 @@ bool VectorChannelClass::Save(ChunkSaveClass & csave, BitChannelClass *binmov)
 		// Save the Channel Data compressed
 		// TIMECODED
 
-		if (!csave.Begin_Chunk(W3D_CHUNK_COMPRESSED_ANIMATION_CHANNEL)) {
+		if (!csave.Begin_Chunk(W3D_CHUNK_COMPRESSED_ANIMATION_CHANNEL_OLD)) {
 			return false;
 		}
 
@@ -611,6 +619,7 @@ bool VectorChannelClass::Save(ChunkSaveClass & csave, BitChannelClass *binmov)
 				}
 
 			default:
+#line 599
 				assert(0);		// unknown compressed format
 				return false;
 		}
@@ -683,10 +692,11 @@ void VectorChannelClass::SetSaveOptions(bool compress, int flavor, float Terr, f
 //  R2 - set invisible data to repeat last known position, the previous algorthm caused problems with 
 //  the current movie assets
 //
-void VectorChannelClass::ClearInvisibleData(BitChannelClass *vis)
+void VectorChannelClass::ClearInvisibleData(MaxBitChannelClass *vis)
 {
 	float *tvec;
 
+#line 675
 	assert(VectorLen <= 8);
 
 	bool prev_state = vis->Get_Bit( 0 );
@@ -712,6 +722,7 @@ void VectorChannelClass::ClearInvisibleData(BitChannelClass *vis)
 
 void VectorChannelClass::set_value(int framenum,int vindex,float32 val)
 {
+#line 700
 	assert(framenum >= 0);
 	assert(framenum < MaxFrames);
 	assert(vindex >= 0);
@@ -722,6 +733,7 @@ void VectorChannelClass::set_value(int framenum,int vindex,float32 val)
 
 float32 VectorChannelClass::get_value(int framenum,int vindex)
 {
+#line 710
 	assert(framenum >= 0);
 	assert(framenum < MaxFrames);
 	assert(vindex >= 0);
@@ -764,8 +776,9 @@ void VectorChannelClass::compute_range(void)
 //
 //  Remove a packet from a W3dTimeCodedAnimChanelStruct
 //
-void VectorChannelClass::remove_packet(W3dTimeCodedAnimChannelStruct * c, uint32 packet_idx)
+void VectorChannelClass::remove_packet(W3dTimeCodedAnimChannelStructOld * c, uint32 packet_idx)
 {												
+#line 754
 	assert( c );
 	assert( c->NumTimeCodes > 1 );
 	
@@ -794,9 +807,10 @@ void VectorChannelClass::remove_packet(W3dTimeCodedAnimChannelStruct * c, uint32
 //  Take a non-compressed TimeCoded Motion Channel
 //  and compress the packets
 //
-void VectorChannelClass::compress(W3dTimeCodedAnimChannelStruct * c)
+void VectorChannelClass::compress(W3dTimeCodedAnimChannelStructOld * c)
 {	
 	
+#line 785
 	assert( c );
 
 
@@ -804,6 +818,7 @@ void VectorChannelClass::compress(W3dTimeCodedAnimChannelStruct * c)
 
 	double Terr = CompressAnimationTranslationError;
 	double Rerr = CompressAnimationRotationError;
+	double visibiliyError = 0.01;
 
 	float TimeCodes_ct = c->NumTimeCodes;
 
@@ -858,7 +873,23 @@ void VectorChannelClass::compress(W3dTimeCodedAnimChannelStruct * c)
 			break;
 		}
 
+		case ANIM_CHANNEL_VISF: {
+			
+			while(1) {
+				
+				uint32 idx = find_useless_packet( c, visibiliyError );
+     
+				if (PACKETS_ALL_USEFUL == idx) break;
+    
+				remove_packet( c, idx );
+    			
+			}	
+
+			break;
+		}
+
 		default:				// undefined channel
+#line 863
 			assert(0);
 			break;
 	}
@@ -896,7 +927,8 @@ void VectorChannelClass::compress(W3dTimeCodedAnimChannelStruct * c)
 				case ANIM_CHANNEL_Z: 
 				case ANIM_CHANNEL_XR:
 				case ANIM_CHANNEL_YR:
-				case ANIM_CHANNEL_ZR: { 
+				case ANIM_CHANNEL_ZR:
+				case ANIM_CHANNEL_VISF: { 
 
 					while(maxFrames < c->NumTimeCodes) {
 						
@@ -921,6 +953,7 @@ void VectorChannelClass::compress(W3dTimeCodedAnimChannelStruct * c)
 				}
 
 				default:				// undefined channel
+#line 926
 					assert(0);
 					break;
 			}
@@ -943,11 +976,12 @@ void VectorChannelClass::compress(W3dTimeCodedAnimChannelStruct * c)
 // interpolate FROM
 //#define W3D_TIMECODED_BINARY_MOVEMENT_FLAG  0x80000000
 //      
-uint32 VectorChannelClass::find_useless_packet(W3dTimeCodedAnimChannelStruct * c, double tolerance)
+uint32 VectorChannelClass::find_useless_packet(W3dTimeCodedAnimChannelStructOld * c, double tolerance)
 {												
 #define MAX_VECTOR_SIZE 8
 static  float32 tempvec[MAX_VECTOR_SIZE];		
 	
+#line 953
   assert( c );	// make sure pointer exists
   assert( c->NumTimeCodes );	// make sure some packets exist
   assert( c->VectorLen <= MAX_VECTOR_SIZE );
@@ -975,17 +1009,17 @@ static  float32 tempvec[MAX_VECTOR_SIZE];
         pVecDst =	(float32 *) pTcDst+1;	 
         
         // Skip automagically, if binary movement involved		
-        if (*pTcOriginal & W3D_TIMECODED_BINARY_MOVEMENT_FLAG) {
+        if (*pTcOriginal & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD) {
 				continue;	// can't get rid of this guy	
         }			  
-        if (*pTcDst & W3D_TIMECODED_BINARY_MOVEMENT_FLAG)  {
+        if (*pTcDst & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD)  {
         		continue;	// can't get rid of this guy either
         }
             
         // Linear Interpolate between Src, and Dst, to recreate the
         // Original
         
-        float32 tStart    = ((*pTcSrc) & ~W3D_TIMECODED_BINARY_MOVEMENT_FLAG);				// upgrade to floats
+        float32 tStart    = ((*pTcSrc) & ~W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD);				// upgrade to floats
         float32 tRecreate = *pTcOriginal;
         float32 tEnd      = *pTcDst; 
         float32 tRatio    = (tRecreate - tStart) / (tEnd - tStart);
@@ -1035,7 +1069,7 @@ static  float32 tempvec[MAX_VECTOR_SIZE];
        	
       bool identical = true;  
         
-      if ((c->Data[ packet_size ] & W3D_TIMECODED_BINARY_MOVEMENT_FLAG) == 0) {
+      if ((c->Data[ packet_size ] & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD) == 0) {
       	
 	      for(uint32 idx=0; idx < c->VectorLen; idx++) {
 	      
@@ -1069,9 +1103,10 @@ static  float32 tempvec[MAX_VECTOR_SIZE];
 // interpolate FROM
 //#define W3D_TIMECODED_BINARY_MOVEMENT_FLAG  0x80000000
 //
-uint32 VectorChannelClass::find_useless_packetQ(W3dTimeCodedAnimChannelStruct * c, double tolerance)
+uint32 VectorChannelClass::find_useless_packetQ(W3dTimeCodedAnimChannelStructOld * c, double tolerance)
 {												
 	
+#line 1077
   assert( c );	// make sure pointer exists
   assert( c->NumTimeCodes );	// make sure some packets exist
   assert( c->VectorLen == 4);
@@ -1102,14 +1137,14 @@ uint32 VectorChannelClass::find_useless_packetQ(W3dTimeCodedAnimChannelStruct * 
 			// Original
          
         	// Skip automagically, if binary movement involved		
-        	if (*pTcOrg & W3D_TIMECODED_BINARY_MOVEMENT_FLAG) {
+        	if (*pTcOrg & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD) {
 				continue;	// can't get rid of this guy	
         	}			  
-       	if (*pTcDst & W3D_TIMECODED_BINARY_MOVEMENT_FLAG)  {
+       	if (*pTcDst & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD)  {
         		continue;	// can't get rid of this guy either
         	}
         
-			float32 tStart    = ((*pTcSrc) & ~W3D_TIMECODED_BINARY_MOVEMENT_FLAG); // upgrade to floats
+			float32 tStart    = ((*pTcSrc) & ~W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD); // upgrade to floats
 			float32 tRecreate = *pTcOrg;
 			float32 tEnd      = *pTcDst; 
 			float32 tRatio    = (tRecreate - tStart) / (tEnd - tStart);
@@ -1125,7 +1160,7 @@ uint32 VectorChannelClass::find_useless_packetQ(W3dTimeCodedAnimChannelStruct * 
 			qDst.Set(pVecDst[0],pVecDst[1],pVecDst[2],pVecDst[3]);
 
 			Quaternion q;
-			Slerp(q, qSrc, qDst, tRatio );
+			Slerp( q, qSrc, qDst, tRatio );
 
 			Quaternion Delta(1);
 			Delta =  Inverse(qOrg) * q; 
@@ -1151,7 +1186,7 @@ uint32 VectorChannelClass::find_useless_packetQ(W3dTimeCodedAnimChannelStruct * 
 		float32 *pVecSrc = (float32 *) &c->Data[ 1 ];
       float32 *pVecDst = (float32 *) &c->Data[ packet_size + 1 ];  
        
-      if ((c->Data[ packet_size ] & W3D_TIMECODED_BINARY_MOVEMENT_FLAG) == 0)  {
+      if ((c->Data[ packet_size ] & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD) == 0)  {
       	
 			Quaternion qSrc(1);
 			qSrc.Set(pVecSrc[0], pVecSrc[1], pVecSrc[2], pVecSrc[3]);
@@ -1184,11 +1219,12 @@ uint32 VectorChannelClass::find_useless_packetQ(W3dTimeCodedAnimChannelStruct * 
 // interpolate FROM
 //#define W3D_TIMECODED_BINARY_MOVEMENT_FLAG  0x80000000
 //
-uint32 VectorChannelClass::find_least_useful_packet(W3dTimeCodedAnimChannelStruct *c)
+uint32 VectorChannelClass::find_least_useful_packet(W3dTimeCodedAnimChannelStructOld *c)
 {
 
 static  float32 tempvec[MAX_VECTOR_SIZE];		
 	
+#line 1194
   assert( c );	// make sure pointer exists
   assert( c->NumTimeCodes );	// make sure some packets exist
   assert( c->VectorLen <= MAX_VECTOR_SIZE );
@@ -1219,17 +1255,17 @@ static  float32 tempvec[MAX_VECTOR_SIZE];
 				pVecDst =	(float32 *) pTcDst+1;	 
         		
 	        	// Skip automagically, if binary movement involved		
-	       	if (*pTcOriginal & W3D_TIMECODED_BINARY_MOVEMENT_FLAG) {
+	       	if (*pTcOriginal & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD) {
 					continue;	// can't get rid of this guy	
 	         }			  
-	         if (*pTcDst & W3D_TIMECODED_BINARY_MOVEMENT_FLAG)  {
+	         if (*pTcDst & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD)  {
 	        		continue;	// can't get rid of this guy either
 	         }
                               
 				// Linear Interpolate between Src, and Dst, to recreate the
 				// Original
         
-				float32 tStart    = ((*pTcSrc) & ~W3D_TIMECODED_BINARY_MOVEMENT_FLAG);				// upgrade to floats
+				float32 tStart    = ((*pTcSrc) & ~W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD);				// upgrade to floats
 				float32 tRecreate = *pTcOriginal;
 				float32 tEnd      = *pTcDst; 
 				float32 tRatio    = (tRecreate - tStart) / (tEnd - tStart);
@@ -1275,7 +1311,7 @@ static  float32 tempvec[MAX_VECTOR_SIZE];
 		}	
 		else  {
          
-      	if ((c->Data[ packet_size ] & W3D_TIMECODED_BINARY_MOVEMENT_FLAG) == 0) {
+      	if ((c->Data[ packet_size ] & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD) == 0) {
 				return( 1 );																				 
          }
 		}
@@ -1298,9 +1334,10 @@ static  float32 tempvec[MAX_VECTOR_SIZE];
 // interpolate TOO
 //#define W3D_TIMECODED_BINARY_MOVEMENT_FLAG  0x80000000
 //
-uint32 VectorChannelClass::find_least_useful_packetQ(W3dTimeCodedAnimChannelStruct *c)
+uint32 VectorChannelClass::find_least_useful_packetQ(W3dTimeCodedAnimChannelStructOld *c)
 {
 
+#line 1306
   assert( c );	// make sure pointer exists
   assert( c->NumTimeCodes );	// make sure some packets exist
   assert( c->VectorLen == 4);
@@ -1331,17 +1368,17 @@ uint32 VectorChannelClass::find_least_useful_packetQ(W3dTimeCodedAnimChannelStru
 			pVecDst = (float32 *) pTcDst+1;	 
         	
 	      // Skip automagically, if binary movement involved		
-	      if (*pTcOrg & W3D_TIMECODED_BINARY_MOVEMENT_FLAG) {
+	      if (*pTcOrg & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD) {
 				continue;	// can't get rid of this guy	
 	      }			  
-	      if (*pTcDst & W3D_TIMECODED_BINARY_MOVEMENT_FLAG)  {
+	      if (*pTcDst & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD)  {
 	      	continue;	// can't get rid of this guy either
 	      }
                          
 			// Spherical Linear Interpolate between Src, and Dst, to recreate the
 			// Original
         
-			float32 tStart    = ((*pTcSrc) & ~W3D_TIMECODED_BINARY_MOVEMENT_FLAG);				// upgrade to floats
+			float32 tStart    = ((*pTcSrc) & ~W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD);				// upgrade to floats
 			float32 tRecreate = *pTcOrg;
 			float32 tEnd      = *pTcDst; 
 			float32 tRatio    = (tRecreate - tStart) / (tEnd - tStart);
@@ -1357,7 +1394,7 @@ uint32 VectorChannelClass::find_least_useful_packetQ(W3dTimeCodedAnimChannelStru
 			qDst.Set(pVecDst[0],pVecDst[1],pVecDst[2],pVecDst[3]);
 
 			Quaternion q;
-			Slerp(q, qSrc, qDst, tRatio );
+			Slerp( q, qSrc, qDst, tRatio );
 
 			Quaternion Delta(1);
 			Delta =  Inverse(qOrg) * q; 
@@ -1383,7 +1420,7 @@ uint32 VectorChannelClass::find_least_useful_packetQ(W3dTimeCodedAnimChannelStru
       // Check to see if they are equal, value
       // if so, then return the 2nd timecode as useless
       
-      	if ((c->Data[ packet_size ] & W3D_TIMECODED_BINARY_MOVEMENT_FLAG) == 0) {
+      	if ((c->Data[ packet_size ] & W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD) == 0) {
 				return( 1 );																				 
          }
   }

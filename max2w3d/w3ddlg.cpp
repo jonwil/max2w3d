@@ -731,6 +731,7 @@ void W3dOptionsDialogClass::WHA_Compression_Flavor_Changed()
 
 	
 		default:		
+#line 716
 			assert(0);  // invalid compressed flavor setting
 			break;
 	

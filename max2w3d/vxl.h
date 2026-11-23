@@ -39,11 +39,11 @@
 #ifndef VXL_H
 #define VXL_H
 
+#include <Max.h>
+
 #ifndef ALWAYS_H
 #include "always.h"
 #endif
-
-#include <Max.h>
 
 #ifndef NODELIST_H
 #include "nodelist.h"

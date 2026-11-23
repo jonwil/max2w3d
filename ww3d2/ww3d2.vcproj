@@ -3,63 +3,14 @@
 	ProjectType="Visual C++"
 	Version="7.10"
 	Name="ww3d2"
-	ProjectGUID="{B6256446-641D-4CCE-8552-9F7837FA5A57}"
-	SccProjectName="Perforce Project"
-	SccAuxPath=""
-	SccLocalPath="."
-	SccProvider="MSSCCI:Perforce SCM">
+	ProjectGUID="{B6256446-641D-4CCE-8552-9F7837FA5A57}">
 	<Platforms>
 		<Platform
 			Name="Win32"/>
 	</Platforms>
 	<Configurations>
 		<Configuration
-			Name="GMax Hybrid|Win32"
-			OutputDirectory="$(ConfigurationName)"
-			IntermediateDirectory="$(ConfigurationName)"
-			ConfigurationType="4"
-			UseOfMFC="0"
-			ATLMinimizesCRunTimeLibraryUsage="FALSE">
-			<Tool
-				Name="VCCLCompilerTool"
-				Optimization="0"
-				AdditionalIncludeDirectories="..\wwmath;..\wwlib;..\wwdebug"
-				PreprocessorDefinitions="WIN32;_WINDOWS"
-				RuntimeLibrary="2"
-				UsePrecompiledHeader="2"
-				BrowseInformation="1"
-				WarningLevel="3"
-				SuppressStartupBanner="TRUE"
-				DebugInformationFormat="1"
-				CompileAs="0"/>
-			<Tool
-				Name="VCCustomBuildTool"/>
-			<Tool
-				Name="VCLibrarianTool"
-				OutputFile=".\GMax_Hybrid\ww3d2.lib"
-				SuppressStartupBanner="TRUE"/>
-			<Tool
-				Name="VCMIDLTool"/>
-			<Tool
-				Name="VCPostBuildEventTool"/>
-			<Tool
-				Name="VCPreBuildEventTool"/>
-			<Tool
-				Name="VCPreLinkEventTool"/>
-			<Tool
-				Name="VCResourceCompilerTool"
-				Culture="1033"/>
-			<Tool
-				Name="VCWebServiceProxyGeneratorTool"/>
-			<Tool
-				Name="VCXMLDataGeneratorTool"/>
-			<Tool
-				Name="VCManagedWrapperGeneratorTool"/>
-			<Tool
-				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
-		</Configuration>
-		<Configuration
-			Name="GMax Release|Win32"
+			Name="maxpluginrelease|Win32"
 			OutputDirectory="$(ConfigurationName)"
 			IntermediateDirectory="$(ConfigurationName)"
 			ConfigurationType="4"
@@ -69,66 +20,22 @@
 				Name="VCCLCompilerTool"
 				Optimization="2"
 				InlineFunctionExpansion="1"
-				AdditionalIncludeDirectories="..\wwmath;..\wwlib;..\wwdebug"
-				PreprocessorDefinitions="NDEBUG;_WINDOWS;WIN32"
-				StringPooling="TRUE"
-				RuntimeLibrary="2"
-				EnableFunctionLevelLinking="TRUE"
-				UsePrecompiledHeader="2"
-				WarningLevel="3"
-				SuppressStartupBanner="TRUE"
-				CompileAs="0"/>
-			<Tool
-				Name="VCCustomBuildTool"/>
-			<Tool
-				Name="VCLibrarianTool"
-				OutputFile=".\GMax_Release\ww3d2.lib"
-				SuppressStartupBanner="TRUE"/>
-			<Tool
-				Name="VCMIDLTool"/>
-			<Tool
-				Name="VCPostBuildEventTool"/>
-			<Tool
-				Name="VCPreBuildEventTool"/>
-			<Tool
-				Name="VCPreLinkEventTool"/>
-			<Tool
-				Name="VCResourceCompilerTool"
-				Culture="1033"/>
-			<Tool
-				Name="VCWebServiceProxyGeneratorTool"/>
-			<Tool
-				Name="VCXMLDataGeneratorTool"/>
-			<Tool
-				Name="VCManagedWrapperGeneratorTool"/>
-			<Tool
-				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
-		</Configuration>
-		<Configuration
-			Name="MaxPluginRelease|Win32"
-			OutputDirectory="$(ConfigurationName)"
-			IntermediateDirectory="$(ConfigurationName)"
-			ConfigurationType="4"
-			UseOfMFC="0"
-			ATLMinimizesCRunTimeLibraryUsage="FALSE">
-			<Tool
-				Name="VCCLCompilerTool"
-				Optimization="2"
-				InlineFunctionExpansion="1"
-				AdditionalIncludeDirectories="..\wwmath;..\wwlib;..\wwdebug"
+				AdditionalIncludeDirectories="..\sys_util;..\string;..\wwmath;..\wwlib;..\debug;..\STLport-4.6\stlport"
 				PreprocessorDefinitions="NDEBUG;_WINDOWS;WIN32;W3D_MAX4;PARAM_EDITING_ON"
 				StringPooling="TRUE"
 				RuntimeLibrary="0"
+				BufferSecurityCheck="TRUE"
 				EnableFunctionLevelLinking="TRUE"
+				TreatWChar_tAsBuiltInType="FALSE"
 				UsePrecompiledHeader="2"
 				WarningLevel="3"
 				SuppressStartupBanner="TRUE"
+				DebugInformationFormat="3"
 				CompileAs="0"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLibrarianTool"
-				OutputFile=".\Max4Release\ww3d2.lib"
 				SuppressStartupBanner="TRUE"/>
 			<Tool
 				Name="VCMIDLTool"/>
@@ -155,40 +62,53 @@
 	</References>
 	<Files>
 		<Filter
-			Name="Source Files"
-			Filter="cpp;c;cxx;rc;def;r;odl;hpj;bat;for;f90">
+			Name="D3D"
+			Filter="">
+			<Filter
+				Name="Textures"
+				Filter="">
+				<File
+					RelativePath=".\texture.h">
+				</File>
+			</Filter>
+			<Filter
+				Name="FXShader"
+				Filter="">
+				<File
+					RelativePath=".\fxshaderparameter.cpp">
+				</File>
+				<File
+					RelativePath=".\fxshaderparameter.h">
+				</File>
+			</Filter>
+		</Filter>
+		<Filter
+			Name="W3D Files"
+			Filter="">
 			<File
-				RelativePath=".\aabtreebuilder.cpp">
+				RelativePath="w3d_file.h">
+			</File>
+			<File
+				RelativePath="w3d_obsolete.h">
 			</File>
 		</Filter>
 		<Filter
-			Name="Header Files"
-			Filter="h;hpp;hxx;hm;inl;fi;fd">
-			<File
-				RelativePath=".\aabtreebuilder.h">
-			</File>
-			<File
-				RelativePath=".\coltest.h">
-			</File>
-			<File
-				RelativePath=".\coltype.h">
-			</File>
-			<File
-				RelativePath=".\inttest.h">
-			</File>
-			<File
-				RelativePath=".\meshgeometry.h">
-			</File>
-			<File
-				RelativePath=".\w3d_file.h">
-			</File>
-			<File
-				RelativePath=".\w3derr.h">
-			</File>
-		</Filter>
-		<Filter
-			Name="Resource Files"
-			Filter="ico;cur;bmp;dlg;rc2;rct;bin;cnt;rtf;gif;jpg;jpeg;jpe">
+			Name="Rendering"
+			Filter="">
+			<Filter
+				Name="Mesh"
+				Filter="">
+				<Filter
+					Name="AABBTree"
+					Filter="">
+					<File
+						RelativePath="aabtreebuilder.cpp">
+					</File>
+					<File
+						RelativePath="aabtreebuilder.h">
+					</File>
+				</Filter>
+			</Filter>
 		</Filter>
 	</Files>
 	<Globals>

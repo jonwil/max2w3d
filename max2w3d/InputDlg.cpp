@@ -80,6 +80,7 @@ void InputDlg::SetCaption (const char *caption)
 {
 	if (caption)
 	{
+#line 65
 		assert(strlen(caption) < sizeof(m_Caption));
 		strcpy(m_Caption, caption);
 	}
@@ -91,6 +92,7 @@ void InputDlg::SetLabel (const char *label)
 {
 	if (label)
 	{
+#line 76
 		assert(strlen(label) < sizeof(m_Label));
 		strcpy(m_Label, label);
 	}
@@ -102,6 +104,7 @@ void InputDlg::SetValue (const char *value)
 {
 	if (value)
 	{
+#line 87
 		assert(strlen(value) < sizeof(m_Value));
 		strcpy(m_Value, value);
 	}
@@ -187,11 +190,13 @@ LRESULT InputDlg::OnInitDialog (WPARAM wParam, LPARAM lParam)
 
 	// Set the label text.
 	HWND hLabel = GetDlgItem(m_hWnd, IDC_LABEL);
+#line 172
 	assert(hLabel != NULL);
 	SetWindowText(hLabel, m_Label);
 
 	// Set the default value.
 	HWND hEdit = GetDlgItem(m_hWnd, IDC_VALUE);
+#line 177
 	assert(hEdit != NULL);
 	SetWindowText(hEdit, m_Value);
 
@@ -205,6 +210,7 @@ BOOL InputDlg::OnOK (void)
 {
 	// Update our copy of what the user typed.
 	HWND hEdit = GetDlgItem(m_hWnd, IDC_VALUE);
+#line 190
 	assert(hEdit != NULL);
 	GetWindowText(hEdit, m_Value, sizeof(m_Value));
 

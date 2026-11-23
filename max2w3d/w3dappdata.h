@@ -90,7 +90,6 @@ bool	Is_Collision_OBBox(INode * node);
 bool	Is_Skin(INode * node);
 bool	Is_Shadow(INode * node);
 bool	Is_Null_Object(INode * node);
-bool	Is_Dazzle(INode * node);
 bool	Is_Aggregate(INode * node);
 
 /*
@@ -285,12 +284,12 @@ struct W3DAppData2Struct
 	bool	Is_Collision_AABox(void) const			{ return GeometryType == GEO_TYPE_AABOX; }
 	bool	Is_Collision_OBBox(void) const			{ return GeometryType == GEO_TYPE_OBBOX; }
 	bool	Is_Null(void) const							{ return GeometryType == GEO_TYPE_NULL; }
-	bool	Is_Dazzle(void) const 						{ return GeometryType == GEO_TYPE_DAZZLE; }
 
 	bool	Is_Hidden_Enabled(void) const				{ return (GeometryFlags & GEOMETRY_FLAG_HIDDEN) == GEOMETRY_FLAG_HIDDEN; }
 	bool	Is_Two_Sided_Enabled(void) const			{ return (GeometryFlags & GEOMETRY_FLAG_TWO_SIDED) == GEOMETRY_FLAG_TWO_SIDED; }
 	bool	Is_Vertex_Alpha_Enabled(void) const		{ return (GeometryFlags & GEOMETRY_FLAG_VERTEX_ALPHA) == GEOMETRY_FLAG_VERTEX_ALPHA; }
 	bool	Is_ZNormals_Enabled(void) const			{ return (GeometryFlags & GEOMETRY_FLAG_ZNORMALS) == GEOMETRY_FLAG_ZNORMALS; }
+	bool	Is_Keep_Normals_Enabled(void) const			{ return (GeometryFlags & GEOMETRY_FLAG_KEEP_NORMALS) == GEOMETRY_FLAG_KEEP_NORMALS; }
 	bool	Is_Shadow_Enabled(void) const				{ return (GeometryFlags & GEOMETRY_FLAG_CAST_SHADOW) == GEOMETRY_FLAG_CAST_SHADOW; }
 	bool	Is_Shatterable_Enabled(void) const		{ return (GeometryFlags & GEOMETRY_FLAG_SHATTERABLE) == GEOMETRY_FLAG_SHATTERABLE; }
 	bool	Is_NPatchable_Enabled(void) const		{ return (GeometryFlags & GEOMETRY_FLAG_NPATCHABLE) == GEOMETRY_FLAG_NPATCHABLE; }
@@ -300,6 +299,7 @@ struct W3DAppData2Struct
 	bool	Is_Vis_Collision_Enabled(void) const			{ return (CollisionFlags & COLLISION_FLAG_VIS) == COLLISION_FLAG_VIS; }
 	bool	Is_Camera_Collision_Enabled(void) const		{ return (CollisionFlags & COLLISION_FLAG_CAMERA) == COLLISION_FLAG_CAMERA; }
 	bool	Is_Vehicle_Collision_Enabled(void) const		{ return (CollisionFlags & COLLISION_FLAG_VEHICLE) == COLLISION_FLAG_VEHICLE; }
+	int		Get_Sort_Level(void) const					{ return SortLevel; }
 
 	/*
 	** Write Access
@@ -314,6 +314,7 @@ struct W3DAppData2Struct
 	void	Enable_Shadow(bool onoff)						{ if (onoff) { GeometryFlags |= GEOMETRY_FLAG_CAST_SHADOW; } else { GeometryFlags &= ~GEOMETRY_FLAG_CAST_SHADOW; } }
 	void	Enable_Vertex_Alpha(bool onoff)				{ if (onoff) { GeometryFlags |= GEOMETRY_FLAG_VERTEX_ALPHA; } else { GeometryFlags &= ~GEOMETRY_FLAG_VERTEX_ALPHA; } }
 	void	Enable_ZNormals(bool onoff)					{ if (onoff) { GeometryFlags |= GEOMETRY_FLAG_ZNORMALS; } else { GeometryFlags &= ~GEOMETRY_FLAG_ZNORMALS; } }
+	void	Enable_Keep_Normals(bool onoff)					{ if (onoff) { GeometryFlags |= GEOMETRY_FLAG_KEEP_NORMALS; } else { GeometryFlags &= ~GEOMETRY_FLAG_KEEP_NORMALS; } }
 	void	Enable_Shatterable(bool onoff)				{ if (onoff) { GeometryFlags |= GEOMETRY_FLAG_SHATTERABLE; } else { GeometryFlags &= ~GEOMETRY_FLAG_SHATTERABLE; } }
 	void	Enable_NPatchable(bool onoff)					{ if (onoff) { GeometryFlags |= GEOMETRY_FLAG_NPATCHABLE; } else { GeometryFlags &= ~GEOMETRY_FLAG_NPATCHABLE; } }
 
@@ -322,6 +323,7 @@ struct W3DAppData2Struct
 	void	Enable_Vis_Collision(bool onoff)				{ if (onoff) { CollisionFlags |= COLLISION_FLAG_VIS; } else { CollisionFlags &= ~COLLISION_FLAG_VIS; } }
 	void	Enable_Camera_Collision(bool onoff)			{ if (onoff) { CollisionFlags |= COLLISION_FLAG_CAMERA; } else { CollisionFlags &= ~COLLISION_FLAG_CAMERA; } }
 	void	Enable_Vehicle_Collision(bool onoff)		{ if (onoff) { CollisionFlags |= COLLISION_FLAG_VEHICLE; } else { CollisionFlags &= ~COLLISION_FLAG_VEHICLE; } }
+	void	Set_Sort_Level(int sortLevel)				{ SortLevel = sortLevel; }
 
 	/*
 	** Comparison
@@ -359,6 +361,7 @@ protected:
 		GEOMETRY_FLAG_ZNORMALS =			0x00000010,
 		GEOMETRY_FLAG_SHATTERABLE =		0x00000020,
 		GEOMETRY_FLAG_NPATCHABLE =			0x00000040,
+		GEOMETRY_FLAG_KEEP_NORMALS =		0x00000080,
 	};
 
 	enum CollisionFlagsEnum
@@ -374,9 +377,10 @@ protected:
 	unsigned int GeometryType;				
 	unsigned int GeometryFlags;
 	unsigned int CollisionFlags;
+	unsigned int SortLevel;
 
 	// future expansion, initialized to zeros
-	unsigned int UnUsed[4];
+	unsigned int UnUsed[3];
 };
 
 

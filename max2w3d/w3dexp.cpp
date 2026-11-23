@@ -50,6 +50,7 @@
 
 
 #include "stdafx.h"
+#include "util.h"
 #include "rawfile.h"		
 #include "chunkio.h"
 #include "w3dexp.h"
@@ -63,7 +64,6 @@
 #include "progress.h"
 #include "errclass.h"
 #include "motion.h"
-#include "util.h"
 #include "w3ddesc.h"
 #include "colboxsave.h"
 #include "nullsave.h"
@@ -245,6 +245,10 @@ int W3dExportClass::DoExport
 		_splitpath(filename, drivename, dirname, rootname, NULL);
 		sprintf(CurrentExportPath, "%s%s", drivename, dirname);
 
+		if ((strlen(rootname) > 15) && (!suppressPrompts)) {
+			::MessageBox(NULL,"Warning: W3D filenames should be 15 characters or less!","Warning",MB_OK);
+		}
+
 		/*
 		** The batch export process (suppressPrompt == TRUE) needs to know the directory of the
 		** MAX file being exported. This is so that it can use the old relative pathname of the
@@ -320,6 +324,7 @@ int W3dExportClass::DoExport
 		MessageBox(NULL,error.error_message,"Error",MB_OK | MB_SETFOREGROUND);
 	}
 
+	ExportLog::Display_Vertex_Count();
 	ExportLog::Shutdown(ExportOptions.ReviewLog);
 	MaxInterface->RedrawViews(MaxInterface->GetTime());
 	return 1;
@@ -349,6 +354,7 @@ void W3dExportClass::DoOriginBasedExport(char *rootname, ChunkSaveClass &csave)
 	** Build the damage root list.
 	*/
 	INodeListClass	*damage_list = get_damage_root_list();
+#line 347
 	assert(damage_list != NULL);
 
 	/*
@@ -368,7 +374,6 @@ void W3dExportClass::DoOriginBasedExport(char *rootname, ChunkSaveClass &csave)
 	/*
 	** Find the base object's origin.
 	*/
-	bool				is_base_object = false;
 	INodeListClass	*origin_list = get_origin_list();
 	unsigned int	i, count = origin_list->Num_Nodes();
 	INode				*base_origin = NULL;
@@ -480,7 +485,7 @@ void W3dExportClass::DoOriginBasedExport(char *rootname, ChunkSaveClass &csave)
 		** the array in order of LOD (top-level last).
 		*/
 		int lod_level = Get_Lod_Level(origin);
-		if (lod_level >= count || connections[count - lod_level - 1] != NULL)
+		if (lod_level >= (int)count || connections[count - lod_level - 1] != NULL)
 		{
 			char text[256];
 			sprintf(text, "Origin Naming Error! There are %d models defined in this "
@@ -644,7 +649,6 @@ bool W3dExportClass::Export_Damage_Animations(char *name, ChunkSaveClass &csave,
    /*
 	** For every damage region we find, export an animation.
 	*/
-	bool			done = false;
 	int			current_region = 0;
 	int			num_damage_bones = 0;	// number of bones assigned to a damage region
 	for (current_region = 0; current_region < MAX_DAMAGE_REGIONS; current_region++)
@@ -682,6 +686,7 @@ bool W3dExportClass::Export_Damage_Animations(char *name, ChunkSaveClass &csave,
 			return false;
 		}
 
+#line 678
 		assert(motion != NULL);
 		motion->Save(csave);
 
@@ -720,6 +725,7 @@ bool W3dExportClass::Export_Geometry(char * name,ChunkSaveClass & csave,Progress
 {
 	unsigned int i;
 
+#line 716
 	assert(root != NULL);
 	if (!ExportOptions.ExportGeometry) return true;
 
@@ -770,7 +776,7 @@ bool W3dExportClass::Export_Geometry(char * name,ChunkSaveClass & csave,Progress
 		ExportLog::printf("\nDiscarding extra meshes since we are not exporting a hierarchical model.\n");
 	}
 
-	for (i=0; i<geometry_count; i++) {
+	for (i=0; (int)i<geometry_count; i++) {
 		GeometryExportTaskClass * export_task = GeometryExportTaskClass::Create_Task((*geometry_list)[i],context);
 		if (export_task != NULL) {
 			export_tasks.Add(export_task);
@@ -814,7 +820,7 @@ bool W3dExportClass::Export_Geometry(char * name,ChunkSaveClass & csave,Progress
 	/*
 	** Export each piece of geometry
 	*/
-	for (i=0; i<export_tasks.Count(); i++) {
+	for (i=0; (int)i<export_tasks.Count(); i++) {
 		Progress_Meter_Class meshmeter(meter,meter.Increment);
 		context.ProgressMeter = &meshmeter;
 
@@ -831,7 +837,7 @@ bool W3dExportClass::Export_Geometry(char * name,ChunkSaveClass & csave,Progress
 	/*
 	** Cleanup
 	*/
-	for (i=0; i<export_tasks.Count(); i++) {
+	for (i=0; (int)i<export_tasks.Count(); i++) {
 		delete export_tasks[i];
 	}
 	
@@ -907,6 +913,7 @@ HierarchySaveClass * W3dExportClass::get_hierarchy_tree(void)
 	** This would only happen if ExportHierarchy was true and the Export_Hierarchy
 	** function failed to create a hierarchy tree for us. 
 	*/
+#line 903
 	assert(0);
 	return NULL;
 }
@@ -1061,6 +1068,7 @@ bool W3dExportClass::get_export_options(BOOL suppress_prompts)
 			// figure out the absolute directory where the hierarchy file
 			// is stored.
 			char curdir[_MAX_DRIVE + _MAX_DIR + 1];
+#line 1057
 			assert(_getcwd(curdir, sizeof(curdir)));
 			assert(_chdir(CurrentScenePath) != -1);
 			assert(_fullpath(HierarchyFilename, options->RelativeHierarchyFilename,
@@ -1156,7 +1164,6 @@ static bool check_lod_extensions (INodeListClass &list, INode *origin)
 	if (origin->IsRootNode()) return true;
 
 	char	*extension = strrchr(origin->GetName(), '.');
-	int	ext_len = strlen(extension);
 	for (unsigned i = 0; i < list.Num_Nodes(); i++)
 	{
 		char *this_ext = strrchr(list[i]->GetName(), '.');

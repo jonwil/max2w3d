@@ -45,6 +45,10 @@
 #include "stdafx.h"
 #include <stdio.h>
 #include <Max.h>
+#include <locale>
+#include "asciistring.h"
+#include "unicodestring.h"
+#include "..\math\math.h"
 #include "dllmain.h"
 #include "w3ddesc.h"
 #include "w3dexp.h"
@@ -54,11 +58,11 @@
 #include "gamemaps.h"
 #include "AlphaModifier.h"
 #include "gridsnapmodifier.h"
-
 #include "resource.h"
 
 #define DLLEXPORT __declspec(dllexport)
 
+void MemoryPoolInit() {}
 
 /*****************************************************************************
 *	Globals
@@ -118,7 +122,6 @@ DLLEXPORT const TCHAR * LibDescription()
 {
 	return  Get_String(IDS_LIB_DESCRIPTION);
 }
-
 /*********************************************************************************************** 
  * LibNumberClasses -- Returns number of classes in this library                               * 
  *                                                                                             * 
@@ -136,7 +139,7 @@ DLLEXPORT int LibNumberClasses()
 #ifdef W3D_GMAXDEV
 	return 7;
 #else
-	return 9; 
+	return 10; 
 #endif
 }
 
@@ -166,8 +169,10 @@ DLLEXPORT ClassDesc * LibClassDesc(int i)
 		case 6:	return Get_Alpha_Desc(); break;
 
 #ifndef W3D_GMAXDEV
+#ifdef INCLUDE_PS2_MATERIAL
 		case 7:	return Get_PS2_Game_Material_Desc(); break;
 		case 8:	return Get_PS2_Material_Conversion(); break;
+#endif
 #endif
 
 		default: return NULL; break;
@@ -213,4 +218,7 @@ TCHAR * Get_String( int id )
 	return NULL;
 }
 
-
+const char *DebugGetDefaultCommands(void)
+{
+    return "!debug.io flat add";
+}

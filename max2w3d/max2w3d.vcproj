@@ -4,11 +4,7 @@
 	Version="7.10"
 	Name="max2w3d"
 	ProjectGUID="{3B7D9D4A-69D0-4898-8AB1-180C780EB450}"
-	RootNamespace="max2w3d"
-	SccProjectName="Perforce Project"
-	SccAuxPath=""
-	SccLocalPath="."
-	SccProvider="MSSCCI:Perforce SCM">
+	RootNamespace="max2w3d">
 	<Platforms>
 		<Platform
 			Name="Win32"/>
@@ -25,13 +21,13 @@
 				Name="VCCLCompilerTool"
 				Optimization="2"
 				InlineFunctionExpansion="1"
-				AdditionalIncludeDirectories="..\Pluglib;..\wwlib;..\ww3d2;..\wwmath;..\wwdebug;..\maxsdk\Include\max;..\maxsdk\Include\max\Maxscrpt"
+				AdditionalIncludeDirectories="..\sys_util;..\debug;..\Pluglib;..\string;..\wwlib;..\ww3d2;..\wwmath;..\wwdebug;..\maxsdk\Include\max;..\maxsdk\Include\max\Maxscrpt;..\dxsdk\include"
 				PreprocessorDefinitions="WIN32;NDEBUG;_WINDOWS;W3D_MAX4;PARAM_EDITING_ON"
 				StringPooling="TRUE"
 				RuntimeLibrary="0"
 				EnableFunctionLevelLinking="TRUE"
+				TreatWChar_tAsBuiltInType="FALSE"
 				UsePrecompiledHeader="3"
-				PrecompiledHeaderFile=".\Max4Release/max2w3d.pch"
 				BrowseInformation="1"
 				WarningLevel="3"
 				SuppressStartupBanner="TRUE"
@@ -41,11 +37,11 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="mesh.lib maxutil.lib maxscrpt.lib bmm.lib comctl32.lib core.lib geom.lib paramblk2.lib winmm.lib vfw32.lib"
+				AdditionalDependencies="mesh.lib maxutil.lib maxscrpt.lib bmm.lib comctl32.lib core.lib geom.lib paramblk2.lib kernel32.lib user32.lib gdi32.lib comdlg32.lib advapi32.lib shell32.lib winmm.lib vfw32.lib $(SolutionDir)wwmath\maxpluginrelease\wwmath.lib $(SolutionDir)debug\staticrelease\debug.lib $(SolutionDir)ww3d2\maxpluginrelease\ww3d2.lib $(SolutionDir)string\staticrelease\string.lib $(SolutionDir)pluglib\MaxPluginRelease\pluglib.lib $(SolutionDir)math\staticrelease\math.lib $(SolutionDir)sys_util\staticrelease\sys_util.lib $(SolutionDir)wwlib\maxpluginrelease\wwlib.lib $(SolutionDir)basetype\staticrelease\basetype.lib"
 				OutputFile="Run\Max2w3d.dle"
 				LinkIncremental="1"
 				SuppressStartupBanner="TRUE"
-				AdditionalLibraryDirectories="..\maxsdk\lib"
+				AdditionalLibraryDirectories="..\STLport-4.6\lib;..\maxsdk\lib;..\dxsdk\lib"
 				IgnoreDefaultLibraryNames="msvcrt.lib,msvcrtd.lib"
 				ModuleDefinitionFile=".\max2w3d.def"
 				GenerateDebugInformation="TRUE"
@@ -58,212 +54,6 @@
 				MkTypLibCompatible="TRUE"
 				SuppressStartupBanner="TRUE"
 				TargetEnvironment="1"
-				TypeLibraryName=".\Max4Release/max2w3d.tlb"
-				HeaderFileName=""/>
-			<Tool
-				Name="VCPostBuildEventTool"
-				Description="Copying puglin to 3DS Max folder"
-				CommandLine="copy &quot;$(TargetPath)&quot; &quot;C:\3dsmax7\plugins\Max2w3d.dle&quot;"/>
-			<Tool
-				Name="VCPreBuildEventTool"/>
-			<Tool
-				Name="VCPreLinkEventTool"/>
-			<Tool
-				Name="VCResourceCompilerTool"
-				PreprocessorDefinitions="NDEBUG"
-				Culture="1033"/>
-			<Tool
-				Name="VCWebServiceProxyGeneratorTool"/>
-			<Tool
-				Name="VCXMLDataGeneratorTool"/>
-			<Tool
-				Name="VCWebDeploymentTool"/>
-			<Tool
-				Name="VCManagedWrapperGeneratorTool"/>
-			<Tool
-				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
-		</Configuration>
-		<Configuration
-			Name="GMax Release|Win32"
-			OutputDirectory=".\GMax_Release"
-			IntermediateDirectory=".\GMax_Release"
-			ConfigurationType="2"
-			UseOfMFC="0"
-			ATLMinimizesCRunTimeLibraryUsage="FALSE">
-			<Tool
-				Name="VCCLCompilerTool"
-				AdditionalOptions="/D /RELEASE &quot;W3D_GMAXDEV&quot;"
-				Optimization="2"
-				InlineFunctionExpansion="2"
-				AdditionalIncludeDirectories="..\Pluglib;..\wwlib;..\ww3d2;..\wwmath;..\wwdebug;..\maxsdk\Include\max;..\maxsdk\Include\max\Maxscrpt"
-				PreprocessorDefinitions="WIN32;_WINDOWS;W3D_MAX4;W3D_GMAXDEV"
-				StringPooling="TRUE"
-				RuntimeLibrary="2"
-				EnableFunctionLevelLinking="TRUE"
-				UsePrecompiledHeader="2"
-				PrecompiledHeaderFile=".\GMax_Release/max2w3d.pch"
-				BrowseInformation="1"
-				WarningLevel="3"
-				SuppressStartupBanner="TRUE"
-				CompileAs="0"
-				UndefinePreprocessorDefinitions="_UNICODE _MBCS"/>
-			<Tool
-				Name="VCCustomBuildTool"
-				CommandLine="Copy &quot;$(TargetPath)&quot; &quot;$(GMAXLOC)&quot;\gamepacks\westwood\renx\plugins\&quot;$(TargetName)&quot;.dle
-"
-				Outputs="$(GMAXLOC)\gamepacks\Westwood\RenX\plugins\$(TargetName).dle"/>
-			<Tool
-				Name="VCLinkerTool"
-				AdditionalDependencies="mesh.lib maxutil.lib maxscrpt.lib bmm.lib comctl32.lib core.lib geom.lib paramblk2.lib d3dx8.lib winmm.lib vfw32.lib"
-				OutputFile="run\GMax2w3d.dle"
-				LinkIncremental="2"
-				SuppressStartupBanner="TRUE"
-				AdditionalLibraryDirectories="..\maxsdk\lib"
-				IgnoreDefaultLibraryNames="msvcrt.lib,msvcrtd.lib"
-				ModuleDefinitionFile=".\max2w3d.def"
-				GenerateDebugInformation="TRUE"
-				SubSystem="2"
-				TargetMachine="1"/>
-			<Tool
-				Name="VCMIDLTool"
-				PreprocessorDefinitions="NDEBUG"
-				MkTypLibCompatible="TRUE"
-				SuppressStartupBanner="TRUE"
-				TargetEnvironment="1"
-				TypeLibraryName=".\GMax_Release/max2w3d.tlb"
-				HeaderFileName=""/>
-			<Tool
-				Name="VCPostBuildEventTool"/>
-			<Tool
-				Name="VCPreBuildEventTool"/>
-			<Tool
-				Name="VCPreLinkEventTool"/>
-			<Tool
-				Name="VCResourceCompilerTool"
-				PreprocessorDefinitions="NDEBUG,W3D_GMAXDEV"
-				Culture="1033"/>
-			<Tool
-				Name="VCWebServiceProxyGeneratorTool"/>
-			<Tool
-				Name="VCXMLDataGeneratorTool"/>
-			<Tool
-				Name="VCWebDeploymentTool"/>
-			<Tool
-				Name="VCManagedWrapperGeneratorTool"/>
-			<Tool
-				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
-		</Configuration>
-		<Configuration
-			Name="GMax Hybrid|Win32"
-			OutputDirectory=".\GMax_Hybrid"
-			IntermediateDirectory=".\GMax_Hybrid"
-			ConfigurationType="2"
-			UseOfMFC="0"
-			ATLMinimizesCRunTimeLibraryUsage="FALSE">
-			<Tool
-				Name="VCCLCompilerTool"
-				Optimization="0"
-				AdditionalIncludeDirectories="..\Pluglib;..\wwlib;..\ww3d2;..\wwmath;..\wwdebug;..\maxsdk\Include\max;..\maxsdk\Include\max\Maxscrpt"
-				PreprocessorDefinitions="WIN32;_WINDOWS;W3D_MAX4;W3D_GMAXDEV"
-				RuntimeLibrary="2"
-				UsePrecompiledHeader="2"
-				PrecompiledHeaderFile=".\GMax_Hybrid/max2w3d.pch"
-				BrowseInformation="1"
-				WarningLevel="3"
-				SuppressStartupBanner="TRUE"
-				DebugInformationFormat="4"
-				CompileAs="0"
-				UndefinePreprocessorDefinitions="_UNICODE _MBCS"/>
-			<Tool
-				Name="VCCustomBuildTool"
-				Description="Performing Custom Build Step on $(InputPath) output: $(GMAXLOC)\Plugins\Westwood"
-				CommandLine="Copy &quot;$(TargetPath)&quot; &quot;$(GMAXLOC)&quot;\gamepacks\westwood\renx\plugins\&quot;$(TargetName)&quot;.dle
-"
-				Outputs="$(GMAXLOC)\gamepacks\Westwood\RenX\plugins\$(TargetName).dle"/>
-			<Tool
-				Name="VCLinkerTool"
-				AdditionalDependencies="mesh.lib maxutil.lib maxscrpt.lib bmm.lib comctl32.lib core.lib geom.lib paramblk2.lib d3dx8.lib winmm.lib vfw32.lib"
-				OutputFile="run\GMax2w3d.dle"
-				LinkIncremental="2"
-				SuppressStartupBanner="TRUE"
-				AdditionalLibraryDirectories="..\maxsdk\lib"
-				IgnoreDefaultLibraryNames="msvcrt.lib,msvcrtd.lib"
-				ModuleDefinitionFile=".\max2w3d.def"
-				GenerateDebugInformation="TRUE"
-				SubSystem="2"
-				TargetMachine="1"/>
-			<Tool
-				Name="VCMIDLTool"
-				PreprocessorDefinitions="NDEBUG"
-				MkTypLibCompatible="TRUE"
-				SuppressStartupBanner="TRUE"
-				TargetEnvironment="1"
-				TypeLibraryName=".\GMax_Hybrid/max2w3d.tlb"
-				HeaderFileName=""/>
-			<Tool
-				Name="VCPostBuildEventTool"/>
-			<Tool
-				Name="VCPreBuildEventTool"/>
-			<Tool
-				Name="VCPreLinkEventTool"/>
-			<Tool
-				Name="VCResourceCompilerTool"
-				PreprocessorDefinitions="NDEBUG,W3D_GMAXDEV"
-				Culture="1033"/>
-			<Tool
-				Name="VCWebServiceProxyGeneratorTool"/>
-			<Tool
-				Name="VCXMLDataGeneratorTool"/>
-			<Tool
-				Name="VCWebDeploymentTool"/>
-			<Tool
-				Name="VCManagedWrapperGeneratorTool"/>
-			<Tool
-				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
-		</Configuration>
-		<Configuration
-			Name="MaxPluginDebug|Win32"
-			OutputDirectory="$(ConfigurationName)"
-			IntermediateDirectory="$(ConfigurationName)"
-			ConfigurationType="2"
-			UseOfMFC="0"
-			ATLMinimizesCRunTimeLibraryUsage="FALSE">
-			<Tool
-				Name="VCCLCompilerTool"
-				Optimization="0"
-				AdditionalIncludeDirectories="..\Pluglib;..\wwlib;..\ww3d2;..\wwmath;..\wwdebug;..\maxsdk\Include\max;..\maxsdk\Include\max\Maxscrpt"
-				PreprocessorDefinitions="WIN32;NDEBUG;_WINDOWS;W3D_MAX4;PARAM_EDITING_ON"
-				StringPooling="TRUE"
-				RuntimeLibrary="0"
-				EnableFunctionLevelLinking="TRUE"
-				UsePrecompiledHeader="3"
-				BrowseInformation="1"
-				WarningLevel="3"
-				SuppressStartupBanner="TRUE"
-				DebugInformationFormat="3"
-				CompileAs="0"/>
-			<Tool
-				Name="VCCustomBuildTool"/>
-			<Tool
-				Name="VCLinkerTool"
-				AdditionalDependencies="mesh.lib maxutil.lib maxscrpt.lib bmm.lib comctl32.lib core.lib geom.lib paramblk2.lib winmm.lib vfw32.lib"
-				OutputFile="Run\Max2w3dD.dle"
-				LinkIncremental="1"
-				SuppressStartupBanner="TRUE"
-				AdditionalLibraryDirectories="..\maxsdk\lib"
-				IgnoreDefaultLibraryNames="msvcrt.lib,msvcrtd.lib"
-				ModuleDefinitionFile=".\max2w3d.def"
-				GenerateDebugInformation="TRUE"
-				GenerateMapFile="TRUE"
-				SubSystem="2"
-				TargetMachine="1"/>
-			<Tool
-				Name="VCMIDLTool"
-				PreprocessorDefinitions="NDEBUG"
-				MkTypLibCompatible="TRUE"
-				SuppressStartupBanner="TRUE"
-				TargetEnvironment="1"
-				TypeLibraryName=".\Max4Release/max2w3d.tlb"
 				HeaderFileName=""/>
 			<Tool
 				Name="VCPostBuildEventTool"
@@ -435,24 +225,6 @@
 						Name="VCCLCompilerTool"
 						UsePrecompiledHeader="1"/>
 				</FileConfiguration>
-				<FileConfiguration
-					Name="GMax Release|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"/>
-				</FileConfiguration>
-				<FileConfiguration
-					Name="GMax Hybrid|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"/>
-				</FileConfiguration>
-				<FileConfiguration
-					Name="MaxPluginDebug|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"/>
-				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="util.cpp">
@@ -508,9 +280,6 @@
 			</File>
 			<File
 				RelativePath="colboxsave.h">
-			</File>
-			<File
-				RelativePath="dazzlesave.h">
 			</File>
 			<File
 				RelativePath="dllmain.h">
@@ -622,9 +391,6 @@
 			</File>
 			<File
 				RelativePath="skindata.h">
-			</File>
-			<File
-				RelativePath="SnapPoints.h">
 			</File>
 			<File
 				RelativePath=".\stdafx.h">

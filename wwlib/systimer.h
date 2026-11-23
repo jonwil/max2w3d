@@ -42,6 +42,7 @@
 #include "mmsys.h"
 
 #define TIMEGETTIME SystemTime.Get
+#define MS_TIMER_SECOND 1000
 
 /*
 ** Class that just wraps around timeGetTime()
@@ -53,12 +54,15 @@ class SysTimeClass
 
 	public:
 
+		SysTimeClass(void);	//default constructor
+		~SysTimeClass();	//default destructor
+
 		/*
 		** Get. Use everywhere you would use timeGetTime
 		*/
-		__forceinline unsigned long Get(void);
-		__forceinline unsigned long operator () (void) {return(Get());}
-		__forceinline operator unsigned long(void) {return(Get());}
+		inline unsigned long Get(void);
+		inline unsigned long operator () (void) {return(Get());}
+		inline operator unsigned long(void) {return(Get());}
 
 		/*
 		** Use periodically (like every few days!) to make sure the timer doesn't wrap.
@@ -101,7 +105,7 @@ extern SysTimeClass SystemTime;
  * HISTORY:                                                                                    *
  *   10/25/2001 1:38PM ST : Created                                                            *
  *=============================================================================================*/
-__forceinline unsigned long SysTimeClass::Get(void)
+inline unsigned long SysTimeClass::Get(void)
 {
 	/*
 	** This has to be static here since we don't know if we will get called in a global constructor of another object before our

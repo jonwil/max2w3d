@@ -48,6 +48,7 @@
 #include "skin.h"
 #include "skindata.h"
 #include "modstack.h"
+#include "matrix3d.h"
 
 
 #define MAX_NODE_NAME_LEN 256		// max name size we can handle
@@ -59,6 +60,7 @@ static char _string[256];
 
 static int get_geometry_type(INode * node)
 {
+#line 48
 	assert(node != NULL);
 	return W3DAppData2Struct::Get_App_Data(node)->Get_Geometry_Type();
 
@@ -119,6 +121,21 @@ float Compute_3x3_Determinant(const Matrix3 & tm)
 	return det;
 }
 
+void Convert_Max_Matrix3_To_Westwood_Matrix3D(const Matrix3 & in,Matrix3D * out)
+{
+	if (out == NULL) return;
+	
+	Point3 trans = in.GetRow(3);
+	out->Set_Translation(Vector3(trans.x,trans.y,trans.z));
+	
+	for (int k=0; k<3; k++) {
+		Point3 v = in.GetRow(k);
+		(*out)[0][k] = v.x;
+		(*out)[1][k] = v.y;
+		(*out)[2][k] = v.z;
+	}
+}
+
 /*********************************************************************************************** 
  * Set_W3D_Name -- set a W3D name                                                              * 
  *                                                                                             * 
@@ -172,6 +189,7 @@ void Split_Node_Name(const char * name,char * set_base,char * set_exten,int * se
 	char buf[MAX_NODE_NAME_LEN];
 	char * ptr;
 
+#line 189
 	assert(strlen(name) < MAX_NODE_NAME_LEN);
 
 	// Initialize
@@ -224,7 +242,7 @@ bool Append_Lod_Character (char *meshname, int lod_level, INodeListClass *origin
 	** If there is, we will append the current LOD level digit to the name.
 	** If there is not, the name will not be modified.
 	*/
-	INode *conflict = NULL, *cur_origin = NULL;
+	INode *conflict = NULL;
 	int i, lod;
 	for (i = 0; i < num_lods; i++)
 	{
@@ -591,6 +609,7 @@ int Get_Lod_Level(INode *node)
 
 	char *name = node->GetName();
 	char *dot = strrchr(name, '.');
+#line 608
 	assert(dot);
 	return atoi(dot+1);
 }
@@ -601,6 +620,7 @@ int Get_Damage_State(INode *node)
 
 	char *name = node->GetName();
 	char *dot = strrchr(name, '.');
+#line 618
 	assert(dot);
 	return atoi(dot+1);
 }
@@ -644,3 +664,61 @@ INode *Find_Named_Node(char *nodename, INode *root)
 	return NULL;
 }
 
+void Get_Skin_Modifier_Objects(INode * node, SkinDataClass ** skin_data_ptr,SkinWSMObjectClass ** skin_obj_ptr)
+{	
+#line 664
+	assert(node != NULL);
+	*skin_data_ptr = NULL;
+	*skin_obj_ptr = NULL;
+
+	for (int i = 0; i < node->NumRefs(); i++) {
+
+		ReferenceTarget *refTarg = node->GetReference(i);
+     
+		if (refTarg != NULL && refTarg->ClassID() == Class_ID(WSM_DERIVOB_CLASS_ID,0)) {
+
+			IDerivedObject * wsm_der_obj = (IDerivedObject *)refTarg;
+
+			for (int j = 0; j < wsm_der_obj->NumModifiers(); j++) {
+				Modifier * mod = wsm_der_obj->GetModifier(j);
+				if (mod->ClassID() == SKIN_MOD_CLASS_ID) {
+
+					SkinModifierClass * skinmod = (SkinModifierClass *)mod;
+					ModContext * mc = wsm_der_obj->GetModContext(j);	
+					*skin_data_ptr = (SkinDataClass *)(mc->localData);
+					*skin_obj_ptr = (SkinWSMObjectClass *)skinmod->GetReference(SkinModifierClass::OBJ_REF);
+				}
+			}
+		}
+	}
+}
+
+void AddControlToolTip(HWND hDialog, HWND hControl, HWND toolTipControl)
+{
+	TOOLINFO    ti;
+	ti.cbSize = sizeof(TOOLINFO);
+	ti.uFlags = TTF_SUBCLASS|TTF_IDISHWND;
+	ti.hwnd   = hDialog;
+	ti.uId    = (UINT)hControl;
+	ti.hinst  = AppInstance;
+	ti.lpszText  = LPSTR_TEXTCALLBACK;
+	GetClientRect(hControl, &ti.rect);
+    SendMessage(toolTipControl, TTM_ADDTOOL, 0, (LPARAM) (LPTOOLINFO) &ti);
+}
+
+HWND CreateControlToolTip(HWND hDialog, HWND hControl)
+{
+	TOOLINFO    ti;
+	ti.cbSize = sizeof(TOOLINFO);
+	ti.uFlags = TTF_SUBCLASS|TTF_IDISHWND;
+	ti.hwnd   = hDialog;
+	ti.uId    = (UINT)hControl;
+	ti.hinst  = AppInstance;
+	ti.lpszText  = LPSTR_TEXTCALLBACK;
+	GetClientRect(hControl, &ti.rect);
+	HWND hwndTT = CreateWindowEx(WS_EX_TOPMOST, TOOLTIPS_CLASS,  NULL,  WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP,		
+        CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,CW_USEDEFAULT, hControl,NULL ,AppInstance, NULL  );
+	SetWindowPos(hwndTT, HWND_TOPMOST, 0, 0,   0,    0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    SendMessage(hwndTT, TTM_ADDTOOL, 0, (LPARAM) (LPTOOLINFO) &ti);
+    return hwndTT;
+}

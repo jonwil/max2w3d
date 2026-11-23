@@ -1,6 +1,8 @@
 /*.suo
 /*.ncb
-max4release
-MaxPluginDebug
 MaxPluginRelease
+maxpluginrelease
+staticrelease
 run
+/max2w3d/*.obj
+/max2w3d/*.aps

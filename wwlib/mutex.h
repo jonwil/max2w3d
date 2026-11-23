@@ -124,7 +124,7 @@ class FastCriticalSectionClass
 		volatile unsigned& nFlag=Flag;
 
 		#define ts_lock _emit 0xF0
-		assert(((unsigned)&nFlag % 4) == 0);
+		DASSERT(((unsigned)&nFlag % 4) == 0);
 
 		__asm mov ebx, [nFlag]
 		__asm ts_lock
@@ -140,7 +140,7 @@ class FastCriticalSectionClass
 		__asm jc  The_Bit_Was_Previously_Set_So_Try_Again
 	}
 
-	WWINLINE void Thread_Safe_Clear_Flag()
+	inline void Thread_Safe_Clear_Flag()
 	{
 		Flag = 0;
 	}

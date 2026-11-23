@@ -64,7 +64,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
-
+#include <new>
 
 const float EPSILON = 0.0001f;
 
@@ -163,8 +163,10 @@ public:
 	VertexArrayClass(int maxsize,int match_normals = 0) 
 	{
 		Verts = NULL;
+#line 152
 		assert(maxsize > 0);
 		Verts = new MeshBuilderClass::VertClass[maxsize];
+#line 154
 		assert(Verts);
 		VertCount = 0;
 		UVSplits = 0;
@@ -201,16 +203,16 @@ public:
 		// transform the position of the point into the range
 		// -1 < p < 1  as defined by the center and extent.
 		// aja/ehc 19991005 - Handle the case where an extent is zero.
-		Vector3 position = (vert.Position - Center);
+		Vector3 position = (vert.Position[W3D_PRIMARY_BONE] - Center);
 		double xstart;
 		if(fabs(Extent.X) > EPSILON)
-			xstart = (vert.Position.X - Center.X) / Extent.X;
+			xstart = (vert.Position[W3D_PRIMARY_BONE].X - Center.X) / Extent.X;
 		else
 			xstart = Center.X;
 
 		double ystart;
 		if(fabs(Extent.Y) > EPSILON)
-			ystart = (vert.Position.Y - Center.Y) / Extent.Y;
+			ystart = (vert.Position[W3D_PRIMARY_BONE].Y - Center.Y) / Extent.Y;
 		else
 			ystart = Center.Y;
 
@@ -269,8 +271,8 @@ public:
 		//Verts[newindex].SmoothingGroup = face_smooth_group;
 		
 		// And add to the hash table
-		x = (vert.Position.X - Center.X) / Extent.X;
-		y = (vert.Position.Y - Center.Y) / Extent.Y;
+		x = (vert.Position[W3D_PRIMARY_BONE].X - Center.X) / Extent.X;
+		y = (vert.Position[W3D_PRIMARY_BONE].Y - Center.Y) / Extent.Y;
 		hash = compute_hash((float)x,(float)y);
 		Verts[newindex].NextHash = HashTable[hash];
 		HashTable[hash] = &Verts[newindex];
@@ -284,7 +286,7 @@ public:
 		if (v0.Id != v1.Id) return 0;
 
 		// position must match:
-		float dp = (v0.Position - v1.Position).Length();
+		float dp = (v0.Position[W3D_PRIMARY_BONE] - v1.Position[W3D_PRIMARY_BONE]).Length();
 		if (dp > EPSILON) return 0;
 
 		// normal or smoothing group must match:
@@ -292,9 +294,11 @@ public:
 			int smgroup_match = ((v0.SmGroup & v1.SmGroup) || (v0.SmGroup == v1.SmGroup));
 			if (!smgroup_match) return 0;
 		} else {
-			float dn = (v0.Normal - v1.Normal).Length();
+			float dn = (v0.Normal[W3D_PRIMARY_BONE] - v1.Normal[W3D_PRIMARY_BONE]).Length();
 			if (dn > EPSILON) return 0;
 		}
+
+		if (v0.MaterialIndex != v1.MaterialIndex) return 0;
 
 		// colors, and material id's must match for all passes
 		for (int pass=0; pass < MeshBuilderClass::MAX_PASSES; pass++) {
@@ -311,7 +315,7 @@ public:
 		// Note: I'm checking them separately and last so that I can keep track
 		// of how many splits are caused solely by u-v discontinuities...
 		for (pass=0; pass<MeshBuilderClass::MAX_PASSES; pass++) {
-			for (int stage=0; stage < MeshBuilderClass::MAX_STAGES; stage++) {
+			for (int stage=0; stage < MeshBuilderClass::MAX_TEXCOORDS; stage++) {
 				if (v0.TexCoord[pass][stage] != v1.TexCoord[pass][stage]) {
 					UVSplits++;
 					return 0;
@@ -323,7 +327,7 @@ public:
 
 	int Verts_Shading_Match(const MeshBuilderClass::VertClass & v0,const MeshBuilderClass::VertClass & v1)
 	{
-		float dv = (v0.Position - v1.Position).Length();
+		float dv = (v0.Position[W3D_PRIMARY_BONE] - v1.Position[W3D_PRIMARY_BONE]).Length();
 		int smgroup_match = ((v0.SmGroup & v1.SmGroup) || (v0.SmGroup == v1.SmGroup));
 	
 		if (	(dv < EPSILON) && 
@@ -383,12 +387,16 @@ private:
  *=============================================================================================*/
 void MeshBuilderClass::VertClass::Reset(void)
 {
-	Position.Set(0,0,0);
-	Normal.Set(0,0,0);
+	for (int i = 0; i < 2; ++i)
+	{
+		Position[i].Set(0,0,0);
+		Normal[i].Set(0,0,0);
+	}
+
 	SmGroup = 0;
 	Id = 0;
 	MaxVertColIndex = 0;
-
+ 	MaterialIndex = 0;
 	for (int pass = 0; pass < MeshBuilderClass::MAX_PASSES; pass++) {
 		
 		DiffuseColor[pass].Set(1,1,1);
@@ -397,12 +405,15 @@ void MeshBuilderClass::VertClass::Reset(void)
 		Alpha[pass] = 1.0f;
 		VertexMaterialIndex[pass] = -1;
 
-		for (int stage=0; stage < MeshBuilderClass::MAX_STAGES; stage++) {
+		for (int stage=0; stage < MeshBuilderClass::MAX_TEXCOORDS; stage++) {
 			TexCoord[pass][stage].Set(0,0);
 		}
 	}
 
-	BoneIndex = 0;
+	BoneIndex[W3D_PRIMARY_BONE] = 0;
+	BoneIndex[W3D_SECONDARY_BONE] = 0;
+	BoneWeight[W3D_PRIMARY_BONE] = 100;
+	BoneWeight[W3D_SECONDARY_BONE] = 0;
 	Attribute0 = 0;
 	Attribute1 = 0;
 	UniqueIndex = 0;
@@ -463,9 +474,9 @@ void MeshBuilderClass::FaceClass::Reset(void)
  *=============================================================================================*/
 void MeshBuilderClass::FaceClass::Compute_Plane(void)
 {
-	Normal = Vector3::Cross_Product((Verts[1].Position - Verts[0].Position),(Verts[2].Position - Verts[0].Position));
+	Vector3::Cross_Product((Verts[1].Position[W3D_PRIMARY_BONE] - Verts[0].Position[W3D_PRIMARY_BONE]),(Verts[2].Position[W3D_PRIMARY_BONE] - Verts[0].Position[W3D_PRIMARY_BONE]),&Normal);
 	Normal.Normalize();
-	Dist = Vector3::Dot_Product(Normal,Verts[0].Position);
+	Dist = Vector3::Dot_Product(Normal,Verts[0].Position[W3D_PRIMARY_BONE]);
 }
 
 
@@ -491,9 +502,9 @@ bool MeshBuilderClass::FaceClass::Is_Degenerate(void)
 				return true;
 			}
 
-			if (	(Verts[v0].Position.X == Verts[v1].Position.X) && 
-					(Verts[v0].Position.Y == Verts[v1].Position.Y) && 
-					(Verts[v0].Position.Z == Verts[v1].Position.Z) )
+			if (	(Verts[v0].Position[W3D_PRIMARY_BONE].X == Verts[v1].Position[W3D_PRIMARY_BONE].X) && 
+					(Verts[v0].Position[W3D_PRIMARY_BONE].Y == Verts[v1].Position[W3D_PRIMARY_BONE].Y) && 
+					(Verts[v0].Position[W3D_PRIMARY_BONE].Z == Verts[v1].Position[W3D_PRIMARY_BONE].Z) )
 			{
 				return true;
 			}
@@ -520,16 +531,21 @@ void MeshBuilderClass::MeshStatsStruct::Reset(void)
 	for (int pass = 0; pass < MeshBuilderClass::MAX_PASSES; pass++) {
 		HasPerPolyShader[pass] = false;
 		HasPerVertexMaterial[pass] = false;
+		HasPerPolyFXShader[pass] = false;
 		HasDiffuseColor[pass] = false;
 		HasSpecularColor[pass] = false;
 		HasDiffuseIllumination[pass] = false;
 		HasVertexMaterial[pass] = false;
 		HasShader[pass] = false;
+		HasFXShader[pass] = false;
 
 		for (int stage = 0; stage < MeshBuilderClass::MAX_STAGES; stage++) {
 			HasPerPolyTexture[pass][stage] = false;
-			HasTexCoords[pass][stage] = false;
 			HasTexture[pass][stage] = false;
+		}
+
+		for (int stage = 0; stage < MeshBuilderClass::MAX_TEXCOORDS; stage++) {
+			HasTexCoords[pass][stage] = false;
 		}
 	}
 
@@ -659,6 +675,7 @@ void MeshBuilderClass::Reset(int passcount,int face_count_guess,int face_count_g
  *=============================================================================================*/
 int MeshBuilderClass::Add_Face(const FaceClass & face)
 {
+#line 663
 	assert(State == STATE_ACCEPTING_INPUT);
 	assert(CurFace <= AllocFaceCount);
 	if (CurFace == AllocFaceCount) {
@@ -706,6 +723,7 @@ void MeshBuilderClass::Build_Mesh(bool compute_normals)
 	/*
 	** Check the state, set state to "mesh processed"
 	*/
+#line 710
 	assert(State == STATE_ACCEPTING_INPUT);
 	State = STATE_MESH_PROCESSED;
 
@@ -766,7 +784,8 @@ bool MeshBuilderClass::Verify_Face_Normals(void)
 		VertClass & v0 = Verts[Faces[faceidx].VertIdx[0]];
 		VertClass & v1 = Verts[Faces[faceidx].VertIdx[1]];
 		VertClass & v2 = Verts[Faces[faceidx].VertIdx[2]];
-		Vector3 normal = Vector3::Cross_Product((v1.Position - v0.Position),(v2.Position - v0.Position));
+		Vector3 normal;
+		Vector3::Cross_Product((v1.Position[W3D_PRIMARY_BONE] - v0.Position[W3D_PRIMARY_BONE]),(v2.Position[W3D_PRIMARY_BONE] - v0.Position[W3D_PRIMARY_BONE]),&normal);
 		normal.Normalize();
 
 		float dn = (Faces[faceidx].Normal - normal).Length();
@@ -801,7 +820,7 @@ void MeshBuilderClass::Compute_Vertex_Normals(void)
 	** First, zero all vertex normals
 	*/
 	for (vertidx = 0; vertidx < VertCount; vertidx++) {
-		Verts[vertidx].Normal.Set(0,0,0);
+		Verts[vertidx].Normal[W3D_PRIMARY_BONE].Set(0,0,0);
 	}
 
 	/*
@@ -812,7 +831,7 @@ void MeshBuilderClass::Compute_Vertex_Normals(void)
 		for (facevertidx = 0; facevertidx < 3; facevertidx++) {
 			int vertindex = Faces[faceidx].VertIdx[facevertidx];
 			int shadeindex = Verts[vertindex].ShadeIndex;
-			Verts[shadeindex].Normal += Faces[faceidx].Normal;
+			Verts[shadeindex].Normal[W3D_PRIMARY_BONE] += Faces[faceidx].Normal;
 		}
 	}	
 
@@ -822,7 +841,7 @@ void MeshBuilderClass::Compute_Vertex_Normals(void)
 	if (WorldInfo != NULL && WorldInfo->Are_Meshes_Smoothed ()) {
 		for (vertidx = 0; vertidx < VertCount; vertidx++) {
 			if (Verts[vertidx].ShadeIndex == vertidx) {
-				Verts[vertidx].Normal += WorldInfo->Get_Shared_Vertex_Normal(Verts[vertidx].Position, Verts[vertidx].SharedSmGroup);
+				Verts[vertidx].Normal[W3D_PRIMARY_BONE] += WorldInfo->Get_Shared_Vertex_Normal(Verts[vertidx].Position[W3D_PRIMARY_BONE], Verts[vertidx].SharedSmGroup);
 			}
 		}
 	}
@@ -832,8 +851,140 @@ void MeshBuilderClass::Compute_Vertex_Normals(void)
 	*/
 	for (vertidx = 0; vertidx < VertCount; vertidx++) {
 		int shadeindex = Verts[vertidx].ShadeIndex;
-		Verts[vertidx].Normal = Verts[shadeindex].Normal;
-		Verts[vertidx].Normal.Normalize();
+		Verts[vertidx].Normal[W3D_PRIMARY_BONE] = Verts[shadeindex].Normal[W3D_PRIMARY_BONE];
+		Verts[vertidx].Normal[W3D_PRIMARY_BONE].Normalize();
+	}
+}
+
+#define SMALL_FLOAT 1e-12
+void MeshBuilderClass::Compute_Tangent_Basis(void)
+{
+	int vertidx;
+	int faceidx;
+
+	for (vertidx=0; vertidx<VertCount; vertidx++) 
+	{
+		Verts[vertidx].S.Set(0,0,0);
+		Verts[vertidx].T.Set(0,0,0);
+	}
+
+	for (faceidx=0; faceidx<FaceCount; faceidx++) 
+	{
+		Vector3 edge01;
+		Vector3 edge02;
+		Vector3 cp;
+
+		VertClass& v0=Verts[Faces[faceidx].VertIdx[0]];
+		VertClass& v1=Verts[Faces[faceidx].VertIdx[1]];
+		VertClass& v2=Verts[Faces[faceidx].VertIdx[2]];
+
+		edge01.Set
+		(
+			v1.Position[W3D_PRIMARY_BONE].X-v0.Position[W3D_PRIMARY_BONE].X,
+			v1.TexCoord[0][0].X-v0.TexCoord[0][0].X,
+			v1.TexCoord[0][0].Y-v0.TexCoord[0][0].Y
+		);
+		edge02.Set
+		(
+			v2.Position[W3D_PRIMARY_BONE].X-v0.Position[W3D_PRIMARY_BONE].X,
+			v2.TexCoord[0][0].X-v0.TexCoord[0][0].X,
+			v2.TexCoord[0][0].Y-v0.TexCoord[0][0].Y
+		);
+
+		Vector3::Cross_Product(edge01, edge02, &cp);
+		if (fabsf(cp.X)>SMALL_FLOAT)
+		{
+			float inv_x=1.0f/cp.X;
+
+			v0.S.X+=-cp.Z*inv_x;
+			v0.T.X+=-cp.Y*inv_x;
+
+			v1.S.X+=-cp.Z*inv_x;
+			v1.T.X+=-cp.Y*inv_x;
+
+			v2.S.X+=-cp.Z*inv_x;
+			v2.T.X+=-cp.Y*inv_x;
+		}
+
+		edge01.Set
+		(
+			v1.Position[W3D_PRIMARY_BONE].Y-v0.Position[W3D_PRIMARY_BONE].Y,
+			v1.TexCoord[0][0].X-v0.TexCoord[0][0].X,
+			v1.TexCoord[0][0].Y-v0.TexCoord[0][0].Y
+		);
+
+		edge02.Set
+		(
+			v2.Position[W3D_PRIMARY_BONE].Y-v0.Position[W3D_PRIMARY_BONE].Y,
+			v2.TexCoord[0][0].X-v0.TexCoord[0][0].X,
+			v2.TexCoord[0][0].Y-v0.TexCoord[0][0].Y
+		);
+
+		Vector3::Cross_Product(edge01, edge02, &cp);
+		if (fabsf(cp.X)>SMALL_FLOAT)
+		{
+			float inv_x=1.0f/cp.X;
+
+			v0.S.Y+=-cp.Z*inv_x;
+			v0.T.Y+=-cp.Y*inv_x;
+
+			v1.S.Y+=-cp.Z*inv_x;
+			v1.T.Y+=-cp.Y*inv_x;
+
+			v2.S.Y+=-cp.Z*inv_x;
+			v2.T.Y+=-cp.Y*inv_x;
+		}
+
+		edge01.Set
+		(
+			v1.Position[W3D_PRIMARY_BONE].Z-v0.Position[W3D_PRIMARY_BONE].Z,
+			v1.TexCoord[0][0].X-v0.TexCoord[0][0].X,
+			v1.TexCoord[0][0].Y-v0.TexCoord[0][0].Y
+		);
+
+		edge02.Set
+		(
+			v2.Position[W3D_PRIMARY_BONE].Z-v0.Position[W3D_PRIMARY_BONE].Z,
+			v2.TexCoord[0][0].X-v0.TexCoord[0][0].X,
+			v2.TexCoord[0][0].Y-v0.TexCoord[0][0].Y
+		);
+
+		Vector3::Cross_Product(edge01, edge02, &cp);
+		if (fabsf(cp.X)>SMALL_FLOAT)
+		{
+			float inv_x=1.0f/cp.X;
+
+			v0.S.Z+=-cp.Z*inv_x;
+			v0.T.Z+=-cp.Y*inv_x;
+
+			v1.S.Z+=-cp.Z*inv_x;
+			v1.T.Z+=-cp.Y*inv_x;
+
+			v2.S.Z+=-cp.Z*inv_x;
+			v2.T.Z+=-cp.Y*inv_x;
+		}
+	}	
+
+	for (vertidx=0; vertidx<VertCount; vertidx++)
+	{
+		Verts[vertidx].S.Normalize();
+		Verts[vertidx].T.Normalize();
+
+		Verts[vertidx].S = -Verts[vertidx].S;
+	
+		Vector3::Cross_Product
+		(
+			Verts[vertidx].S,
+			Verts[vertidx].T,
+			&(Verts[vertidx].SxT)
+		);
+
+		Verts[vertidx].SxT.Normalize();
+
+		if (Vector3::Dot_Product(Verts[vertidx].SxT,Verts[vertidx].Normal[W3D_PRIMARY_BONE])<0.0f)
+		{
+			Verts[vertidx].SxT = -Verts[vertidx].SxT;
+		}
 	}
 }
 
@@ -896,6 +1047,7 @@ void MeshBuilderClass::Compute_Mesh_Stats(void)
 
 	int	tex_index[MAX_PASSES][MAX_STAGES];
 	int	shader_index[MAX_PASSES];
+	int fx_shader_index[MAX_PASSES];
 	int	vmat_index[MAX_PASSES];
 
 	Stats.Reset();
@@ -905,6 +1057,7 @@ void MeshBuilderClass::Compute_Mesh_Stats(void)
 			tex_index[pass][stage] = Faces[0].TextureIndex[pass][stage];
 		}
 		shader_index[pass] = Faces[0].ShaderIndex[pass];
+		fx_shader_index[pass] = Faces[0].FXShaderIndex[pass];
 		vmat_index[pass] = Verts[0].VertexMaterialIndex[pass];
 	}
 
@@ -917,7 +1070,9 @@ void MeshBuilderClass::Compute_Mesh_Stats(void)
 					break;
 				}
 			}
+		}
 
+		for (stage = 0; stage<MAX_TEXCOORDS; stage++) {
 			for (vert_index=0; vert_index < VertCount; vert_index++) {
 				if (Verts[vert_index].TexCoord[pass][stage] != Vector2(0,0)) {
 					Stats.HasTexCoords[pass][stage] = true;
@@ -929,6 +1084,11 @@ void MeshBuilderClass::Compute_Mesh_Stats(void)
 		for (face_index=0; face_index < FaceCount; face_index++) {
 			if (Faces[face_index].ShaderIndex[pass] != shader_index[pass]) {
 				Stats.HasPerPolyShader[pass] = true;
+				break;
+			}
+
+			if (Faces[face_index].FXShaderIndex[pass] != fx_shader_index[pass]) {
+				Stats.HasPerPolyFXShader[pass] = true;
 				break;
 			}
 		}
@@ -978,6 +1138,11 @@ void MeshBuilderClass::Compute_Mesh_Stats(void)
 				Stats.HasShader[pass] = true;
 				break;
 			}
+
+			if (Faces[face_index].FXShaderIndex[pass] != -1) {
+				Stats.HasFXShader[pass] = true;
+				break;
+			}
 		}
 
 		for (vert_index=0; vert_index < VertCount; vert_index++) {
@@ -1002,30 +1167,47 @@ void MeshBuilderClass::Compute_Mesh_Stats(void)
  * HISTORY:                                                                                    *
  *   10/29/98   GTH : Created.                                                                 *
  *=============================================================================================*/
-void MeshBuilderClass::Compute_Bounding_Box(Vector3 * set_min,Vector3 * set_max)
+void MeshBuilderClass::Compute_Bounding_Box(Vector3 * set_min,Vector3 * set_max, int material_index)
 {
 	int i;
 
+#line 1183
 	assert(set_min != NULL);
 	assert(set_max != NULL);
 
-	// Bounding Box
-	// straightforward, axis-aligned bounding box.
-	set_min->X = Verts[0].Position.X;
-	set_min->Y = Verts[0].Position.Y;
-	set_min->Z = Verts[0].Position.Z;
-	set_max->X = Verts[0].Position.X;
-	set_max->Y = Verts[0].Position.Y;
-	set_max->Z = Verts[0].Position.Z;
+	int first_vert = 0;
+	if (material_index != -1) {
+		for (i=0; i<VertCount; i++) {
+			if (Verts[i].MaterialIndex == material_index) {
+				first_vert = i;
+				break;
+			}
+		}
 
-	for (i=0; i<VertCount; i++) {
-		if (Verts[i].Position.X < set_min->X) set_min->X = Verts[i].Position.X;
-		if (Verts[i].Position.Y < set_min->Y) set_min->Y = Verts[i].Position.Y;
-		if (Verts[i].Position.Z < set_min->Z) set_min->Z = Verts[i].Position.Z;
+		if (i == VertCount) {
+			set_min->Set(0,0,0);
+			set_max->Set(0,0,0);
+			return;
+		}
+	}
 
-		if (Verts[i].Position.X > set_max->X) set_max->X = Verts[i].Position.X;
-		if (Verts[i].Position.Y > set_max->Y) set_max->Y = Verts[i].Position.Y;
-		if (Verts[i].Position.Z > set_max->Z) set_max->Z = Verts[i].Position.Z;
+	set_min->X = Verts[first_vert].Position[W3D_PRIMARY_BONE].X;
+	set_min->Y = Verts[first_vert].Position[W3D_PRIMARY_BONE].Y;
+	set_min->Z = Verts[first_vert].Position[W3D_PRIMARY_BONE].Z;
+	set_max->X = Verts[first_vert].Position[W3D_PRIMARY_BONE].X;
+	set_max->Y = Verts[first_vert].Position[W3D_PRIMARY_BONE].Y;
+	set_max->Z = Verts[first_vert].Position[W3D_PRIMARY_BONE].Z;
+
+	for (i=first_vert; i<VertCount; i++) {
+		if ((material_index == -1) || (material_index == Verts[i].MaterialIndex)) {
+			if (Verts[i].Position[W3D_PRIMARY_BONE].X < set_min->X) set_min->X = Verts[i].Position[W3D_PRIMARY_BONE].X;
+			if (Verts[i].Position[W3D_PRIMARY_BONE].Y < set_min->Y) set_min->Y = Verts[i].Position[W3D_PRIMARY_BONE].Y;
+			if (Verts[i].Position[W3D_PRIMARY_BONE].Z < set_min->Z) set_min->Z = Verts[i].Position[W3D_PRIMARY_BONE].Z;
+
+			if (Verts[i].Position[W3D_PRIMARY_BONE].X > set_max->X) set_max->X = Verts[i].Position[W3D_PRIMARY_BONE].X;
+			if (Verts[i].Position[W3D_PRIMARY_BONE].Y > set_max->Y) set_max->Y = Verts[i].Position[W3D_PRIMARY_BONE].Y;
+			if (Verts[i].Position[W3D_PRIMARY_BONE].Z > set_max->Z) set_max->Z = Verts[i].Position[W3D_PRIMARY_BONE].Z;
+		}
 	}
 }
 
@@ -1042,46 +1224,64 @@ void MeshBuilderClass::Compute_Bounding_Box(Vector3 * set_min,Vector3 * set_max)
  * HISTORY:                                                                                    *
  *   10/29/98   GTH : Created.                                                                 *
  *=============================================================================================*/
-void MeshBuilderClass::Compute_Bounding_Sphere(Vector3 * set_center,float * set_radius)
+void MeshBuilderClass::Compute_Bounding_Sphere(Vector3 * set_center,float * set_radius, int material_index)
 {
 	int i;
 	double dx,dy,dz;
+
+	int first_vert = 0;
+	if (material_index != -1) {
+		for (i=0; i<VertCount; i++) {
+			if (Verts[i].MaterialIndex == material_index) {
+				first_vert = i;
+				break;
+			}
+		}
+
+		if (i == VertCount) {
+			set_center->Set(0,0,0);
+			*set_radius = 0.0f;
+			return;
+		}
+	}
 
 	// bounding sphere
 	// Using the algorithm described in Graphics Gems I page 301.
 	// This algorithm supposedly generates a bounding sphere within
 	// 5% of the optimal one but is much faster and simpler to implement.
-	Vector3 xmin(Verts[0].Position.X,Verts[0].Position.Y,Verts[0].Position.Z);
-	Vector3 xmax(Verts[0].Position.X,Verts[0].Position.Y,Verts[0].Position.Z);
-	Vector3 ymin(Verts[0].Position.X,Verts[0].Position.Y,Verts[0].Position.Z);
-	Vector3 ymax(Verts[0].Position.X,Verts[0].Position.Y,Verts[0].Position.Z);
-	Vector3 zmin(Verts[0].Position.X,Verts[0].Position.Y,Verts[0].Position.Z);
-	Vector3 zmax(Verts[0].Position.X,Verts[0].Position.Y,Verts[0].Position.Z);
+	Vector3 xmin(Verts[first_vert].Position[W3D_PRIMARY_BONE].X,Verts[first_vert].Position[W3D_PRIMARY_BONE].Y,Verts[first_vert].Position[W3D_PRIMARY_BONE].Z);
+	Vector3 xmax(Verts[first_vert].Position[W3D_PRIMARY_BONE].X,Verts[first_vert].Position[W3D_PRIMARY_BONE].Y,Verts[first_vert].Position[W3D_PRIMARY_BONE].Z);
+	Vector3 ymin(Verts[first_vert].Position[W3D_PRIMARY_BONE].X,Verts[first_vert].Position[W3D_PRIMARY_BONE].Y,Verts[first_vert].Position[W3D_PRIMARY_BONE].Z);
+	Vector3 ymax(Verts[first_vert].Position[W3D_PRIMARY_BONE].X,Verts[first_vert].Position[W3D_PRIMARY_BONE].Y,Verts[first_vert].Position[W3D_PRIMARY_BONE].Z);
+	Vector3 zmin(Verts[first_vert].Position[W3D_PRIMARY_BONE].X,Verts[first_vert].Position[W3D_PRIMARY_BONE].Y,Verts[first_vert].Position[W3D_PRIMARY_BONE].Z);
+	Vector3 zmax(Verts[first_vert].Position[W3D_PRIMARY_BONE].X,Verts[first_vert].Position[W3D_PRIMARY_BONE].Y,Verts[first_vert].Position[W3D_PRIMARY_BONE].Z);
 
 
 	// FIRST PASS:
 	// finding the 6 minima and maxima points
-	for (i=1; i<VertCount; i++) {
-		if (Verts[i].Position.X < xmin.X) {
-			xmin.X = Verts[i].Position.X; xmin.Y = Verts[i].Position.Y; xmin.Z = Verts[i].Position.Z;
-		}
-		if (Verts[i].Position.X > xmax.X) {
-			xmax.X = Verts[i].Position.X; xmax.Y = Verts[i].Position.Y; xmax.Z = Verts[i].Position.Z;
-		}
-		if (Verts[i].Position.Y < ymin.Y) {
-			ymin.X = Verts[i].Position.X; ymin.Y = Verts[i].Position.Y; ymin.Z = Verts[i].Position.Z;
-		}
-		if (Verts[i].Position.Y > ymax.Y) {
-			ymax.X = Verts[i].Position.X; ymax.Y = Verts[i].Position.Y; ymax.Z = Verts[i].Position.Z;
-		}
-		if (Verts[i].Position.Z < zmin.Z) {
-			zmin.X = Verts[i].Position.X; zmin.Y = Verts[i].Position.Y; zmin.Z = Verts[i].Position.Z;
-		}
-		if (Verts[i].Position.Z > zmax.Z) {
-			zmax.X = Verts[i].Position.X; zmax.Y = Verts[i].Position.Y; zmax.Z = Verts[i].Position.Z;
+	for (i=first_vert; i<VertCount; i++) {
+		if ((material_index == -1) || (material_index == Verts[i].MaterialIndex)) {
+			if (Verts[i].Position[W3D_PRIMARY_BONE].X < xmin.X) {
+				xmin.X = Verts[i].Position[W3D_PRIMARY_BONE].X; xmin.Y = Verts[i].Position[W3D_PRIMARY_BONE].Y; xmin.Z = Verts[i].Position[W3D_PRIMARY_BONE].Z;
+			}
+			if (Verts[i].Position[W3D_PRIMARY_BONE].X > xmax.X) {
+				xmax.X = Verts[i].Position[W3D_PRIMARY_BONE].X; xmax.Y = Verts[i].Position[W3D_PRIMARY_BONE].Y; xmax.Z = Verts[i].Position[W3D_PRIMARY_BONE].Z;
+			}
+			if (Verts[i].Position[W3D_PRIMARY_BONE].Y < ymin.Y) {
+				ymin.X = Verts[i].Position[W3D_PRIMARY_BONE].X; ymin.Y = Verts[i].Position[W3D_PRIMARY_BONE].Y; ymin.Z = Verts[i].Position[W3D_PRIMARY_BONE].Z;
+			}
+			if (Verts[i].Position[W3D_PRIMARY_BONE].Y > ymax.Y) {
+				ymax.X = Verts[i].Position[W3D_PRIMARY_BONE].X; ymax.Y = Verts[i].Position[W3D_PRIMARY_BONE].Y; ymax.Z = Verts[i].Position[W3D_PRIMARY_BONE].Z;
+			}
+			if (Verts[i].Position[W3D_PRIMARY_BONE].Z < zmin.Z) {
+				zmin.X = Verts[i].Position[W3D_PRIMARY_BONE].X; zmin.Y = Verts[i].Position[W3D_PRIMARY_BONE].Y; zmin.Z = Verts[i].Position[W3D_PRIMARY_BONE].Z;
+			}
+			if (Verts[i].Position[W3D_PRIMARY_BONE].Z > zmax.Z) {
+				zmax.X = Verts[i].Position[W3D_PRIMARY_BONE].X; zmax.Y = Verts[i].Position[W3D_PRIMARY_BONE].Y; zmax.Z = Verts[i].Position[W3D_PRIMARY_BONE].Z;
+			}
 		}
 	}
-	
+
 	// xspan = distance between the 2 points xmin and xmax squared.
 	// same goes for yspan and zspan.
 	dx = xmax.X - xmin.X;
@@ -1134,28 +1334,30 @@ void MeshBuilderClass::Compute_Bounding_Sphere(Vector3 * set_center,float * set_
 	
 	// SECOND PASS:
 	// Increment current sphere if any points fall outside of it.
-	for (i=0; i<VertCount; i++) {
+	for (i=first_vert; i<VertCount; i++) {
 
-		dx = Verts[i].Position.X - center.X;
-		dy = Verts[i].Position.Y - center.Y;
-		dz = Verts[i].Position.Z - center.Z;
-		
-		double testrad2 = dx*dx + dy*dy + dz*dz;
-
-		if (testrad2 > radsqr) {
+		if ((material_index == -1) || (material_index == Verts[i].MaterialIndex)) {
+			dx = Verts[i].Position[W3D_PRIMARY_BONE].X - center.X;
+			dy = Verts[i].Position[W3D_PRIMARY_BONE].Y - center.Y;
+			dz = Verts[i].Position[W3D_PRIMARY_BONE].Z - center.Z;
 			
-			// this point was outside the old sphere, compute a new
-			// center point and radius which contains this point
-			double testrad = sqrt(testrad2);
-			
-			// adjust center and radius
-			radius = (radius + testrad) / 2.0;
-			radsqr = radius * radius;
+			double testrad2 = dx*dx + dy*dy + dz*dz;
 
-			double oldtonew = testrad - radius;
-			center.X = (radius * center.X + oldtonew * Verts[i].Position.X) / testrad;
-			center.Y = (radius * center.Y + oldtonew * Verts[i].Position.Y) / testrad;
-			center.Z = (radius * center.Z + oldtonew * Verts[i].Position.Z) / testrad;
+			if (testrad2 > radsqr) {
+				
+				// this point was outside the old sphere, compute a new
+				// center point and radius which contains this point
+				double testrad = sqrt(testrad2);
+				
+				// adjust center and radius
+				radius = (radius + testrad) / 2.0;
+				radsqr = radius * radius;
+
+				double oldtonew = testrad - radius;
+				center.X = (radius * center.X + oldtonew * Verts[i].Position[W3D_PRIMARY_BONE].X) / testrad;
+				center.Y = (radius * center.Y + oldtonew * Verts[i].Position[W3D_PRIMARY_BONE].Y) / testrad;
+				center.Z = (radius * center.Z + oldtonew * Verts[i].Position[W3D_PRIMARY_BONE].Z) / testrad;
+			}
 		}
 	}
 
@@ -1194,14 +1396,14 @@ void MeshBuilderClass::Optimize_Mesh(bool compute_normals)
 	/*
 	** Find the min and max of the array of vertices
 	*/
-	Vector3 minv = Faces[0].Verts[0].Position;
-	Vector3 maxv = Faces[0].Verts[0].Position;
+	Vector3 minv = Faces[0].Verts[0].Position[W3D_PRIMARY_BONE];
+	Vector3 maxv = Faces[0].Verts[0].Position[W3D_PRIMARY_BONE];
 
 	for (faceidx = 0; faceidx < FaceCount; faceidx++) {
 		for (facevertidx = 0; facevertidx < 3; facevertidx++) {
 			
-			minv.Update_Min(Faces[faceidx].Verts[facevertidx].Position);
-			maxv.Update_Max(Faces[faceidx].Verts[facevertidx].Position);
+			minv.Update_Min(Faces[faceidx].Verts[facevertidx].Position[W3D_PRIMARY_BONE]);
+			maxv.Update_Max(Faces[faceidx].Verts[facevertidx].Position[W3D_PRIMARY_BONE]);
 		}
 	}
 
@@ -1250,6 +1452,8 @@ void MeshBuilderClass::Optimize_Mesh(bool compute_normals)
 	if (compute_normals) {
 		Compute_Vertex_Normals();
 	}
+
+	Compute_Tangent_Basis();
 
 	/*
 	** An "Optimal" mesh will follow the following rules:
@@ -1495,6 +1699,7 @@ void MeshBuilderClass::Strip_Optimize_Mesh(void)
 								break;
 						}
 					}
+#line 1717
 					assert(first_vert != -1);
 
 					// rotate the vertex indices until first_vert is the index of VertIdx[0]
@@ -1580,6 +1785,7 @@ void MeshBuilderClass::Strip_Optimize_Mesh(void)
 					break;
 				}
 			}
+#line 1802
 			assert(nw != -1);
 
 			int new_vindex = Faces[nextpoly].VertIdx[nw];
@@ -1628,17 +1834,19 @@ void MeshBuilderClass::Strip_Optimize_Mesh(void)
 				newpolys[new_idx].TextureIndex[pass][stage] = Faces[old_idx].TextureIndex[pass][stage];
 			}
 			newpolys[new_idx].ShaderIndex[pass] = Faces[old_idx].ShaderIndex[pass];
+			newpolys[new_idx].FXShaderIndex[pass] = Faces[old_idx].FXShaderIndex[pass];
 		}
 
 		newpolys[new_idx].SmGroup =		Faces[old_idx].SmGroup;
 		newpolys[new_idx].Index =			Faces[old_idx].Index;
 		newpolys[new_idx].Attributes =	Faces[old_idx].Attributes;
 		newpolys[new_idx].AddIndex =		Faces[old_idx].AddIndex;
-		newpolys[new_idx].Normal =			Faces[old_idx].Normal;
+		newpolys[new_idx].Normal[W3D_PRIMARY_BONE] =			Faces[old_idx].Normal[W3D_PRIMARY_BONE];
 		newpolys[new_idx].Dist =			Faces[old_idx].Dist;
 		newpolys[new_idx].SurfaceType =	Faces[old_idx].SurfaceType;
 
 		// just checking
+#line 1862
 		assert(newmat[new_idx] == Faces[old_idx].TextureIndex[PolyOrderPass][PolyOrderStage]);
 	}
 
@@ -1817,11 +2025,20 @@ int vertex_compare(const void *elem1, const void *elem2)
 	/*
 	** Sort first by bone index, then by vertex material in pass0
 	*/
-	if (v0->BoneIndex < v1->BoneIndex) return -1;
-	if (v0->BoneIndex > v1->BoneIndex) return 1;
+	if (v0->BoneIndex[W3D_PRIMARY_BONE] < v1->BoneIndex[W3D_PRIMARY_BONE]) return -1;
+	if (v0->BoneIndex[W3D_PRIMARY_BONE] > v1->BoneIndex[W3D_PRIMARY_BONE]) return 1;
 
-	if (v0->VertexMaterialIndex[0] < v1->VertexMaterialIndex[0]) return -1;
-	if (v0->VertexMaterialIndex[0] > v1->VertexMaterialIndex[0]) return 1;
+	if (v0->BoneIndex[W3D_SECONDARY_BONE] < v1->BoneIndex[W3D_SECONDARY_BONE]) return -1;
+	if (v0->BoneIndex[W3D_SECONDARY_BONE] > v1->BoneIndex[W3D_SECONDARY_BONE]) return 1;
+
+	if (v0->BoneWeight[W3D_PRIMARY_BONE] < v1->BoneWeight[W3D_PRIMARY_BONE]) return -1;
+	if (v0->BoneWeight[W3D_PRIMARY_BONE] > v1->BoneWeight[W3D_PRIMARY_BONE]) return 1;
+
+	if (v0->BoneWeight[W3D_SECONDARY_BONE] < v1->BoneWeight[W3D_SECONDARY_BONE]) return -1;
+	if (v0->BoneWeight[W3D_SECONDARY_BONE] > v1->BoneWeight[W3D_SECONDARY_BONE]) return 1;
+
+	if (v0->MaterialIndex < v1->MaterialIndex) return -1;
+	if (v0->MaterialIndex > v1->MaterialIndex) return 1;
 
 	return 0;
 }

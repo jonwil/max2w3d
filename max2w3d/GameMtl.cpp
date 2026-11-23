@@ -75,9 +75,7 @@
 #include "meshsave.h"
 #include "gamemaps.h"
 #include "gameMtlForm.h"
-#include "notify.h"
 
- 
 /*****************************************************************
 *
 *		GameMtl Class Descriptor
@@ -780,6 +778,7 @@ GameMtl::GameMtl(BOOL loading)
 			Texture[pass][stage] = NULL;
 			MapperArg[pass][stage] = NULL;
 			MapperArgLen[pass][stage] = 0;
+			MapperVal[pass][stage] = 0xFFFFFFFF;
 		}
 		PassParameterBlock[pass] = NULL;
 		CurPage[pass] = 0;
@@ -984,6 +983,7 @@ RefTargetHandle GameMtl::Clone(RemapDir &remap)
 			// Copy mapper arg strings and lengths
 			if (MapperArgLen[pass][stage] > 0) {
 				char *temp = new char[MapperArgLen[pass][stage] + 1];
+#line 971
 				assert(strlen(MapperArg[pass][stage]) <= MapperArgLen[pass][stage]);
 				strcpy(temp, MapperArg[pass][stage]);
 				mnew->MapperArg[pass][stage] = temp;
@@ -1076,6 +1076,7 @@ RefResult GameMtl::NotifyRefChanged
  *=============================================================================================*/
 void GameMtl::SetReference(int i, RefTargetHandle rtarg) 
 {
+#line 1063
 	assert(i < REF_COUNT);
 
 	if (i == REF_MAPS) {
@@ -1328,6 +1329,7 @@ void GameMtl::Reset()
 				delete [] (MapperArg[pass][stage]);
 				MapperArg[pass][stage] = NULL;
 				MapperArgLen[pass][stage] = 0;
+				MapperVal[pass][stage] = 0xFFFFFFFF;
 			}
 		}
 
@@ -1897,6 +1899,26 @@ void GameMtl::Shade(ShadeContext& sc)
 					texel.g = (detail_texel.a * texel.g) + ((1.0f - detail_texel.a)*detail_texel.g);
 					texel.b = (detail_texel.a * texel.b) + ((1.0f - detail_texel.a)*detail_texel.b);
 					break;
+				case W3DSHADER_DETAILCOLORFUNC_ADDSIGNED:
+					texel.r = (detail_texel.r * texel.r - 0.5f);
+					texel.g = (detail_texel.g * texel.g - 0.5f);
+					texel.b = (detail_texel.b * texel.b - 0.5f);
+					break;
+				case W3DSHADER_DETAILCOLORFUNC_ADDSIGNED2X:
+					texel.r = (detail_texel.r * texel.r - 0.5f) * 2;
+					texel.g = (detail_texel.g * texel.g - 0.5f) * 2;
+					texel.b = (detail_texel.b * texel.b - 0.5f) * 2;
+					break;
+				case W3DSHADER_DETAILCOLORFUNC_SCALE2X:
+					texel.r = detail_texel.r * texel.r * 2;
+					texel.g = detail_texel.g * texel.g * 2;
+					texel.b = detail_texel.b * texel.b * 2;
+					break;
+				case W3DSHADER_DETAILCOLORFUNC_MODALPHAADDCOLOR:
+					texel.r += texel.a * detail_texel.r;
+					texel.g += texel.a * detail_texel.g;
+					texel.b += texel.a * detail_texel.b;
+					break;
 			}
 			switch (Get_Detail_Alpha_Func(pass)) 
 			{
@@ -1927,6 +1949,7 @@ void GameMtl::Shade(ShadeContext& sc)
 			case W3DSHADER_PRIGRADIENT_DISABLE:		break;
 			case W3DSHADER_PRIGRADIENT_MODULATE:	src = src * pri_gradient; break;
 			case W3DSHADER_PRIGRADIENT_ADD:			src = src + pri_gradient; break;
+			case W3DSHADER_PRIGRADIENT_MODULATE2X:	src = src * pri_gradient + src * pri_gradient; break;
 		}
 
 		switch (Get_Sec_Gradient(pass)) 
@@ -2034,6 +2057,7 @@ void GameMtl::ps2_shade(ShadeContext& sc)
 
 			LightDesc * light = sc.Light(light_index);
 
+#line 2043
 			assert(light);
 			if(light->Illuminate(sc, sc.Normal(), light_color, light_dir, dot_nl, diffuse_coef)) {
 				
@@ -2420,6 +2444,7 @@ int GameMtl::Compute_PS2_Shader_From_PC_Shader(int pass)
 			param_value[1] = 1 - ST_SRC_ALPHA;
 			break;
 		case W3DSHADER_DESTBLENDFUNC_SRC_COLOR_PREFOG:
+#line 2429
 			assert(true);
 			break;
 	}
@@ -2546,13 +2571,14 @@ finished:
 
 void GameMtl::Set_Pass_Count(int passcount)
 {
+#line 2555
 	assert(MainParameterBlock);
 	MainParameterBlock->SetValue(0, TimeValue(0), passcount);
 }
 
 int GameMtl::Get_Pass_Count(void)
 {
-
+#line 2562
 	assert(MainParameterBlock);
 	int pcount;
 	MainParameterBlock->GetValue(0, TimeValue(0), pcount, FOREVER);
@@ -2777,9 +2803,6 @@ int GameMtl::Get_Texture_Display(int pass,int stage)
 {
 	int val;
 
-	//GameMtl* gmtl = (GameMtl*)GetMtlEditInterface()->GetCurMtl();
-	//Class_ID clsid = gmtl->ClassID();
-
 	if (stage == 0) {
 		PassParameterBlock[pass]->GetValue(PB_STAGE0_TEXTURE_DISPLAY,0,val,FOREVER);
 	} else {
@@ -2864,54 +2887,63 @@ int GameMtl::Get_Map_Channel(int pass,int stage)
 
 void GameMtl::Set_Ambient(int pass,TimeValue t,Color val)
 {
+#line 2873
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_AMBIENT, t, val);
 }
 void GameMtl::Set_Diffuse(int pass,TimeValue t,Color val)
 {
+#line 2879
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_DIFFUSE, t, val);
 }
 void GameMtl::Set_Specular(int pass,TimeValue t,Color val)
 {
+#line 2885
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_SPECULAR, t, val);
 }
 void GameMtl::Set_Emissive(int pass,TimeValue t,Color val)
 {
+#line 2891
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_EMISSIVE, t, val);
 }
 void GameMtl::Set_Shininess(int pass,TimeValue t,float val)
 {
+#line 2897
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_SHININESS, t, val);
 }
 void GameMtl::Set_Opacity(int pass,TimeValue t,float val)
 {
+#line 2903
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_OPACITY, t, val);
 }
 void GameMtl::Set_Translucency(int pass,TimeValue t,float val)
 {
+#line 2909
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_TRANSLUCENCY, t, val);
 }
 void GameMtl::Set_Copy_Specular_To_Diffuse(int pass,bool val)
 {
+#line 2915
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_COPY_SPECULAR_TO_DIFFUSE, 0, val);
 }
 void GameMtl::Set_Mapping_Type(int pass,int stage,int val)
 {
+#line 2921
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0)
@@ -2921,72 +2953,84 @@ void GameMtl::Set_Mapping_Type(int pass,int stage,int val)
 }
 void GameMtl::Set_PSX_Translucency(int pass,int val)
 {
+#line 2930
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_PSX_TRANSLUCENCY, 0, val);
 }
 void GameMtl::Set_PSX_Lighting(int pass,bool val)
 {
+#line 2936
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_PSX_LIGHTING, 0, val);
 }
 void GameMtl::Set_Depth_Compare(int pass,int val)
 {
+#line 2942
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_DEPTH_COMPARE, 0, val);
 }
 void GameMtl::Set_Depth_Mask(int pass,int val)
 {
+#line 2948
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_DEPTH_MASK, 0, val);
 }
 void GameMtl::Set_Alpha_Test(int pass,int val)
 {
+#line 2954
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_ALPHA_TEST, 0, val);
 }
 void GameMtl::Set_Dest_Blend(int pass,int val)
 {
+#line 2960
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_DEST_BLEND, 0, val);
 }
 void GameMtl::Set_Pri_Gradient(int pass,int val)
 {
+#line 2966
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_PRI_GRADIENT, 0, val);
 }
 void GameMtl::Set_Sec_Gradient(int pass,int val)
 {
+#line 2972
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_SEC_GRADIENT, 0, val);
 }
 void GameMtl::Set_Src_Blend(int pass,int val)
 {
+#line 2978
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_SRC_BLEND, 0, val);
 }
 void GameMtl::Set_Detail_Color_Func(int pass,int val)
 {
+#line 2984
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_DETAIL_COLOR_FUNC, 0, val);
 }
 void GameMtl::Set_Detail_Alpha_Func(int pass,int val)
 {
+#line 2990
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_DETAIL_ALPHA_FUNC, 0, val);
 }
 void GameMtl::Set_Texture_Enable(int pass,int stage,bool val)
 {
+#line 2996
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -2997,6 +3041,7 @@ void GameMtl::Set_Texture_Enable(int pass,int stage,bool val)
 }
 void GameMtl::Set_Texture_Publish(int pass,int stage,bool val)
 {
+#line 3006
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3007,6 +3052,7 @@ void GameMtl::Set_Texture_Publish(int pass,int stage,bool val)
 }
 void GameMtl::Set_Texture_Resize(int pass,int stage,bool val)
 {
+#line 3016
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3017,6 +3063,7 @@ void GameMtl::Set_Texture_Resize(int pass,int stage,bool val)
 }
 void GameMtl::Set_Texture_No_Mipmap(int pass,int stage,bool val)
 {
+#line 3026
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3027,6 +3074,7 @@ void GameMtl::Set_Texture_No_Mipmap(int pass,int stage,bool val)
 }
 void GameMtl::Set_Texture_Clamp_U(int pass,int stage,bool val)
 {
+#line 3036
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3037,6 +3085,7 @@ void GameMtl::Set_Texture_Clamp_U(int pass,int stage,bool val)
 }
 void GameMtl::Set_Texture_Clamp_V(int pass,int stage,bool val)
 {
+#line 3046
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3047,6 +3096,7 @@ void GameMtl::Set_Texture_Clamp_V(int pass,int stage,bool val)
 }
 void GameMtl::Set_Texture_No_LOD(int pass,int stage,bool val)
 {
+#line 3056
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3057,6 +3107,7 @@ void GameMtl::Set_Texture_No_LOD(int pass,int stage,bool val)
 }
 void GameMtl::Set_Texture_Alpha_Bitmap(int pass,int stage,bool val)
 {
+#line 3066
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3067,6 +3118,7 @@ void GameMtl::Set_Texture_Alpha_Bitmap(int pass,int stage,bool val)
 }
 void GameMtl::Set_Texture_Hint(int pass,int stage,int val)
 {
+#line 3076
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3077,6 +3129,7 @@ void GameMtl::Set_Texture_Hint(int pass,int stage,int val)
 }
 void GameMtl::Set_Texture_Display(int pass,int stage,bool val)
 {
+#line 3086
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 
@@ -3095,7 +3148,6 @@ void GameMtl::Set_Texture_Display(int pass,int stage,bool val)
 		} else {
 			PassParameterBlock[pass]->SetValue(PB_STAGE1_TEXTURE_DISPLAY, 0, val);
 		}
-		int set = TestMtlFlag(MTL_TEX_DISPLAY_ENABLED);
 #if defined W3D_MAX4
 		if(txt){
 			SetMtlFlag(MTL_SUB_DISPLAY_ENABLED, TRUE); // New
@@ -3127,7 +3179,7 @@ void GameMtl::Set_Texture_Display(int pass,int stage,bool val)
 	if (IsMultiMtl()) {
 
 		// Loop through all sub materials of the multi-material.
-		for (unsigned mi = 0; mi < NumSubMtls(); mi++) {
+		for (int mi = 0; mi < NumSubMtls(); mi++) {
 
 			// Only change those that are W3D materials.
 			if (GetSubMtl(mi)->ClassID() == GameMaterialClassID) {
@@ -3145,6 +3197,7 @@ void GameMtl::Set_Texture_Display(int pass,int stage,bool val)
 }
 void GameMtl::Set_Texture_Frame_Rate(int pass,int stage,float val)
 {
+#line 3154
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3155,6 +3208,7 @@ void GameMtl::Set_Texture_Frame_Rate(int pass,int stage,float val)
 }
 void GameMtl::Set_Texture_Frame_Count(int pass,int stage,int val)
 {
+#line 3164
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3165,6 +3219,7 @@ void GameMtl::Set_Texture_Frame_Count(int pass,int stage,int val)
 }
 void GameMtl::Set_Texture_Anim_Type(int pass,int stage,int val)
 {
+#line 3174
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3181,6 +3236,7 @@ void GameMtl::Set_Texture(int pass,int stage,Texmap * tex)
 
 void GameMtl::Set_PS2_Shader_Param_A(int pass,int val)
 {
+#line 3190
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_PS2_SHADER_PARAM_A, 0, val);
@@ -3188,6 +3244,7 @@ void GameMtl::Set_PS2_Shader_Param_A(int pass,int val)
 
 void GameMtl::Set_PS2_Shader_Param_B(int pass,int val)
 {
+#line 3197
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_PS2_SHADER_PARAM_B, 0, val);
@@ -3195,6 +3252,7 @@ void GameMtl::Set_PS2_Shader_Param_B(int pass,int val)
 
 void GameMtl::Set_PS2_Shader_Param_C(int pass,int val)
 {
+#line 3204
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_PS2_SHADER_PARAM_C, 0, val);
@@ -3202,6 +3260,7 @@ void GameMtl::Set_PS2_Shader_Param_C(int pass,int val)
 
 void GameMtl::Set_PS2_Shader_Param_D(int pass,int val)
 {
+#line 3211
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	PassParameterBlock[pass]->SetValue(PB_PS2_SHADER_PARAM_D, 0, val);
@@ -3209,6 +3268,7 @@ void GameMtl::Set_PS2_Shader_Param_D(int pass,int val)
 
 void GameMtl::Set_Map_Channel(int pass,int stage,int val)
 {
+#line 3218
 	assert((pass >=0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert(PassParameterBlock[pass]);
 	if (stage == 0) {
@@ -3228,20 +3288,87 @@ void GameMtl::Set_Map_Channel(int pass,int stage,int val)
 }
 
 
+
+char *MapperTemplates[]=
+{
+	"",
+	"",
+	"",
+	"UScale=1.0\r\nVScale=1.0",
+	"UPerSec=0.0\r\nVPerSec=0.0\r\nUScale=1.0\r\nVScale=1.0",
+	"Not Supported",
+	"UScale=1.0\r\nVScale=1.0",
+	"FPS=1.0; The frames per second\r\nLog2Width=1; So 0=width 1, 1=width 2, 2=width 4. The default means animate using a texture divided up into quarters.\r\nLast=GridWidth*GridWidth; The last frame to use",
+	"Speed=0.1; In Hertz. 1 = 1 rotate per second\r\nUCenter=0.0\r\nVCenter=0.0\r\nUScale=1.0\r\nVScale=1.0",
+	"UAmp=1.0\r\nUFreq=1.0\r\nUPhase=0.0\r\nVAmp=1.0\r\nVFreq=1.0\r\nVPhase=0.0",
+	"UStep=0.0\r\nVStep=0.0\r\nSPS=0.0; Steps per second",
+	"UPerSec=0.0\r\nVPerSec=0.0\r\nPeriod=0.0; Time it takes to make a zigzag in seconds",
+	"",
+	"",
+	"",
+	"",
+	"FPS=0.0; Frames per second\r\nUPerSec=0.0\r\nVPerSec=0.0",
+	"VPerSec=0.0\r\nUseReflect=FALSE\r\nVStart=0.0",
+	"BumpRotation = 0.1; In Hertz. 1 = 1 rotate per second  (DEFAULT = 0.0)\r\nBumpScale = scale factor applied to the bumps	(DEFAULT = 1.0)\r\nUPerSec=0.0\r\nVPerSec=0.0\r\nUScale=1.0\r\nVScale=1.0",
+	"",
+	"",
+};
+
 // This returns the mapping args string buffer for that pass (and stage) after
 // assuring that it can contain a string of length 'len' (if len is 0 no
 // resizing will be performed)..
 char * GameMtl::Get_Mapping_Arg_Buffer(int pass, int stage, unsigned int len)
 {
+#line 3268
 	assert(pass >= 0);
 	assert(pass < W3dMaterialClass::MAX_PASSES);
 	assert(stage >= 0);
 	assert(stage < W3dMaterialClass::MAX_STAGES);
 
+	if (len == 0)
+	{
+		int val = -1;
+
+		if (stage == 0)
+			PassParameterBlock[pass]->GetValue(PB_STAGE0_MAPPING_TYPE,0,val,FOREVER);
+		else
+		if (stage == 1)
+			PassParameterBlock[pass]->GetValue(PB_STAGE1_MAPPING_TYPE,0,val,FOREVER);
+
+
+
+		if (MapperVal[pass][stage] != val)
+			len = strlen(MapperTemplates[val]);
+
+		if (MapperArgLen[pass][stage] < len)
+		{
+			MapperArgLen[pass][stage] = len + 10;
+			char *temp = new char[MapperArgLen[pass][stage] + 1];
+			if (MapperArg[pass][stage])
+			{
+#line 3294
+				assert(strlen(MapperArg[pass][stage]) <= MapperArgLen[pass][stage]);
+				strcpy(temp, MapperArg[pass][stage]);
+				delete [] (MapperArg[pass][stage]);
+				MapperArg[pass][stage] = NULL;
+			}
+			MapperArg[pass][stage] = temp;
+		}
+
+
+		if (MapperArg[pass][stage] && MapperVal[pass][stage] != val)
+			strcpy(MapperArg[pass][stage],MapperTemplates[val]);
+
+		MapperVal[pass][stage] = val;
+
+		return MapperArg[pass][stage];
+	}
+
 	if (MapperArgLen[pass][stage] < len) {
 		MapperArgLen[pass][stage] = len + 10;	// New length
 		char *temp = new char[MapperArgLen[pass][stage] + 1];
 		if (MapperArg[pass][stage]) {
+#line 3315
 			assert(strlen(MapperArg[pass][stage]) <= MapperArgLen[pass][stage]);
 			strcpy(temp, MapperArg[pass][stage]);
 			delete [] (MapperArg[pass][stage]);
@@ -3256,6 +3383,7 @@ char * GameMtl::Get_Mapping_Arg_Buffer(int pass, int stage, unsigned int len)
 
 int GameMtl::pass_stage_to_texmap_index(int pass,int stage)
 {
+#line 3329
 	assert((pass >= 0) && (pass < W3dMaterialClass::MAX_PASSES));
 	assert((stage >= 0) && (stage < W3dMaterialClass::MAX_STAGES));
 	return pass * W3dMaterialClass::MAX_STAGES + stage;
@@ -3337,6 +3465,17 @@ void GameMtlPostLoad::proc(ILoad *iload)
 		m->Set_Flag(GAMEMTL_CONVERTED_TO_NOLOD,true);
 	}
 
+	for (pass = 0; pass < W3dMaterialClass::MAX_PASSES; pass++)
+	{
+		for (int stage = 0; stage < W3dMaterialClass::MAX_STAGES; stage++)
+		{
+			int val=m->Get_Mapping_Type(pass,stage);
+			m->Set_MapperVal(pass,stage,val);
+		}
+	}
+
+	
+	
 	delete this; 
 }
 #if defined W3D_GMAXDEV 

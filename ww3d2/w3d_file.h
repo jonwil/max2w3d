@@ -47,6 +47,7 @@
 #include "bittype.h"
 #include "iostruct.h"
 #include <limits.h>
+#include <string.h>
 
 /********************************************************************************
 
@@ -318,7 +319,11 @@ June 5, 2001
 
 #define W3D_NAME_LEN	16
 
-
+#define W3D_PRIMARY_BONE					(0)
+#define W3D_SECONDARY_BONE				(1)
+#define W3D_SINGLE_BONE_SKINNING	(1)
+#define W3D_DOUBLE_BONE_SKINNING	(2)
+#define W3D_NUM_SKINNING_BONES		(2)
 
 /********************************************************************************
 
@@ -341,6 +346,10 @@ enum {
 	W3D_CHUNK_MESH											=0x00000000,	// Mesh definition 
 		W3D_CHUNK_VERTICES								=0x00000002,	// array of vertices (array of W3dVectorStruct's)
 		W3D_CHUNK_VERTEX_NORMALS						=0x00000003,	// array of normals (array of W3dVectorStruct's)
+
+		W3D_CHUNK_VERTEX_TANGENTS                       =0x00000060,
+		W3D_CHUNK_VERTEX_BINORMALS                      =0x00000061,
+
 		W3D_CHUNK_MESH_USER_TEXT						=0x0000000C,	// Text from the MAX comment field (Null terminated string)
 		W3D_CHUNK_VERTEX_INFLUENCES					=0x0000000E,	// Mesh Deformation vertex connections (array of W3dVertInfStruct's)
 		W3D_CHUNK_MESH_HEADER3							=0x0000001F,	//	mesh header contains general info about the mesh. (W3dMeshHeader3Struct)
@@ -374,11 +383,17 @@ enum {
 				W3D_CHUNK_DCG								=0x0000003B,	// per-vertex diffuse color values (array of W3dRGBAStruct's)
 				W3D_CHUNK_DIG								=0x0000003C,	// per-vertex diffuse illumination values (array of W3dRGBStruct's)
 				W3D_CHUNK_SCG								=0x0000003E,	// per-vertex specular color values (array of W3dRGBStruct's)
+				W3D_CHUNK_FX_SHADER_IDS                     =0x0000003F,
+			
 
 				W3D_CHUNK_TEXTURE_STAGE					=0x00000048,	// wrapper around a texture stage.
 					W3D_CHUNK_TEXTURE_IDS				=0x00000049,	// single or per-tri array of uint32 texture indices (check chunk size)
 					W3D_CHUNK_STAGE_TEXCOORDS			=0x0000004A,	// per-vertex texture coordinates (array of W3dTexCoordStruct's)
 					W3D_CHUNK_PER_FACE_TEXCOORD_IDS	=0x0000004B,	// indices to W3D_CHUNK_STAGE_TEXCOORDS, (array of Vector3i)
+					W3D_CHUNK_FX_SHADERS =0x00000050,
+					W3D_CHUNK_FX_SHADER =0x00000051,
+					W3D_CHUNK_FX_SHADER_INFO =0x00000052,
+					W3D_CHUNK_FX_SHADER_CONSTANT =0x00000053,
 
 
 		W3D_CHUNK_DEFORM									=0x00000058,	// mesh deform or 'damage' information.
@@ -405,41 +420,42 @@ enum {
 
 	W3D_CHUNK_COMPRESSED_ANIMATION					=0x00000280,	// compressed hierarchy animation data
 		W3D_CHUNK_COMPRESSED_ANIMATION_HEADER,							// describes playback rate, number of frames, and type of compression
-		W3D_CHUNK_COMPRESSED_ANIMATION_CHANNEL,						// compressed channel, format dependent on type of compression
+		W3D_CHUNK_COMPRESSED_ANIMATION_CHANNEL_OLD,						// compressed channel, format dependent on type of compression
 		W3D_CHUNK_COMPRESSED_BIT_CHANNEL,								// compressed bit stream channel, format dependent on type of compression
+		W3D_CHUNK_COMPRESSED_ANIMATION_CHANNEL2,						// compressed channel, format dependent on type of compression
         
-	W3D_CHUNK_MORPH_ANIMATION							=0x000002C0,	// hierarchy morphing animation data (morphs between poses, for facial animation)
-		W3D_CHUNK_MORPHANIM_HEADER,										// W3dMorphAnimHeaderStruct describes playback rate, number of frames, and type of compression
-		W3D_CHUNK_MORPHANIM_CHANNEL,										// wrapper for a channel
-			W3D_CHUNK_MORPHANIM_POSENAME,									// name of the other anim which contains the poses for this morph channel
-			W3D_CHUNK_MORPHANIM_KEYDATA,									// morph key data for this channel
-		W3D_CHUNK_MORPHANIM_PIVOTCHANNELDATA,							// uin32 per pivot in the htree, indicating which channel controls the pivot
+	OBSOLETE_W3D_CHUNK_MORPH_ANIMATION							=0x000002C0,	// hierarchy morphing animation data (morphs between poses, for facial animation)
+		OBSOLETE_W3D_CHUNK_MORPHANIM_HEADER,										// W3dMorphAnimHeaderStruct describes playback rate, number of frames, and type of compression
+		OBSOLETE_W3D_CHUNK_MORPHANIM_CHANNEL,										// wrapper for a channel
+			OBSOLETE_W3D_CHUNK_MORPHANIM_POSENAME,									// name of the other anim which contains the poses for this morph channel
+			OBSOLETE_W3D_CHUNK_MORPHANIM_KEYDATA,									// morph key data for this channel
+		OBSOLETE_W3D_CHUNK_MORPHANIM_PIVOTCHANNELDATA,							// uin32 per pivot in the htree, indicating which channel controls the pivot
 
-	W3D_CHUNK_HMODEL										=0x00000300,	// blueprint for a hierarchy model
-		W3D_CHUNK_HMODEL_HEADER,											// Header for the hierarchy model
-		W3D_CHUNK_NODE,														// render objects connected to the hierarchy
-		W3D_CHUNK_COLLISION_NODE,											// collision meshes connected to the hierarchy
-		W3D_CHUNK_SKIN_NODE,													// skins connected to the hierarchy
+	OBSOLETE_W3D_CHUNK_HMODEL										=0x00000300,	// blueprint for a hierarchy model
+		OBSOLETE_W3D_CHUNK_HMODEL_HEADER,											// Header for the hierarchy model
+		OBSOLETE_W3D_CHUNK_NODE,														// render objects connected to the hierarchy
+		OBSOLETE_W3D_CHUNK_COLLISION_NODE,											// collision meshes connected to the hierarchy
+		OBSOLETE_W3D_CHUNK_SKIN_NODE,													// skins connected to the hierarchy
 		OBSOLETE_W3D_CHUNK_HMODEL_AUX_DATA,								// extension of the hierarchy model header
 		OBSOLETE_W3D_CHUNK_SHADOW_NODE,									// shadow object connected to the hierarchy
 
-	W3D_CHUNK_LODMODEL								=0x00000400,		// blueprint for an LOD model.  This is simply a
-		W3D_CHUNK_LODMODEL_HEADER,											// collection of 'n' render objects, ordered in terms
-		W3D_CHUNK_LOD,															// of their expected rendering costs. (highest is first)
+	OBSOLETE_W3D_CHUNK_LODMODEL								=0x00000400,		// blueprint for an LOD model.  This is simply a
+		OBSOLETE_W3D_CHUNK_LODMODEL_HEADER,											// collection of 'n' render objects, ordered in terms
+		OBSOLETE_W3D_CHUNK_LOD,															// of their expected rendering costs. (highest is first)
 
-	W3D_CHUNK_COLLECTION								=0x00000420,		// collection of render object names
-		W3D_CHUNK_COLLECTION_HEADER,										// general info regarding the collection
-		W3D_CHUNK_COLLECTION_OBJ_NAME,									// contains a string which is the name of a render object
-		W3D_CHUNK_PLACEHOLDER,												// contains information about a 'dummy' object that will be instanced later
-		W3D_CHUNK_TRANSFORM_NODE,											// contains the filename of another w3d file that should be transformed by this node
+	OBSOLETE_W3D_CHUNK_COLLECTION								=0x00000420,		// collection of render object names
+		OBSOLETE_W3D_CHUNK_COLLECTION_HEADER,										// general info regarding the collection
+		OBSOLETE_W3D_CHUNK_COLLECTION_OBJ_NAME,									// contains a string which is the name of a render object
+		OBSOLETE_W3D_CHUNK_PLACEHOLDER,												// contains information about a 'dummy' object that will be instanced later
+		OBSOLETE_W3D_CHUNK_TRANSFORM_NODE,											// contains the filename of another w3d file that should be transformed by this node
 
-	W3D_CHUNK_POINTS									=0x00000440,		// array of W3dVectorStruct's.  May appear in meshes, hmodels, lodmodels, or collections.
+	OBSOLETE_W3D_CHUNK_POINTS									=0x00000440,		// array of W3dVectorStruct's.  May appear in meshes, hmodels, lodmodels, or collections.
 
-	W3D_CHUNK_LIGHT									=0x00000460,		// description of a light
-		W3D_CHUNK_LIGHT_INFO,												// generic light parameters
-		W3D_CHUNK_SPOT_LIGHT_INFO,											// extra spot light parameters
-		W3D_CHUNK_NEAR_ATTENUATION,										// optional near attenuation parameters
-		W3D_CHUNK_FAR_ATTENUATION,											// optional far attenuation parameters
+	OBSOLETE_W3D_CHUNK_LIGHT									=0x00000460,		// description of a light
+		OBSOLETE_W3D_CHUNK_LIGHT_INFO,												// generic light parameters
+		OBSOLETE_W3D_CHUNK_SPOT_LIGHT_INFO,											// extra spot light parameters
+		OBSOLETE_W3D_CHUNK_NEAR_ATTENUATION,										// optional near attenuation parameters
+		OBSOLETE_W3D_CHUNK_FAR_ATTENUATION,											// optional far attenuation parameters
 
 	W3D_CHUNK_EMITTER									=0x00000500,		// description of a particle emitter
 		W3D_CHUNK_EMITTER_HEADER,											// general information such as name and version
@@ -454,6 +470,7 @@ enum {
 		W3D_CHUNK_EMITTER_ROTATION_KEYFRAMES,							// rotation keys for the particles
 		W3D_CHUNK_EMITTER_FRAME_KEYFRAMES,								// frame keys (u-v based frame animation)
 		W3D_CHUNK_EMITTER_BLUR_TIME_KEYFRAMES,						// length of tail for line groups
+		W3D_CHUNK_EMITTER_EXTRA_INFO,
 
 	W3D_CHUNK_AGGREGATE								=0x00000600,		// description of an aggregate object
 		W3D_CHUNK_AGGREGATE_HEADER,										// general information such as name and version
@@ -470,23 +487,52 @@ enum {
 		W3D_CHUNK_HLOD_PROXY_ARRAY,										// array of proxies, used for application-defined purposes, provides a name and a bone.
 
 	W3D_CHUNK_BOX										=0x00000740,		// defines an collision box render object (W3dBoxStruct)
-	W3D_CHUNK_SPHERE,
-	W3D_CHUNK_RING,
+	OBSOLETE_W3D_CHUNK_SPHERE,
+	OBSOLETE_W3D_CHUNK_RING,
 
 	W3D_CHUNK_NULL_OBJECT							=0x00000750,		// defines a NULL object (W3dNullObjectStruct)
 
-	W3D_CHUNK_LIGHTSCAPE								=0x00000800,		// wrapper for lights created with Lightscape.	
-		W3D_CHUNK_LIGHTSCAPE_LIGHT,										// definition of a light created with Lightscape.
-			W3D_CHUNK_LIGHT_TRANSFORM,										// position and orientation (defined as right-handed 4x3 matrix transform W3dLightTransformStruct).
+	OBSOLETE_W3D_CHUNK_LIGHTSCAPE								=0x00000800,		// wrapper for lights created with Lightscape.	
+		OBSOLETE_W3D_CHUNK_LIGHTSCAPE_LIGHT,										// definition of a light created with Lightscape.
+			OBSOLETE_W3D_CHUNK_LIGHT_TRANSFORM,										// position and orientation (defined as right-handed 4x3 matrix transform W3dLightTransformStruct).
 
-	W3D_CHUNK_DAZZLE									=0x00000900,		// wrapper for a glare object.  Creates halos and flare lines seen around a bright light source
-		W3D_CHUNK_DAZZLE_NAME,												// null-terminated string, name of the dazzle (typical w3d object naming: "container.object")
-		W3D_CHUNK_DAZZLE_TYPENAME,											// null-terminated string, type of dazzle (from dazzle.ini)
+	OBSOLETE_W3D_CHUNK_DAZZLE									=0x00000900,		// wrapper for a glare object.  Creates halos and flare lines seen around a bright light source
+		OBSOLETE_W3D_CHUNK_DAZZLE_NAME,												// null-terminated string, name of the dazzle (typical w3d object naming: "container.object")
+		OBSOLETE_W3D_CHUNK_DAZZLE_TYPENAME,											// null-terminated string, type of dazzle (from dazzle.ini)
 
-	W3D_CHUNK_SOUNDROBJ								=0x00000A00,		// description of a sound render object
-		W3D_CHUNK_SOUNDROBJ_HEADER,										// general information such as name and version
-		W3D_CHUNK_SOUNDROBJ_DEFINITION,									// chunk containing the definition of the sound that is to play	
+	OBSOLETE_W3D_CHUNK_SOUNDROBJ								=0x00000A00,		// description of a sound render object
+		OBSOLETE_W3D_CHUNK_SOUNDROBJ_HEADER,										// general information such as name and version
+		OBSOLETE_W3D_CHUNK_SOUNDROBJ_DEFINITION,									// chunk containing the definition of the sound that is to play	
 
+	OBSOLETE_W3D_CHUNK_SHDMESH									=0x00000B00,		// "Shader mesh" Mesh with multiple sub-meshes that use the scaleable shader system
+		OBSOLETE_W3D_CHUNK_SHDMESH_NAME,
+		OBSOLETE_W3D_CHUNK_SHDMESH_HEADER,
+		OBSOLETE_W3D_CHUNK_SHDMESH_USER_TEXT,										// Text from the MAX comment field (Null terminated string)
+
+		OBSOLETE_W3D_CHUNK_SHDSUBMESH							=0x00000B20,		// wrapper around an individual sub-mesh.
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_HEADER,
+
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_SHADER			=0x00000B40,		// wrapper around a shader
+				OBSOLETE_W3D_CHUNK_SHDSUBMESH_SHADER_CLASSID,
+				OBSOLETE_W3D_CHUNK_SHDSUBMESH_SHADER_DEF,
+
+ 			OBSOLETE_W3D_CHUNK_SHDSUBMESH_VERTICES,								// array of vertices (array of W3dVectorStruct's)
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_VERTEX_NORMALS,						// array of normals (array of W3dVectorStruct's)
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_TRIANGLES,								// array of 16bit int triplets (vertex indices for each triangle)
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_VERTEX_SHADE_INDICES,				// shade indexes for each vertex (array of uint32's)
+
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_UV0,										// per-vertex texture coordinates (array of W3dTexCoordStruct's)
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_UV1,										// per-vertex texture coordinates (array of W3dTexCoordStruct's)
+
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_TANGENT_BASIS_S,						// per-vertex tangent basis S vectors
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_TANGENT_BASIS_T,						// per-vertex tangent basis T vectors
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_TANGENT_BASIS_SxT,					// per-vertex tangent basis SxT vectors
+
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_VERTEX_COLOR,							// per-vertex color
+			OBSOLETE_W3D_CHUNK_SHDSUBMESH_VERTEX_INFLUENCES,					// byte-per-vertex, WWSkin support
+
+	W3D_CHUNK_VERTICES_SECONDARY =0x00000C00,
+	W3D_CHUNK_VERTEX_NORMALS_SECONDARY =0x00000C01,
 };
 
 
@@ -642,6 +688,8 @@ struct W3dMaterialInfoStruct
 #define		W3DVERTMAT_STAGE0_MAPPING_RANDOM						0x00100000
 #define		W3DVERTMAT_STAGE0_MAPPING_EDGE						0x00110000
 #define		W3DVERTMAT_STAGE0_MAPPING_BUMPENV					0x00120000
+#define		W3DVERTMAT_STAGE0_MAPPING_GRID_WS_CLASSIC_ENV	0x00130000
+#define		W3DVERTMAT_STAGE0_MAPPING_GRID_WS_ENVIRONMENT	0x00140000
 
 #define		W3DVERTMAT_STAGE1_MAPPING_MASK						0x0000FF00
 #define		W3DVERTMAT_STAGE1_MAPPING_UV							0x00000000
@@ -663,6 +711,8 @@ struct W3dMaterialInfoStruct
 #define		W3DVERTMAT_STAGE1_MAPPING_RANDOM						0x00001000
 #define		W3DVERTMAT_STAGE1_MAPPING_EDGE						0x00001100
 #define		W3DVERTMAT_STAGE1_MAPPING_BUMPENV					0x00001200
+#define		W3DVERTMAT_STAGE1_MAPPING_GRID_WS_CLASSIC_ENV	0x00001300
+#define		W3DVERTMAT_STAGE1_MAPPING_GRID_WS_ENVIRONMENT	0x00001400
 
 #define		W3DVERTMAT_PSX_MASK										0xFF000000
 #define		W3DVERTMAT_PSX_TRANS_MASK 								0x07000000
@@ -737,6 +787,7 @@ enum
 
 	W3DSHADER_ALPHATEST_DISABLE = 0,					// disable alpha testing (default)
 	W3DSHADER_ALPHATEST_ENABLE,						// enable alpha testing
+	W3DSHADER_ALPHATEST_0_ENABLE,
 	W3DSHADER_ALPHATEST_MAX,							// end of enumeration
 
   	W3DSHADER_DESTBLENDFUNC_ZERO = 0,				// destination pixel doesn't affect blending (default)
@@ -752,6 +803,8 @@ enum
 	W3DSHADER_PRIGRADIENT_MODULATE,					// modulate fragment ARGB by gradient ARGB (default)
 	W3DSHADER_PRIGRADIENT_ADD,							// add gradient RGB to fragment RGB, copy gradient A to fragment A
 	W3DSHADER_PRIGRADIENT_BUMPENVMAP,				// environment-mapped bump mapping
+	W3DSHADER_PRIGRADIENT_BUMPENVMAPLUMINANCE,
+	W3DSHADER_PRIGRADIENT_MODULATE2X,
 	W3DSHADER_PRIGRADIENT_MAX,							// end of enumeration
 
 	W3DSHADER_SECGRADIENT_DISABLE = 0,				// don't draw secondary gradient (default)
@@ -777,6 +830,10 @@ enum
 	W3DSHADER_DETAILCOLORFUNC_SUBR,					// other - local
 	W3DSHADER_DETAILCOLORFUNC_BLEND,					// (localAlpha)*local + (~localAlpha)*other
 	W3DSHADER_DETAILCOLORFUNC_DETAILBLEND,			// (otherAlpha)*local + (~otherAlpha)*other
+	W3DSHADER_DETAILCOLORFUNC_ADDSIGNED,
+	W3DSHADER_DETAILCOLORFUNC_ADDSIGNED2X,
+	W3DSHADER_DETAILCOLORFUNC_SCALE2X,
+	W3DSHADER_DETAILCOLORFUNC_MODALPHAADDCOLOR,
 	W3DSHADER_DETAILCOLORFUNC_MAX,					// end of enumeration
 
 	W3DSHADER_DETAILALPHAFUNC_DISABLE = 0,			// local (default)
@@ -844,6 +901,26 @@ struct W3dShaderStruct
 	uint8						PostDetailColorFunc;
 	uint8						PostDetailAlphaFunc;
 	uint8						pad[1];
+
+	inline bool operator ==(const W3dShaderStruct &that)
+	{		
+		return (
+			(DepthCompare == that.DepthCompare) &&
+			(DepthMask == that.DepthMask) &&
+			(DestBlend == that.DestBlend) &&
+			(PriGradient == that.PriGradient) &&
+			(SecGradient == that.SecGradient) &&
+			(SrcBlend == that.SrcBlend) &&
+			(Texturing == that.Texturing) &&
+			(DetailColorFunc == that.DetailColorFunc) &&
+			(DetailAlphaFunc == that.DetailAlphaFunc) &&
+			(AlphaTest == that.AlphaTest));
+	}
+
+	inline bool operator !=(const W3dShaderStruct &that)
+	{
+		return !(*this == that);
+	}
 };
 
 struct W3dPS2ShaderStruct
@@ -979,6 +1056,40 @@ struct W3dTextureInfoStruct
 	float32					FrameRate;					// Frame rate, frames per second in floating point
 };
 
+struct W3dFXShaderStruct
+{
+	W3dFXShaderStruct() {}
+	void Reset() { memset(this, 0, sizeof(*this)); }
+	char ShaderFileName[W3D_NAME_LEN * 2];
+	uint8 TechniqueIndex;
+	uint8 pad[3];
+
+	inline bool operator ==(const W3dFXShaderStruct & that) 
+	{		
+		return !strcmp(ShaderFileName, that.ShaderFileName) && TechniqueIndex == that.TechniqueIndex;
+	}
+
+	inline bool operator !=(const W3dFXShaderStruct & that)
+	{
+		return !(*this == that);
+	}
+};
+
+struct W3dFXShaderConstantInfo
+{
+	enum Type
+	{
+		CT_UNDEFINED,
+		CT_TEXTURE,
+		CT_FLOAT,
+		CT_FLOAT2,
+		CT_FLOAT3,
+		CT_FLOAT4,
+		CT_INT,
+		CT_BOOL,
+		CT_NUM_OF
+	};
+};
 
 /////////////////////////////////////////////////////////////////////////////////////////////
 // A triangle, occurs inside the W3D_CHUNK_TRIANGLES chunk
@@ -1119,13 +1230,15 @@ const char * const SURFACE_TYPE_STRINGS[SURFACE_TYPE_MAX] =
 
 ********************************************************************************/
 
-#define W3D_CURRENT_MESH_VERSION		W3D_MAKE_VERSION(4,2)
+#define W3D_CURRENT_MESH_VERSION		W3D_MAKE_VERSION(5,0)
 
 #define W3D_VERTEX_CHANNEL_LOCATION		0x00000001	// object-space location of the vertex
 #define W3D_VERTEX_CHANNEL_NORMAL		0x00000002	// object-space normal for the vertex
 #define W3D_VERTEX_CHANNEL_TEXCOORD		0x00000004	// texture coordinate
 #define W3D_VERTEX_CHANNEL_COLOR			0x00000008	// vertex color
 #define W3D_VERTEX_CHANNEL_BONEID		0x00000010	// per-vertex bone id for skins
+#define W3D_VERTEX_CHANNEL_TANGENT		0x00000020
+#define W3D_VERTEX_CHANNEL_BINORMAL		0x00000040
 
 #define W3D_FACE_CHANNEL_FACE				0x00000001	// basic face info, W3dTriStruct...
 
@@ -1174,8 +1287,8 @@ struct W3dMeshHeader3Struct
 // 
 struct W3dVertInfStruct
 {
-	uint16					BoneIdx;
-	uint8						Pad[6];
+	uint16 BoneIdx[2];
+	uint16 Weight[2];
 };
 
 //
@@ -1322,7 +1435,7 @@ struct W3dPivotFixupStruct
 ********************************************************************************/
 
 #define W3D_CURRENT_HANIM_VERSION				W3D_MAKE_VERSION(4,1)
-#define W3D_CURRENT_COMPRESSED_HANIM_VERSION	W3D_MAKE_VERSION(0,1)
+#define W3D_CURRENT_COMPRESSED_HANIM_VERSION	W3D_MAKE_VERSION(1,0)
 #define W3D_CURRENT_MORPH_HANIM_VERSION		W3D_MAKE_VERSION(0,1)
 
 struct W3dAnimHeaderStruct
@@ -1335,7 +1448,7 @@ struct W3dAnimHeaderStruct
 
 };
 
-struct W3dCompressedAnimHeaderStruct
+struct W3dCompressedAnimHeaderStructV0_1
 {
 	uint32					Version;
 	char						Name[W3D_NAME_LEN];				
@@ -1345,8 +1458,16 @@ struct W3dCompressedAnimHeaderStruct
 	uint16					Flavor;
 };
 
+struct W3dCompressedAnimHeaderStruct
+{
+	uint32					Version;
+	char						Name[W3D_NAME_LEN];				
+	char						HierarchyName[W3D_NAME_LEN];
+	uint32					NumFrames;
+	uint16					FrameRate;
+};
 
-enum 
+enum W3dCompressedAnimChannel
 {
 	ANIM_CHANNEL_X = 0,
 	ANIM_CHANNEL_Y,
@@ -1365,12 +1486,13 @@ enum
 	ANIM_CHANNEL_ADAPTIVEDELTA_Y,
 	ANIM_CHANNEL_ADAPTIVEDELTA_Z,
 	ANIM_CHANNEL_ADAPTIVEDELTA_Q,
+	ANIM_CHANNEL_VISF,
 };
 
 //
 // Flavor Enumerations
 //
-enum
+enum W3dCompressedAnimFlavor
 {
     ANIM_FLAVOR_TIMECODED = 0,
     ANIM_FLAVOR_ADAPTIVE_DELTA,
@@ -1413,9 +1535,9 @@ struct W3dBitChannelStruct
 // A time code is a uint32 that prefixes each vector
 // the MSB is used to indicate a binary (non interpolated) movement
 
-#define W3D_TIMECODED_BINARY_MOVEMENT_FLAG  0x80000000
+#define W3D_TIMECODED_BINARY_MOVEMENT_FLAG_OLD  0x80000000
 
-struct W3dTimeCodedAnimChannelStruct
+struct W3dTimeCodedAnimChannelStructOld
 {
 	uint32					NumTimeCodes;		// number of time coded entries
 	uint16					Pivot;				// pivot affected by this channel
@@ -1438,7 +1560,7 @@ struct W3dTimeCodedBitChannelStruct
 
 // End Time Coded Structures
 // Begin AdaptiveDelta Structures
-struct W3dAdaptiveDeltaAnimChannelStruct
+struct W3dAdaptiveDeltaAnimChannelStructOld
 {
 	uint32					NumFrames;			// number of frames of animation
 	uint16					Pivot;				// pivot effected by this channel
@@ -1450,6 +1572,27 @@ struct W3dAdaptiveDeltaAnimChannelStruct
 
 };
 // End AdaptiveDelta Structures
+
+#define W3D_CURRENT_CCHANNEL_VERSION	0
+#define W3D_TIMECODED_BIT_MASK_16		0x8000
+
+struct W3dCompressedChannelStruct
+{
+	enum
+	{
+		TIMECODED = 0,
+		ADAPTIVE_DELTA_4 = 1,
+		ADAPTIVE_DELTA_8 = 2,
+	};
+
+	uint8 Version;
+	uint8 CompressionType;
+	uint8 VectorLen;
+	uint8 ChannelType;
+	uint16 NumFrames;
+	uint16 Pivot;
+	uint32 Data[1];
+};
 
 /********************************************************************************
 	
@@ -1731,6 +1874,12 @@ struct W3dEmitterInfoStruct
 	W3dVectorStruct	Acceleration;
 	W3dRGBAStruct		StartColor;
 	W3dRGBAStruct		EndColor;
+};
+
+struct W3dEmitterExtraInfoStruct
+{
+	float32 FutureStartTime;
+	uint32 Padding[9];
 };
 
 struct W3dVolumeRandomizerStruct
@@ -2100,6 +2249,74 @@ struct W3dSoundRObjHeaderStruct
 	uint32				Padding[8];
 };
 
+
+/********************************************************************************
+
+	ShdMesh Render Objects
+
+	The following structs are used to define a ShdMesh in a w3d file.  This class
+	is the mesh class used with the scaleable shader system.  It contains a number
+	of sub-meshes; each which use a single shader.
+
+	NOTE: ShdMeshes re-use the following chunks from regular meshes:
+
+  			W3D_CHUNK_VERTICES
+			W3D_CHUNK_VERTEX_NORMALS
+			W3D_CHUNK_TRIANGLES
+			W3D_CHUNK_MESH_USER_TEXT
+			W3D_CHUNK_VERTEX_INFLUENCES
+			W3D_CHUNK_VERTEX_SHADE_INDICES
+			W3D_CHUNK_AABTREE
+
+********************************************************************************/
+
+#define W3D_CURRENT_SHDMESH_VERSION			0x00010000
+
+/**
+** Header for a ShdMesh
+*/
+struct W3dShdMeshHeaderStruct
+{
+	uint32					Version;							
+	uint32					Attributes;			// Uses same #defines as Mesh, e.g. W3D_MESH_FLAG_GEOMETRY_TYPE_SKIN
+	
+	//
+	// Counts, these can be regarded as an inventory of what is to come in the file.
+	//
+	uint32					NumTris;				// number of triangles
+	uint32					NumVertices;		// number of unique vertices
+	uint32					NumSubMeshes;		// number of sub-meshes
+	uint32					FutureCounts[5];	// future counts
+
+	//
+	// Bounding volumes
+	//
+	W3dVectorStruct		BoxMin;				// Min corner of the bounding box
+	W3dVectorStruct		BoxMax;				// Max corner of the bounding box
+	W3dVectorStruct		SphCenter;			// Center of bounding sphere
+	float32					SphRadius;			// Bounding sphere radius
+};
+
+/**
+** Header for a sub-mesh inside an ShdMesh
+*/
+struct W3dShdSubMeshHeaderStruct
+{
+	//
+	// Counts, these can be regarded as an inventory of what is to come in the file.
+	//
+	uint32					NumTris;				// number of triangles
+	uint32					NumVertices;		// number of unique vertices
+	uint32					FutureCounts[2];	// future counts
+
+	//
+	// Bounding volumes
+	//
+	W3dVectorStruct		BoxMin;				// Min corner of the bounding box
+	W3dVectorStruct		BoxMax;				// Max corner of the bounding box
+	W3dVectorStruct		SphCenter;			// Center of bounding sphere
+	float32					SphRadius;			// Bounding sphere radius
+};
 
 /*
 ** Include the obsolete structures and chunk ID's

@@ -45,6 +45,7 @@
 #include "GameMtl.h"
 #include "dllmain.h"
 #include "resource.h"
+#include "util.h"
 
 
 /***********************************************************************************************
@@ -81,7 +82,23 @@ GameMtlVertexMaterialDlg::GameMtlVertexMaterialDlg
 		UVChannelSpin[i] = NULL;
 	}
 
-	Create_Form(parent,IDD_GAMEMTL_VERTEX_MATERIAL);
+	m_hWnd=Create_Form(parent,IDD_GAMEMTL_VERTEX_MATERIAL);
+	m_toolTipControl=CreateControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_MAPPING0_ARGS_EDIT));
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_MAPPING1_ARGS_EDIT), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_AMBIENT_COLOR), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_DIFFUSE_COLOR), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_SPECULAR_COLOR), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_EMISSIVE_COLOR), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_OPACITY_EDIT), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_OPACITY_SPIN), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_MAPPING0_COMBO), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_MAPPING1_COMBO), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE0UVCHAN_EDIT), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE0UVCHAN_SPIN), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE1UVCHAN_EDIT), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_STAGE1UVCHAN_SPIN), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_SHININESS_EDIT), m_toolTipControl);
+	AddControlToolTip(m_hWnd,GetDlgItem(m_hWnd,IDC_SHININESS_SPIN), m_toolTipControl);
 }
 
 
@@ -183,6 +200,8 @@ BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wp
 					if (code == CBN_SELCHANGE) {
 						val = SendDlgItemMessage(dlg_wnd,IDC_MAPPING0_COMBO,CB_GETCURSEL,0,0);
 						TheMtl->Set_Mapping_Type(PassIndex,0,val);
+						char *buffer = TheMtl->Get_Mapping_Arg_Buffer(PassIndex, 0);
+						SetWindowText(GetDlgItem(dlg_wnd, IDC_MAPPING0_ARGS_EDIT), buffer);
 					}
 					break;
 
@@ -190,6 +209,8 @@ BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wp
 					if (code == CBN_SELCHANGE) {
 						val = SendDlgItemMessage(dlg_wnd,IDC_MAPPING1_COMBO,CB_GETCURSEL,0,0);
 						TheMtl->Set_Mapping_Type(PassIndex,1,val);
+						char *buffer = TheMtl->Get_Mapping_Arg_Buffer(PassIndex, 1);
+						SetWindowText(GetDlgItem(dlg_wnd, IDC_MAPPING1_ARGS_EDIT), buffer);
 					}
 					break;
 
@@ -280,6 +301,58 @@ BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wp
 			break;
 		}
 	
+		case WM_NOTIFY:
+		{
+			LPTOOLTIPTEXT lpttt; 
+			int idCtrl; 
+ 
+			if ((((LPNMHDR) lparam)->code) == TTN_NEEDTEXT)
+			{ 
+				idCtrl = GetDlgCtrlID((HWND) ((LPNMHDR) lparam)->idFrom); 
+				lpttt = (LPTOOLTIPTEXT) lparam;
+
+				switch (idCtrl)
+				{
+					case IDC_AMBIENT_COLOR:
+						lpttt->lpszText = "Used for tinting the Ambient. Usually same color as Diffuse.";
+						break;
+					case IDC_DIFFUSE_COLOR:
+						lpttt->lpszText = "Used for tinting the Diffuse. Usually same color as Ambient.";
+						break;
+					case IDC_SPECULAR_COLOR:
+						lpttt->lpszText = "Used for tinting the Specular.";
+						break;
+					case IDC_EMISSIVE_COLOR:
+						lpttt->lpszText = "Used for bright materials such as lights.";
+						break;
+					case IDC_OPACITY_EDIT:
+					case IDC_OPACITY_SPIN:
+						lpttt->lpszText = "Used with Alpha Material only.";
+						break;
+					case IDC_MAPPING0_ARGS_EDIT:
+					case IDC_MAPPING0_COMBO:
+						lpttt->lpszText = "Used for unique texture movement in Stage 0 Texture.";
+						break;
+					case IDC_MAPPING1_ARGS_EDIT:
+					case IDC_MAPPING1_COMBO:
+						lpttt->lpszText = "Used for unique texture movement in Stage 1 Texture.";
+						break;
+					case IDC_STAGE0UVCHAN_SPIN:
+					case IDC_STAGE0UVCHAN_EDIT:
+						lpttt->lpszText = "Used if there are multiple UV maps per polygon.";
+						break;
+					case IDC_STAGE1UVCHAN_SPIN:
+					case IDC_STAGE1UVCHAN_EDIT:
+						lpttt->lpszText = "Used if there are multiple UV maps per polygon.";
+						break;
+					case IDC_SHININESS_SPIN:
+					case IDC_SHININESS_EDIT:
+						lpttt->lpszText = "Used with Specular only.";
+						break;
+				}
+			}
+			break;
+		}
 	}
 	return FALSE;
 }
@@ -301,6 +374,7 @@ void GameMtlVertexMaterialDlg::ReloadDialog(void)
 {
 	// Vertex Material Controls
 	DebugPrint("GameMtlVertexMaterialDlg::ReloadDialog\n");
+#line 364
 	assert(AmbientSwatch && DiffuseSwatch && SpecularSwatch && EmissiveSwatch);
 	assert(ShininessSpin && OpacitySpin && TranslucencySpin);
 

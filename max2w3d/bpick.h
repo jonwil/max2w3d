@@ -51,8 +51,8 @@
 class BonePickerUserClass
 {
 public:
-	virtual void User_Picked_Bone(INode * node) = 0;
-	virtual void User_Picked_Bones(INodeTab & nodetab) = 0;
+	virtual void User_Picked_Bone(INode * node, bool issecondary) = 0;
+	virtual void User_Picked_Bones(INodeTab & nodetab, bool issecondary) = 0;
 };
 
 
@@ -72,7 +72,7 @@ public:
 	** of bones to allow the user to select from.
 	** Call this before giving this class to MAX...
 	*/
-	void Set_User(BonePickerUserClass * user,int singlepick = FALSE, INodeTab * bonelist = NULL) { User = user; SinglePick = singlepick; BoneList = bonelist; }
+	void Set_User(BonePickerUserClass * user,int singlepick = FALSE, INodeTab * bonelist = NULL, bool issecondary_bone = FALSE) { User = user; SinglePick = singlepick; BoneList = bonelist; IsSecondaryBone = issecondary_bone; }
 
 	/*
 	** From BonePickNodeCallback:
@@ -121,6 +121,7 @@ protected:
 	** Flag for whether to allow multiple selection or not
 	*/
 	int SinglePick;
+	bool IsSecondaryBone;
 };
 
 extern BonePickerClass TheBonePicker;

@@ -16,14 +16,14 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* $Header: /Commando/Code/wwmath/Matrix3x3.h 36    5/11/01 7:11p Jani_p $ */
+/* $Header: /Commando/Code/wwmath/matrix3.h 36    5/11/01 7:11p Jani_p $ */
 /*********************************************************************************************** 
  ***                            Confidential - Westwood Studios                              *** 
  *********************************************************************************************** 
  *                                                                                             * 
  *                 Project Name : WW3D                                                         * 
  *                                                                                             * 
- *                    File Name : Matrix3x3.H                                                    * 
+ *                    File Name : MATRIX3.H                                                    * 
  *                                                                                             * 
  *                   Programmer : Greg Hjelstrom                                               * 
  *                                                                                             * 
@@ -63,14 +63,13 @@
 
 #include "always.h"
 #include "vector3.h"
-#include "wwdebug.h"
 #ifdef _UNIX
 #include "osdep.h"
 #endif
 
 
 class Matrix3D;
-class Matrix4;
+class Matrix4x4;
 class Quaternion;
 
 class Matrix3x3
@@ -86,7 +85,7 @@ public:
 	WWINLINE explicit Matrix3x3(bool identity);
 	WWINLINE explicit Matrix3x3(const Vector3 & v0, const Vector3 & v1, const Vector3 & v2);
 	explicit Matrix3x3(const Matrix3D & m);
-	explicit Matrix3x3(const Matrix4 & m);
+	explicit Matrix3x3(const Matrix4x4 & m);
 	WWINLINE explicit Matrix3x3(
 		float m11,float m12,float m13,
 		float m21,float m22,float m23,
@@ -100,7 +99,7 @@ public:
 	** 'Set' functions
 	*/
 	void Set(const Matrix3D & m);
-	void Set(const Matrix4 & m);
+	void Set(const Matrix4x4 & m);
 	WWINLINE void Set(const Vector3 & v0, const Vector3 & v1, const Vector3 & v2);
 	WWINLINE void Set(
 		float m11,float m12,float m13,
@@ -129,7 +128,7 @@ public:
 	*/
 	WWINLINE Matrix3x3 & operator = (const Matrix3x3 & m);
 	Matrix3x3 & operator = (const Matrix3D & m);
-	Matrix3x3 & operator = (const Matrix4 & m);
+	Matrix3x3 & operator = (const Matrix4x4 & m);
 
 	WWINLINE Matrix3x3 & operator += (const Matrix3x3 & m);
 	WWINLINE Matrix3x3 & operator -= (const Matrix3x3 & m);
@@ -369,7 +368,7 @@ WWINLINE void Matrix3x3::Set(const Vector3 & axis,float angle)
 
 WWINLINE void Matrix3x3::Set(const Vector3 & axis,float s,float c)
 {
-	WWASSERT(WWMath::Fabs(axis.Length2() - 1.0f) < 0.001f);
+	DASSERT(WWMath::Fabs(axis.Length2() - 1.0f) < 0.001f);
 
 	Row[0].Set(
 		(float)(axis[0]*axis[0] + c*(1.0f - axis[0]*axis[0])),
@@ -696,7 +695,7 @@ WWINLINE Matrix3x3 operator + (const Matrix3x3 & a, const Matrix3x3 & b)
 
 WWINLINE void Matrix3x3::Add(const Matrix3x3 & a, const Matrix3x3 & b,Matrix3x3 * c)
 { 
-	WWASSERT(c);
+	DASSERT(c);
 	Vector3::Add(a.Row[0],b.Row[0],&(c->Row[0]));
 	Vector3::Add(a.Row[1],b.Row[1],&(c->Row[1]));
 	Vector3::Add(a.Row[2],b.Row[2],&(c->Row[2]));
@@ -716,7 +715,7 @@ WWINLINE Matrix3x3 operator - (const Matrix3x3 & a, const Matrix3x3 & b)
 
 WWINLINE void Matrix3x3::Subtract(const Matrix3x3 & a, const Matrix3x3 & b,Matrix3x3 * c)
 {
-	WWASSERT(c);
+	DASSERT(c);
 	Vector3::Subtract(a.Row[0],b.Row[0],&(c->Row[0]));
 	Vector3::Subtract(a.Row[1],b.Row[1],&(c->Row[1]));
 	Vector3::Subtract(a.Row[2],b.Row[2],&(c->Row[2]));

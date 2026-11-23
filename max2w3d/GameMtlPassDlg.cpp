@@ -192,8 +192,6 @@ GameMtlPassDlg::~GameMtlPassDlg()
 BOOL GameMtlPassDlg::DialogProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	int i=0;
-	int id = LOWORD(wParam);
-	int code = HIWORD(wParam);
 
 	switch (message) {
 		case WM_INITDIALOG:{
@@ -434,6 +432,7 @@ Class_ID	GameMtlPassDlg::ClassID()
 void GameMtlPassDlg::SetThing(ReferenceTarget* target)
 {
 	// Note, parent will "reload" when our "thing" changes :-)
+#line 419
 	assert (target->SuperClassID()==MATERIAL_CLASS_ID);
 	assert (target->ClassID()==GameMaterialClassID);
 
