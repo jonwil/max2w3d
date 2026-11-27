@@ -672,12 +672,12 @@ void AABTreeBuilderClass::Compute_Bounding_Box(CullNodeStruct * node)
 		if (node->Back->Max.Z > node->Max.Z) node->Max.Z = node->Back->Max.Z;
 	}
 
-	DASSERT(node->Min.X != 100000.0f);
-	DASSERT(node->Min.Y != 100000.0f);
-	DASSERT(node->Min.Z != 100000.0f);
-	DASSERT(node->Max.X != -100000.0f);
-	DASSERT(node->Max.Y != -100000.0f);
-	DASSERT(node->Max.Z != -100000.0f);
+	DASSERT(node->Min.X != FLT_MAX);
+	DASSERT(node->Min.Y != FLT_MAX);
+	DASSERT(node->Min.Z != FLT_MAX);
+	DASSERT(node->Max.X != -FLT_MAX);
+	DASSERT(node->Max.Y != -FLT_MAX);
+	DASSERT(node->Max.Z != -FLT_MAX);
 }
 
 
