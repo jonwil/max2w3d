@@ -3417,7 +3417,7 @@ void GameMtlPostLoad::proc(ILoad *iload)
 		m->Set_Flag(GAMEMTL_CONVERTED_TO_NOLOD,true);
 	}
 
-	for (pass = 0; pass < W3dMaterialClass::MAX_PASSES; pass++)
+	for (int pass = 0; pass < W3dMaterialClass::MAX_PASSES; pass++)
 	{
 		for (int stage = 0; stage < W3dMaterialClass::MAX_STAGES; stage++)
 		{

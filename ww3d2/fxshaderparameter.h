@@ -61,7 +61,8 @@ namespace FXShader
 	public:
 		Parameter* GetParameter(const WWStringClass &name)
 		{
-			for (iterator i = begin();i != end() && i->Name.Compare_No_Case(name);i++)
+			iterator i;
+			for (i = begin();i != end() && i->Name.Compare_No_Case(name);i++)
 			{
 			}
 
@@ -77,7 +78,8 @@ namespace FXShader
 
 		const Parameter* GetParameter(const WWStringClass &name) const
 		{
-			for (const_iterator i = begin();i != end() && i->Name.Compare_No_Case(name);i++)
+			const_iterator i;
+			for (i = begin();i != end() && i->Name.Compare_No_Case(name);i++)
 			{
 			}
 
@@ -93,7 +95,8 @@ namespace FXShader
 		
 		void AddOrSetParameter(const Parameter& parameter)
 		{
-			for (iterator i = begin();i != end() && i->Name.Compare_No_Case(parameter.Name);i++)
+			iterator i;
+			for (i = begin();i != end() && i->Name.Compare_No_Case(parameter.Name);i++)
 			{
 			}
 

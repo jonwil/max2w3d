@@ -114,7 +114,7 @@ void W3dMapClass::Set_Filename(const char * fullpath)
 		_splitpath(fullpath,NULL,NULL,name,exten);
 		_makepath(fname,NULL,NULL,name,exten);
 		//strupr(fname);						(gth) need to preserve case since unix/PS2 is case sensitive...
-		Filename = strdup(fname); 
+		Filename = _strdup(fname); 
 	} else {
 		Filename = NULL;
 	}
@@ -942,7 +942,7 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 		}
 		else if (type == TYPE_INT)
 		{
-			if (def.ctrl_type == TYPE_INTLISTBOX || (fxSemantic && stricmp(fxSemantic, "DIRECTION") == 0))
+			if (def.ctrl_type == TYPE_INTLISTBOX || (fxSemantic && _stricmp(fxSemantic, "DIRECTION") == 0))
 				continue;
 
 			c.Reset();
@@ -1017,7 +1017,7 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 		}
 		else if (type == TYPE_FRGBA)
 		{
-			if (fxSemantic && stricmp(fxSemantic, "LIGHTCOLOR") == 0)
+			if (fxSemantic && _stricmp(fxSemantic, "LIGHTCOLOR") == 0)
 				continue;
 
 			c.Reset();
@@ -1113,7 +1113,7 @@ void W3dMaterialDescClass::VertMatClass::Set_Name(const char * name)
 	if (Name) free(Name); 
 	
 	if (name) { 
-		Name = strdup(name); 
+		Name = _strdup(name); 
 	} else { 
 		Name = NULL; 
 	} 
@@ -1556,7 +1556,8 @@ int W3dMaterialDescClass::Add_Vertex_Material(W3dVertexMaterialStruct * vmat,
 	}
 
 	int crc = Compute_Crc(*vmat, mapper_args0, mapper_args1);
-	for (int vi=0; vi<VertexMaterials.Count(); vi++) {
+	int vi;
+	for (vi=0; vi<VertexMaterials.Count(); vi++) {
 		if ((crc == VertexMaterials[vi].Crc) && (pass == VertexMaterials[vi].PassIndex)) {
 			break;
 		}
@@ -1579,7 +1580,8 @@ int W3dMaterialDescClass::Add_Vertex_Material(W3dVertexMaterialStruct * vmat,
 int W3dMaterialDescClass::Add_Shader(const W3dShaderStruct & shader,int pass)
 {
 	int crc = Compute_Crc(shader);
-	for (int si=0; si<Shaders.Count(); si++) {
+	int si;
+	for (si=0; si<Shaders.Count(); si++) {
 		if (crc == Shaders[si].Crc) break;
 	}
 	
@@ -1600,7 +1602,8 @@ int W3dMaterialDescClass::Add_Texture(W3dMapClass * map,int pass,int stage)
 	}
 
 	int crc = Compute_Crc(*map);
-	for (int ti=0; ti<Textures.Count(); ti++) {
+	int ti;
+	for (ti=0; ti<Textures.Count(); ti++) {
 		if (crc == Textures[ti].Crc) {
 			break;
 		}
@@ -1619,7 +1622,8 @@ int W3dMaterialDescClass::Add_Texture(W3dMapClass * map,int pass,int stage)
 int W3dMaterialDescClass::Add_FX_Shader(const W3dFXShaderStruct& fxShader, const FXShader::Parameter* constants, const int* mapChannels, int pass)
 {
 	int crc = Compute_Crc(fxShader, constants, mapChannels);
-	for (int si = 0; si < FXShaders.Count(); si++) {
+	int si;
+	for (si = 0; si < FXShaders.Count(); si++) {
 		if (crc == FXShaders[si].Crc) break;
 	}
 	

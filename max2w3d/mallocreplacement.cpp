@@ -39,10 +39,10 @@ void *malloc(size_t size)
 	return (*MAX_malloc)(size);
 }
 
-size_t _msize(void *memblock)
+/*size_t _msize(void* memblock)
 {
 	return (*MAX_msize)(memblock);
-}
+}*/
 
 void *realloc(void *memblock, size_t size)
 {

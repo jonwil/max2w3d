@@ -653,7 +653,7 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl, unsigned int *materia
 						tvert.y=Diffuse;
 
 						//find out material color location within texture page
-						if (strnicmp(MaterialDesc.Get_Vertex_Material_Name(mat_index,pass),"HouseColor",10)==0)
+						if (_strnicmp(MaterialDesc.Get_Vertex_Material_Name(mat_index,pass),"HouseColor",10)==0)
 							getMaterialUV(tvert,vmat->Diffuse.Get_Color() >> 8, materialColors, numMaterialColors, numHouseColors, true);
 						else
 							getMaterialUV(tvert,vmat->Diffuse.Get_Color() >> 8, materialColors, numMaterialColors, numHouseColors, false);
@@ -2349,7 +2349,7 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor, char *materi
 		if (err == W3dMaterialDescClass::MULTIPASS_TRANSPARENT) {
 			sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %s is multi-pass and transparent\nMulti-pass transparent materials are not allowed.\n",
 					Header.MeshName,
-					nodemtl->GetName());
+					nodemtl->GetName().data());
 			ExportLog::printf(_string1);
 			throw ErrorClass(_string1);
 		}
@@ -2379,7 +2379,7 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor, char *materi
 				if (err == W3dMaterialDescClass::INCONSISTENT_PASSES) {
 					sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %s has %d passes.\nThe other materials have %d passes.\nAll Materials must have the same number of passes.\n",
 							Header.MeshName,
-							nodemtl->GetSubMtl(mi)->GetName(),
+							nodemtl->GetSubMtl(mi)->GetName().data(),
 							mat.Get_Pass_Count(),
 							MaterialDesc.Pass_Count());
 					ExportLog::printf(_string1);
@@ -2388,13 +2388,13 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor, char *materi
 				if (err == W3dMaterialDescClass::MULTIPASS_TRANSPARENT) {
 					sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %s is multi-pass and transparent\nMulti-pass transparent materials are not allowed.\n",
 							Header.MeshName,
-							nodemtl->GetSubMtl(mi)->GetName());
+							nodemtl->GetSubMtl(mi)->GetName().data());
 					throw ErrorClass(_string1);
 				}
 				if (err == W3dMaterialDescClass::INCONSISTENT_SORT_LEVEL) {
 					sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %s does not have the same Static Sort Level as other materials used on the mesh.\nAll materials for a mesh must use the same Static Sort Level value.\n",
 							Header.MeshName,
-							nodemtl->GetSubMtl(mi)->GetName());
+							nodemtl->GetSubMtl(mi)->GetName().data());
 					ExportLog::printf(_string1);
 					throw ErrorClass(_string1);
 				}

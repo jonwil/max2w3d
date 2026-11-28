@@ -6,3 +6,5 @@ staticrelease
 run
 /max2w3d/*.obj
 /max2w3d/*.aps
+/.vs
+*.user

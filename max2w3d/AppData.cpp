@@ -607,7 +607,7 @@ Value* get_shadow_flag_cf (Value** arg_list, int count)
 
 	node_app_data_2 = node_app_data_2;
 
-    bool ExportShadowFlag = node_app_data_2->Is_Shadow_Enabled;
+    bool ExportShadowFlag = node_app_data_2->Is_Shadow_Enabled();
     if(ExportShadowFlag)
     {
         return &true_value;           

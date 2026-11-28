@@ -83,7 +83,7 @@ public:
 		numHouseColors(0),
 		materialColorTexture(NULL)
 	{
-		ModelName = strdup(model_name);
+		ModelName = _strdup(model_name);
 		OriginTransform = Origin->GetNodeTM(CurTime);
 	}
 	

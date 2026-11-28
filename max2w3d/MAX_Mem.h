@@ -250,11 +250,11 @@ typedef void *_HFILE; /* file handle pointer */
 #define _CRTDBG_MODE_WNDW      0x4
 #define _CRTDBG_REPORT_MODE    -1
 
-#define _CRTDBG_INVALID_HFILE ((_HFILE)-1)
-#define _CRTDBG_HFILE_ERROR   ((_HFILE)-2)
-#define _CRTDBG_FILE_STDOUT   ((_HFILE)-4)
-#define _CRTDBG_FILE_STDERR   ((_HFILE)-5)
-#define _CRTDBG_REPORT_FILE   ((_HFILE)-6)
+//#define _CRTDBG_INVALID_HFILE ((_HFILE)-1)
+//#define _CRTDBG_HFILE_ERROR   ((_HFILE)-2)
+//#define _CRTDBG_FILE_STDOUT   ((_HFILE)-4)
+//#define _CRTDBG_FILE_STDERR   ((_HFILE)-5)
+//#define _CRTDBG_REPORT_FILE   ((_HFILE)-6)
 
 typedef int (__cdecl * _CRT_REPORT_HOOK)(int, char *, int *);
 
@@ -313,7 +313,7 @@ typedef int (__cdecl * _CRT_ALLOC_HOOK)(int, void *, size_t, int, long, const un
 #define _CRTDBG_CHECK_EVERY_16_DF   0x00100000  /* check heap every 16 heap ops */
 #define _CRTDBG_CHECK_EVERY_128_DF  0x00800000  /* check heap every 128 heap ops */
 #define _CRTDBG_CHECK_EVERY_1024_DF 0x04000000  /* check heap every 1024 heap ops */
-#define _CRTDBG_CHECK_DEFAULT_DF    _CRTDBG_CHECK_EVERY_1024_DF
+//#define _CRTDBG_CHECK_DEFAULT_DF    _CRTDBG_CHECK_EVERY_1024_DF
 
 #define _CRTDBG_REPORT_FLAG         -1    /* Query bitflag status */
 
@@ -338,14 +338,14 @@ typedef int (__cdecl * _CRT_ALLOC_HOOK)(int, void *, size_t, int, long, const un
 typedef void (__cdecl * _CRT_DUMP_CLIENT)(void *, size_t);
 
 struct _CrtMemBlockHeader;
-typedef struct _CrtMemState
+/*typedef struct _CrtMemState
 {
         struct _CrtMemBlockHeader * pBlockHeader;
         size_t lCounts[_MAX_BLOCKS];
         size_t lSizes[_MAX_BLOCKS];
         size_t lHighWaterCount;
         size_t lTotalCount;
-} _CrtMemState;
+} _CrtMemState;*/
 
 
  /****************************************************************************
@@ -372,31 +372,31 @@ typedef struct _CrtMemState
 
 #define _RPT0(rptno, msg)
 
-#define _RPT1(rptno, msg, arg1)
+//#define _RPT1(rptno, msg, arg1)
 
-#define _RPT2(rptno, msg, arg1, arg2)
+//#define _RPT2(rptno, msg, arg1, arg2)
 
-#define _RPT3(rptno, msg, arg1, arg2, arg3)
+//#define _RPT3(rptno, msg, arg1, arg2, arg3)
 
-#define _RPT4(rptno, msg, arg1, arg2, arg3, arg4)
+//#define _RPT4(rptno, msg, arg1, arg2, arg3, arg4)
 
 
 #define _RPTF0(rptno, msg)
 
-#define _RPTF1(rptno, msg, arg1)
+//#define _RPTF1(rptno, msg, arg1)
 
-#define _RPTF2(rptno, msg, arg1, arg2)
+//#define _RPTF2(rptno, msg, arg1, arg2)
 
-#define _RPTF3(rptno, msg, arg1, arg2, arg3)
+//#define _RPTF3(rptno, msg, arg1, arg2, arg3)
 
-#define _RPTF4(rptno, msg, arg1, arg2, arg3, arg4)
+//#define _RPTF4(rptno, msg, arg1, arg2, arg3, arg4)
 
-#define _malloc_dbg(s, t, f, l)         MAX_malloc(s)
-#define _calloc_dbg(c, s, t, f, l)      MAX_calloc(c, s)
-#define _realloc_dbg(p, s, t, f, l)     MAX_realloc(p, s)
-#define _expand_dbg(p, s, t, f, l)      MAX_expand(p, s)
-#define _free_dbg(p, t)                 MAX_free(p)
-#define _msize_dbg(p, t)                MAX_msize(p)
+//#define _malloc_dbg(s, t, f, l)         MAX_malloc(s)
+//#define _calloc_dbg(c, s, t, f, l)      MAX_calloc(c, s)
+//#define _realloc_dbg(p, s, t, f, l)     MAX_realloc(p, s)
+//#define _expand_dbg(p, s, t, f, l)      MAX_expand(p, s)
+//#define _free_dbg(p, t)                 MAX_free(p)
+//#define _msize_dbg(p, t)                MAX_msize(p)
 
 /* WARNING! There are no VC6 equivalents for these
 #define _aligned_malloc_dbg(s, a, f, l)     _aligned_malloc(s, a)

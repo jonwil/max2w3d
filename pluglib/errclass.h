@@ -60,7 +60,7 @@ inline ErrorClass::ErrorClass(char * format,...)
 	vsprintf(tmp,format,va);
 	assert(strlen(tmp) < 1024);
 	va_end(va);
-	error_message = strdup(tmp);
+	error_message = _strdup(tmp);
 }
 
 inline ErrorClass::ErrorClass(const ErrorClass & that)	:
@@ -77,7 +77,7 @@ inline ErrorClass & ErrorClass::operator = (const ErrorClass & that)
 	}
 	
 	if (that.error_message != NULL) {
-		error_message = strdup(that.error_message);
+		error_message = _strdup(that.error_message);
 	}
 
 	return *this;

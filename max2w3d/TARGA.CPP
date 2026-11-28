@@ -318,7 +318,7 @@ void Targa::Close(void)
 #else
 	/* Close the file if it is open. */
 	if (mFH != -1) {
-		close(mFH);
+		_close(mFH);
 		mFH = -1;
 	}
 #endif
@@ -1304,7 +1304,7 @@ bool Targa::File_Open_Read(const char* name)
 		return false;
 	}
 #else
-	mFH = open(name, (O_RDONLY|O_BINARY));
+	mFH = _open(name, (O_RDONLY|O_BINARY));
 	return (mFH != -1);
 #endif
 }
@@ -1318,7 +1318,7 @@ bool Targa::File_Open_Write(const char* name)
 		return false;
 	}
 #else
-	mFH = open(name, (O_CREAT|O_TRUNC|O_WRONLY|O_BINARY), (S_IREAD|S_IWRITE));
+	mFH = _open(name, (O_CREAT|O_TRUNC|O_WRONLY|O_BINARY), (S_IREAD|S_IWRITE));
 	return (mFH != -1);
 #endif
 }
@@ -1332,7 +1332,7 @@ bool Targa::File_Open_ReadWrite(const char* name)
 		return false;
 	}
 #else
-	mFH = open(name, (O_RDWR|O_BINARY), (S_IREAD|S_IWRITE));
+	mFH = _open(name, (O_RDWR|O_BINARY), (S_IREAD|S_IWRITE));
 	return (mFH != -1);
 #endif
 }
@@ -1341,7 +1341,7 @@ int Targa::File_Seek(int pos, int dir)
 #ifdef TGA_USES_WWLIB_FILE_CLASSES
 	return TGAFile->Seek(pos, dir);
 #else
-	return lseek(mFH, pos, dir);
+	return _lseek(mFH, pos, dir);
 #endif
 }
 int Targa::File_Read(void *buffer, int size)
@@ -1349,7 +1349,7 @@ int Targa::File_Read(void *buffer, int size)
 #ifdef TGA_USES_WWLIB_FILE_CLASSES
 	return TGAFile->Read(buffer, size);
 #else
-	return read(mFH, buffer, size);
+	return _read(mFH, buffer, size);
 #endif
 }
 int Targa::File_Write(void *buffer, int size)
@@ -1357,7 +1357,7 @@ int Targa::File_Write(void *buffer, int size)
 #ifdef TGA_USES_WWLIB_FILE_CLASSES
 	return TGAFile->Write(buffer, size);
 #else
-	return write(mFH, buffer, size);
+	return _write(mFH, buffer, size);
 #endif
 }
 

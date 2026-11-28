@@ -1,0 +1,266 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="MaxPluginRelease|Win32">
+      <Configuration>MaxPluginRelease</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{3B7D9D4A-69D0-4898-8AB1-180C780EB450}</ProjectGuid>
+    <RootNamespace>max2w3d</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='MaxPluginRelease|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='MaxPluginRelease|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>11.0.61030.0</_ProjectFileVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='MaxPluginRelease|Win32'">
+    <OutDir>$(Configuration)\</OutDir>
+    <IntDir>$(Configuration)\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+    <TargetExt>.dle</TargetExt>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='MaxPluginRelease|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <AdditionalIncludeDirectories>..\sys_util;..\Pluglib;..\string;..\wwlib;..\ww3d2;..\wwmath;..\maxsdk\Include\max;..\maxsdk\Include\max\Maxscrpt;..\dxsdk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;W3D_MAX4;PARAM_EDITING_ON;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <BrowseInformation>true</BrowseInformation>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <CompileAs>Default</CompileAs>
+      <DisableSpecificWarnings>5208</DisableSpecificWarnings>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>mesh.lib;maxutil.lib;maxscrpt.lib;bmm.lib;comctl32.lib;core.lib;geom.lib;paramblk2.lib;kernel32.lib;user32.lib;gdi32.lib;comdlg32.lib;advapi32.lib;shell32.lib;winmm.lib;vfw32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <AdditionalLibraryDirectories>..\maxsdk\lib;..\dxsdk\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <IgnoreSpecificDefaultLibraries>msvcrt.lib;msvcrtd.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ModuleDefinitionFile>.\max2w3d.def</ModuleDefinitionFile>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateMapFile>true</GenerateMapFile>
+      <SubSystem>Windows</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+    <Midl>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <TargetEnvironment>Win32</TargetEnvironment>
+      <HeaderFileName />
+    </Midl>
+    <PostBuildEvent>
+      <Message>
+      </Message>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0409</Culture>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="AlphaModifier.cpp" />
+    <ClCompile Include="animationcompressionsettings.cpp" />
+    <ClCompile Include="bchannel.cpp" />
+    <ClCompile Include="boneicon.cpp" />
+    <ClCompile Include="bpick.cpp" />
+    <ClCompile Include="colboxsave.cpp" />
+    <ClCompile Include="dazzlesave.cpp" />
+    <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="exportlog.cpp" />
+    <ClCompile Include="floaterdialog.cpp" />
+    <ClCompile Include="FormClass.cpp" />
+    <ClCompile Include="FPMatNav.cpp" />
+    <ClCompile Include="gamemaps.cpp" />
+    <ClCompile Include="GameMtl.cpp" />
+    <ClCompile Include="GameMtlDlg.cpp" />
+    <ClCompile Include="GameMtlForm.cpp" />
+    <ClCompile Include="GameMtlPassDlg.cpp" />
+    <ClCompile Include="GameMtlShaderDlg.cpp" />
+    <ClCompile Include="GameMtlTextureDlg.cpp" />
+    <ClCompile Include="GameMtlVertexMaterialDlg.cpp" />
+    <ClCompile Include="genlodextensiondialog.cpp" />
+    <ClCompile Include="genmtlnamesdialog.cpp" />
+    <ClCompile Include="gennamesdialog.cpp" />
+    <ClCompile Include="geometryexporttask.cpp" />
+    <ClCompile Include="GMaxMtlDlg.cpp" />
+    <ClCompile Include="gridsnapmodifier.cpp" />
+    <ClCompile Include="hiersave.cpp" />
+    <ClCompile Include="hlodsave.cpp" />
+    <ClCompile Include="logdlg.cpp" />
+    <ClCompile Include="mallocreplacement.cpp" />
+    <ClCompile Include="maxworldinfo.cpp" />
+    <ClCompile Include="meshbuild.cpp" />
+    <ClCompile Include="meshcon.cpp" />
+    <ClCompile Include="meshsave.cpp" />
+    <ClCompile Include="motion.cpp" />
+    <ClCompile Include="namedsel.cpp" />
+    <ClCompile Include="nullsave.cpp" />
+    <ClCompile Include="PCToPS2Material.cpp" />
+    <ClCompile Include="presetexportoptionsdialog.cpp" />
+    <ClCompile Include="PS2GameMtl.cpp" />
+    <ClCompile Include="PS2GameMtlShaderDlg.cpp" />
+    <ClCompile Include="rcmenu.cpp" />
+    <ClCompile Include="simpdib.cpp" />
+    <ClCompile Include="skin.cpp" />
+    <ClCompile Include="skindata.cpp" />
+    <ClCompile Include="stdafx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='MaxPluginRelease|Win32'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Targa.cpp" />
+    <ClCompile Include="util.cpp" />
+    <ClCompile Include="vchannel.cpp" />
+    <ClCompile Include="vxl.cpp" />
+    <ClCompile Include="vxldbg.cpp" />
+    <ClCompile Include="vxllayer.cpp" />
+    <ClCompile Include="w3dappdata.cpp" />
+    <ClCompile Include="w3ddesc.cpp" />
+    <ClCompile Include="w3ddlg.cpp" />
+    <ClCompile Include="w3dexp.cpp" />
+    <ClCompile Include="w3dmtl.cpp" />
+    <ClCompile Include="w3dutil.cpp" />
+    <ClCompile Include="AppData.cpp" />
+    <ClCompile Include="ExportAll.cpp" />
+    <ClCompile Include="ExportAllDlg.cpp" />
+    <ClCompile Include="InputDlg.cpp" />
+    <ClCompile Include="SceneSetup.cpp" />
+    <ClCompile Include="SceneSetupDlg.cpp" />
+    <ClCompile Include="SkinCopy.cpp" />
+    <ClCompile Include="Utility.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AlphaModifier.h" />
+    <ClInclude Include="animationcompressionsettings.h" />
+    <ClInclude Include="bchannel.h" />
+    <ClInclude Include="boneicon.h" />
+    <ClInclude Include="bpick.h" />
+    <ClInclude Include="colboxsave.h" />
+    <ClInclude Include="dazzlesave.h" />
+    <ClInclude Include="dllmain.h" />
+    <ClInclude Include="exportlog.h" />
+    <ClInclude Include="floaterdialog.h" />
+    <ClInclude Include="FormClass.h" />
+    <ClInclude Include="FPMatNav.h" />
+    <ClInclude Include="gamemaps.h" />
+    <ClInclude Include="gamemtl.h" />
+    <ClInclude Include="GameMtlDlg.h" />
+    <ClInclude Include="GameMtlForm.h" />
+    <ClInclude Include="GameMtlPassDlg.h" />
+    <ClInclude Include="GameMtlShaderDlg.h" />
+    <ClInclude Include="GameMtlTextureDlg.h" />
+    <ClInclude Include="GameMtlVertexMaterialDlg.h" />
+    <ClInclude Include="genlodextensiondialog.h" />
+    <ClInclude Include="genmtlnamesdialog.h" />
+    <ClInclude Include="gennamesdialog.h" />
+    <ClInclude Include="geometryexportcontext.h" />
+    <ClInclude Include="geometryexporttask.h" />
+    <ClInclude Include="GMaxMtlDlg.h" />
+    <ClInclude Include="gridsnapmodifier.h" />
+    <ClInclude Include="hiersave.h" />
+    <ClInclude Include="hlodsave.h" />
+    <ClInclude Include="logdlg.h" />
+    <ClInclude Include="MAX_Mem.h" />
+    <ClInclude Include="maxworldinfo.h" />
+    <ClInclude Include="meshbuild.h" />
+    <ClInclude Include="meshcon.h" />
+    <ClInclude Include="meshsave.h" />
+    <ClInclude Include="motion.h" />
+    <ClInclude Include="namedsel.h" />
+    <ClInclude Include="nullsave.h" />
+    <ClInclude Include="presetexportoptionsdialog.h" />
+    <ClInclude Include="PS2GameMtlShaderDlg.h" />
+    <ClInclude Include="rcmenu.h" />
+    <ClInclude Include="simpdib.h" />
+    <ClInclude Include="skin.h" />
+    <ClInclude Include="skindata.h" />
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="Targa.h" />
+    <ClInclude Include="util.h" />
+    <ClInclude Include="vchannel.h" />
+    <ClInclude Include="vxl.h" />
+    <ClInclude Include="vxldbg.h" />
+    <ClInclude Include="vxllayer.h" />
+    <ClInclude Include="w3d_obsolete.h" />
+    <ClInclude Include="w3dappdata.h" />
+    <ClInclude Include="w3ddesc.h" />
+    <ClInclude Include="w3ddlg.h" />
+    <ClInclude Include="w3dexp.h" />
+    <ClInclude Include="w3dmtl.h" />
+    <ClInclude Include="w3dutil.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="ExportAllDlg.h" />
+    <ClInclude Include="InputDlg.h" />
+    <ClInclude Include="SceneSetupDlg.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Res\assign.bmp" />
+    <Image Include="Res\browse.bmp" />
+    <Image Include="Res\Delete.bmp" />
+    <Image Include="Res\DISK12.ICO" />
+    <Image Include="Res\get.bmp" />
+    <Image Include="Res\havoc.bmp" />
+    <Image Include="Res\material_ed.bmp" />
+    <Image Include="Res\newmtl.bmp" />
+    <Image Include="Res\nextsibling.bmp" />
+    <Image Include="Res\one.bmp" />
+    <Image Include="Res\orig.ico" />
+    <Image Include="Res\orig1.ico" />
+    <Image Include="Res\Picker.bmp" />
+    <Image Include="Res\prevsibling.bmp" />
+    <Image Include="Res\RenX.ico" />
+    <Image Include="Res\small_banner.bmp" />
+    <Image Include="Res\small_havoc.bmp" />
+    <Image Include="Res\two.bmp" />
+    <Image Include="Res\w3d.ico" />
+    <Image Include="Res\ww3d.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="max2w3d.def" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="max2w3d.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\pluglib\pluglib.vcxproj">
+      <Project>{05f6865a-0766-4547-89b2-ddda82e9d909}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\ww3d2\ww3d2.vcxproj">
+      <Project>{b6256446-641d-4cce-8552-9f7837fa5a57}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\wwlib\wwlib.vcxproj">
+      <Project>{0ce2c3eb-fa0a-467a-b9cb-443816e52f45}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\wwmath\wwmath.vcxproj">
+      <Project>{0c971526-54d8-4a81-b984-7559932c3647}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

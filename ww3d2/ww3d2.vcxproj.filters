@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="D3D">
+      <UniqueIdentifier>{8dccdb75-170a-428b-8916-50c6a5355d76}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="D3D\Textures">
+      <UniqueIdentifier>{5ea48a0b-abe4-4c23-81b5-f91c2a7d8e50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="D3D\FXShader">
+      <UniqueIdentifier>{1c0d47fd-7d4f-47bf-8bb2-a324e26693ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="W3D Files">
+      <UniqueIdentifier>{b7666605-102b-40a4-a3e8-9095fe24c4ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Rendering">
+      <UniqueIdentifier>{257ff8fd-b26b-4320-96da-4132eeea86cb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Rendering\Mesh">
+      <UniqueIdentifier>{e186ca71-2060-4fdc-b7b9-26dfd192f846}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Rendering\Mesh\AABBTree">
+      <UniqueIdentifier>{0be97bee-629e-4e72-984f-b3aedefd7bbf}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="fxshaderparameter.cpp">
+      <Filter>D3D\FXShader</Filter>
+    </ClCompile>
+    <ClCompile Include="aabtreebuilder.cpp">
+      <Filter>Rendering\Mesh\AABBTree</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="fxshaderparameter.h">
+      <Filter>D3D\FXShader</Filter>
+    </ClInclude>
+    <ClInclude Include="w3d_file.h">
+      <Filter>W3D Files</Filter>
+    </ClInclude>
+    <ClInclude Include="w3d_obsolete.h">
+      <Filter>W3D Files</Filter>
+    </ClInclude>
+    <ClInclude Include="aabtreebuilder.h">
+      <Filter>Rendering\Mesh\AABBTree</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
