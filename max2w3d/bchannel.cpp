@@ -35,6 +35,8 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "stdafx.h"
+#include <windows.h>
+#include <utillib.h>
 #include "bchannel.h"
 #include "w3d_file.h"
 #include "logdlg.h"
@@ -68,8 +70,8 @@ MaxBitChannelClass::~MaxBitChannelClass(void)
 
 void MaxBitChannelClass::Set_Bit(int frameidx,bool bit)
 {
-	DASSERT(frameidx >= 0);
-	DASSERT(frameidx < MaxFrames);
+	assert(frameidx >= 0);
+	assert(frameidx < MaxFrames);
 
 	Data[frameidx] = bit; 
 
@@ -88,8 +90,8 @@ void MaxBitChannelClass::Set_Bits(BooleanVectorClass & bits)
 
 bool MaxBitChannelClass::Get_Bit(int frameidx)
 {
-	DASSERT(frameidx >= 0);
-	DASSERT(frameidx < MaxFrames);
+	assert(frameidx >= 0);
+	assert(frameidx < MaxFrames);
 
 	return Data[frameidx];
 }
@@ -175,7 +177,7 @@ bool MaxBitChannelClass::Save(ChunkSaveClass & csave, bool compress)
 		compute_range();
 
 		int numbits = End - Begin + 1;
-		DASSERT(numbits > 0);
+		assert(numbits > 0);
 		int numbytes = (numbits + 7) / 8;
 
 		unsigned int channelsize = sizeof(W3dBitChannelStruct);
@@ -246,8 +248,8 @@ void MaxBitChannelClass::compute_range(void)
 uint32 MaxBitChannelClass::find_useless_packet(W3dTimeCodedBitChannelStruct * c)
 {												
 	
-  DASSERT( c );	// make sure pointer exists
-  DASSERT( c->NumTimeCodes );	// make sure some packets exist
+  assert( c );	// make sure pointer exists
+  assert( c->NumTimeCodes );	// make sure some packets exist
                        
   	if (c->NumTimeCodes > 2)  {
   						 
@@ -271,8 +273,8 @@ uint32 MaxBitChannelClass::find_useless_packet(W3dTimeCodedBitChannelStruct * c)
 //
 void MaxBitChannelClass::remove_packet(W3dTimeCodedBitChannelStruct * c, uint32 packet_idx)
 {												
-	DASSERT( c );
-  DASSERT( c->NumTimeCodes > 1 );
+	assert( c );
+  assert( c->NumTimeCodes > 1 );
 	
   uint32 packet_size = 1;
   uint32 packet_len  = packet_size * sizeof(uint32);

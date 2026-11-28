@@ -35,6 +35,11 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 
+/*
+** AppData.cpp - Implementation of some Westwood
+** extensions to the MAXScript language.
+*/
+
 #include "stdafx.h"
 #include <MaxScrpt.h>	// Main MAXScript header
 #include <MaxObj.h>		// MAX* Wrapper objects

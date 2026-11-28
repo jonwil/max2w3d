@@ -21,7 +21,7 @@
 				Name="VCCLCompilerTool"
 				Optimization="2"
 				InlineFunctionExpansion="1"
-				AdditionalIncludeDirectories="..\sys_util;..\debug;..\Pluglib;..\string;..\wwlib;..\ww3d2;..\wwmath;..\wwdebug;..\maxsdk\Include\max;..\maxsdk\Include\max\Maxscrpt;..\dxsdk\include"
+				AdditionalIncludeDirectories="..\sys_util;..\Pluglib;..\string;..\wwlib;..\ww3d2;..\wwmath;..\maxsdk\Include\max;..\maxsdk\Include\max\Maxscrpt;..\dxsdk\include"
 				PreprocessorDefinitions="WIN32;NDEBUG;_WINDOWS;W3D_MAX4;PARAM_EDITING_ON"
 				StringPooling="TRUE"
 				RuntimeLibrary="0"
@@ -37,11 +37,11 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="mesh.lib maxutil.lib maxscrpt.lib bmm.lib comctl32.lib core.lib geom.lib paramblk2.lib kernel32.lib user32.lib gdi32.lib comdlg32.lib advapi32.lib shell32.lib winmm.lib vfw32.lib $(SolutionDir)wwmath\maxpluginrelease\wwmath.lib $(SolutionDir)debug\staticrelease\debug.lib $(SolutionDir)ww3d2\maxpluginrelease\ww3d2.lib $(SolutionDir)string\staticrelease\string.lib $(SolutionDir)pluglib\MaxPluginRelease\pluglib.lib $(SolutionDir)math\staticrelease\math.lib $(SolutionDir)sys_util\staticrelease\sys_util.lib $(SolutionDir)wwlib\maxpluginrelease\wwlib.lib $(SolutionDir)basetype\staticrelease\basetype.lib"
+				AdditionalDependencies="mesh.lib maxutil.lib maxscrpt.lib bmm.lib comctl32.lib core.lib geom.lib paramblk2.lib kernel32.lib user32.lib gdi32.lib comdlg32.lib advapi32.lib shell32.lib winmm.lib vfw32.lib"
 				OutputFile="Run\Max2w3d.dle"
 				LinkIncremental="1"
 				SuppressStartupBanner="TRUE"
-				AdditionalLibraryDirectories="..\STLport-4.6\lib;..\maxsdk\lib;..\dxsdk\lib"
+				AdditionalLibraryDirectories="..\maxsdk\lib;..\dxsdk\lib"
 				IgnoreDefaultLibraryNames="msvcrt.lib,msvcrtd.lib"
 				ModuleDefinitionFile=".\max2w3d.def"
 				GenerateDebugInformation="TRUE"
@@ -102,6 +102,9 @@
 			</File>
 			<File
 				RelativePath="colboxsave.cpp">
+			</File>
+			<File
+				RelativePath=".\dazzlesave.cpp">
 			</File>
 			<File
 				RelativePath="dllmain.cpp">
@@ -227,6 +230,9 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath=".\Targa.cpp">
+			</File>
+			<File
 				RelativePath="util.cpp">
 			</File>
 			<File
@@ -280,6 +286,9 @@
 			</File>
 			<File
 				RelativePath="colboxsave.h">
+			</File>
+			<File
+				RelativePath=".\dazzlesave.h">
 			</File>
 			<File
 				RelativePath="dllmain.h">
@@ -394,6 +403,9 @@
 			</File>
 			<File
 				RelativePath=".\stdafx.h">
+			</File>
+			<File
+				RelativePath=".\Targa.h">
 			</File>
 			<File
 				RelativePath="util.h">

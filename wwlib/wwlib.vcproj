@@ -20,7 +20,7 @@
 				Name="VCCLCompilerTool"
 				Optimization="2"
 				InlineFunctionExpansion="2"
-				AdditionalIncludeDirectories="..\sys_util;..\string;..\debug"
+				AdditionalIncludeDirectories="..\sys_util;..\string;..\maxsdk\Include\max"
 				PreprocessorDefinitions="NDEBUG;_WINDOWS;WIN32;W3D_MAX4;PARAM_EDITING_ON;WINVER=0x400;WIN32_LEAN_AND_MEAN"
 				StringPooling="TRUE"
 				ExceptionHandling="TRUE"
@@ -86,6 +86,9 @@
 				RelativePath=".\vector.cpp">
 			</File>
 			<File
+				RelativePath=".\widestring.cpp">
+			</File>
+			<File
 				RelativePath=".\wwstring.cpp">
 			</File>
 		</Filter>
@@ -133,6 +136,9 @@
 			</File>
 			<File
 				RelativePath=".\visualc.h">
+			</File>
+			<File
+				RelativePath=".\widestring.h">
 			</File>
 			<File
 				RelativePath=".\win.h">

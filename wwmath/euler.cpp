@@ -39,7 +39,8 @@
  *   EulerAnglesClass::To_Matrix -- Builds a matrix from the given euler angles                * 
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-
+#include <windows.h>
+#include <utillib.h>
 #include "euler.h"	
 #include <float.h>
 

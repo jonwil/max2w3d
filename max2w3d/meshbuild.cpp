@@ -59,12 +59,12 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "stdafx.h"
+#include <windows.h>
+#include <utillib.h>
 #include "meshbuild.h"
 #include "uarray.h"
 #include <stdlib.h>
 #include <string.h>
-#include <assert.h>
-#include <new>
 
 const float EPSILON = 0.0001f;
 
@@ -163,10 +163,8 @@ public:
 	VertexArrayClass(int maxsize,int match_normals = 0) 
 	{
 		Verts = NULL;
-#line 152
 		assert(maxsize > 0);
 		Verts = new MeshBuilderClass::VertClass[maxsize];
-#line 154
 		assert(Verts);
 		VertCount = 0;
 		UVSplits = 0;
@@ -675,7 +673,6 @@ void MeshBuilderClass::Reset(int passcount,int face_count_guess,int face_count_g
  *=============================================================================================*/
 int MeshBuilderClass::Add_Face(const FaceClass & face)
 {
-#line 663
 	assert(State == STATE_ACCEPTING_INPUT);
 	assert(CurFace <= AllocFaceCount);
 	if (CurFace == AllocFaceCount) {
@@ -723,7 +720,6 @@ void MeshBuilderClass::Build_Mesh(bool compute_normals)
 	/*
 	** Check the state, set state to "mesh processed"
 	*/
-#line 710
 	assert(State == STATE_ACCEPTING_INPUT);
 	State = STATE_MESH_PROCESSED;
 
@@ -1171,7 +1167,6 @@ void MeshBuilderClass::Compute_Bounding_Box(Vector3 * set_min,Vector3 * set_max,
 {
 	int i;
 
-#line 1183
 	assert(set_min != NULL);
 	assert(set_max != NULL);
 
@@ -1699,7 +1694,6 @@ void MeshBuilderClass::Strip_Optimize_Mesh(void)
 								break;
 						}
 					}
-#line 1717
 					assert(first_vert != -1);
 
 					// rotate the vertex indices until first_vert is the index of VertIdx[0]
@@ -1785,7 +1779,6 @@ void MeshBuilderClass::Strip_Optimize_Mesh(void)
 					break;
 				}
 			}
-#line 1802
 			assert(nw != -1);
 
 			int new_vindex = Faces[nextpoly].VertIdx[nw];
@@ -1846,7 +1839,6 @@ void MeshBuilderClass::Strip_Optimize_Mesh(void)
 		newpolys[new_idx].SurfaceType =	Faces[old_idx].SurfaceType;
 
 		// just checking
-#line 1862
 		assert(newmat[new_idx] == Faces[old_idx].TextureIndex[PolyOrderPass][PolyOrderStage]);
 	}
 

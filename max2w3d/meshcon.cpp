@@ -69,7 +69,6 @@ MeshConnectionsClass::MeshConnectionsClass
 	Origin(context.Origin)
 {
 	unsigned int i;
-#line 54
 	assert(Origin != NULL);
 
 	/*

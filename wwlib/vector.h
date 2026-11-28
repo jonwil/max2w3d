@@ -92,8 +92,8 @@ class VectorClass
 		VectorClass(VectorClass<T> const &);		// Copy constructor.
 		virtual ~VectorClass(void);
 
-		inline T & operator[](int index) {  DASSERT(unsigned(index) < unsigned(VectorMax));return(Vector[index]); } 
-		inline T const & operator[](int index) const { DASSERT(unsigned(index) < unsigned(VectorMax));return(Vector[index]);  }
+		inline T & operator[](int index) {  assert(unsigned(index) < unsigned(VectorMax));return(Vector[index]); } 
+		inline T const & operator[](int index) const { assert(unsigned(index) < unsigned(VectorMax));return(Vector[index]);  }
 	
 		VectorClass<T> & operator = (VectorClass<T> const &); // Assignment operator.
 

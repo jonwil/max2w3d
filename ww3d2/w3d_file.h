@@ -496,9 +496,9 @@ enum {
 		OBSOLETE_W3D_CHUNK_LIGHTSCAPE_LIGHT,										// definition of a light created with Lightscape.
 			OBSOLETE_W3D_CHUNK_LIGHT_TRANSFORM,										// position and orientation (defined as right-handed 4x3 matrix transform W3dLightTransformStruct).
 
-	OBSOLETE_W3D_CHUNK_DAZZLE									=0x00000900,		// wrapper for a glare object.  Creates halos and flare lines seen around a bright light source
-		OBSOLETE_W3D_CHUNK_DAZZLE_NAME,												// null-terminated string, name of the dazzle (typical w3d object naming: "container.object")
-		OBSOLETE_W3D_CHUNK_DAZZLE_TYPENAME,											// null-terminated string, type of dazzle (from dazzle.ini)
+	W3D_CHUNK_DAZZLE									=0x00000900,		// wrapper for a glare object.  Creates halos and flare lines seen around a bright light source
+		W3D_CHUNK_DAZZLE_NAME,												// null-terminated string, name of the dazzle (typical w3d object naming: "container.object")
+		W3D_CHUNK_DAZZLE_TYPENAME,											// null-terminated string, type of dazzle (from dazzle.ini)
 
 	OBSOLETE_W3D_CHUNK_SOUNDROBJ								=0x00000A00,		// description of a sound render object
 		OBSOLETE_W3D_CHUNK_SOUNDROBJ_HEADER,										// general information such as name and version

@@ -69,7 +69,6 @@
 #include "errclass.h"
 #include "exportlog.h"
 #include "resource.h"
-#include <new>
 
 bool HierarchySaveClass::TerrainModeEnabled = false;
 extern HINSTANCE					AppInstance;
@@ -121,7 +120,6 @@ HierarchySaveClass::HierarchySaveClass
 	** Build our tree from the given tree of nodes
 	*/
 	int rootidx = add_node(NULL,-1);
-#line 104
  	assert(rootidx == 0);
 	add_tree(root,rootidx);
 
@@ -176,7 +174,6 @@ HierarchySaveClass::HierarchySaveClass
 	** Build the tree with all leaves of all of the nodes given
 	*/
 	int rootidx = add_node(NULL,-1);
-#line 158
  	assert(rootidx == 0);
 
 	for (unsigned int i = 0; i < rootlist->Num_Nodes(); i++) {
@@ -261,7 +258,6 @@ float HierarchySaveClass::Get_Node_Visibility(int nodeidx) const
 
 float HierarchySaveClass::get_relative_visibility(int nodeidx) const
 {
-#line 267
 	assert(nodeidx >= 0);
 	assert(nodeidx < CurNode);
 
@@ -309,7 +305,6 @@ Matrix3 HierarchySaveClass::Get_Node_Transform(int nodeidx) const
  *=============================================================================================*/
 Matrix3 HierarchySaveClass::get_relative_transform(int nodeidx) const
 {
-#line 314
 	assert(nodeidx >= 0);
 	assert(nodeidx < CurNode);
 
@@ -370,7 +365,6 @@ const char * HierarchySaveClass::Get_Name(void) const
  *=============================================================================================*/
 INode * HierarchySaveClass::Get_Node(int node) const
 {
-#line 374
 	assert(node >= 0);
 	assert(node < CurNode);
 
@@ -391,7 +385,6 @@ INode * HierarchySaveClass::Get_Node(int node) const
  *=============================================================================================*/
 const char * HierarchySaveClass::Get_Node_Name(int node) const
 {
-#line 394
 	assert(node >= 0);
 	assert(node < CurNode);
 
@@ -483,7 +476,6 @@ void HierarchySaveClass::Get_Export_Coordinate_System
 			** Nope, try the next parent
 			*/
 			pbone = pbone->GetParentNode();
-#line 485
 			assert(pbone != NULL);
 
 #if 0
@@ -731,7 +723,6 @@ int HierarchySaveClass::add_node(INode * node,int pidx)
 	**
 	** Note that if FixupType is not "NONE", FixupTree must be NULL,
 	*/
-#line 747
 	assert(!((FixupTree != NULL) && (FixupType != MATRIX_FIXUP_NONE)));
 
 	if (FixupTree != NULL) {
@@ -821,7 +812,6 @@ int HierarchySaveClass::add_node(INode * node,int pidx)
  *=============================================================================================*/
 Matrix3 HierarchySaveClass::Get_Fixup_Transform(int node) const
 {
-#line 838
 	assert(node >= 0);
 	assert(node < CurNode);
 

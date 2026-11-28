@@ -20,7 +20,7 @@
 				Name="VCCLCompilerTool"
 				Optimization="2"
 				InlineFunctionExpansion="1"
-				AdditionalIncludeDirectories="..\sys_util;..\string;..\wwmath;..\wwlib;..\debug;..\STLport-4.6\stlport"
+				AdditionalIncludeDirectories="..\sys_util;..\string;..\wwmath;..\wwlib;..\maxsdk\Include\max"
 				PreprocessorDefinitions="NDEBUG;_WINDOWS;WIN32;W3D_MAX4;PARAM_EDITING_ON"
 				StringPooling="TRUE"
 				RuntimeLibrary="0"
@@ -67,9 +67,6 @@
 			<Filter
 				Name="Textures"
 				Filter="">
-				<File
-					RelativePath=".\texture.h">
-				</File>
 			</Filter>
 			<Filter
 				Name="FXShader"

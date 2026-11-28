@@ -161,7 +161,6 @@ SkinWSMObjectClass::SkinWSMObjectClass()
 SkinWSMObjectClass::~SkinWSMObjectClass(void) 
 {
 		OutputDebugString("DeletingSkinWSMObjectClass\n");
-#line 153
 	assert(!((InterfacePtr == NULL) && (SotHWND != NULL)));
 	if (SotHWND != NULL) {
 		InterfacePtr->UnRegisterDlgWnd(SotHWND);		
@@ -169,7 +168,6 @@ SkinWSMObjectClass::~SkinWSMObjectClass(void)
 	  	SotHWND = NULL;				
 	}
 
-#line 160
 	assert(!((InterfacePtr == NULL) && (SkeletonHWND != NULL)));
 	if (SkeletonHWND != NULL) {
 		InterfacePtr->UnRegisterDlgWnd(SkeletonHWND);		
@@ -283,7 +281,6 @@ void SkinWSMObjectClass::SetReference(int i, RefTargetHandle rtarg)
 		SimpleWSMObject::SetReference(i,rtarg);
 	} else {
 		int boneidx = To_Bone_Index(i);
-#line 274
 		assert(boneidx >= 0);
 		assert(boneidx < BoneTab.Count());
 		BoneTab[boneidx] = (INode *)rtarg;
@@ -387,7 +384,6 @@ void SkinWSMObjectClass::User_Picked_Bone(INode * node, bool issecondary)
 			break;
 
 		default:
-#line 377
 			assert(0);
 	}
 	
@@ -409,7 +405,6 @@ void SkinWSMObjectClass::User_Picked_Bones(INodeTab & nodetab, bool issecondary)
 			break;
 
 		default:
-#line 398
 			assert(0);
 	}
 
@@ -419,7 +414,6 @@ void SkinWSMObjectClass::User_Picked_Bones(INodeTab & nodetab, bool issecondary)
 
 void SkinWSMObjectClass::Set_Bone_Selection_Mode(int mode)
 {
-#line 407
 	assert(mode >= BONE_SEL_MODE_NONE);
 	assert(mode <= BONE_SEL_MODE_REMOVE_MANY);
 	
@@ -506,7 +500,6 @@ void SkinWSMObjectClass::Remove_Bones(INodeTab & nodetab)
 void SkinWSMObjectClass::Update_Bone_List(void)
 {
 	OutputDebugString("SkinWSMObjectClass: Update_Bone_List\n");
-#line 493
 	assert(BoneListHWND != NULL);
 
 	/*
@@ -692,7 +685,6 @@ void SkinModifierClass::EndEditParams(IObjParam *ip, ULONG flags,Animatable *nex
 	/*
 	** just checking...
 	*/
-#line 695
 	assert(ip == InterfacePtr);
 
 	/*
@@ -782,7 +774,6 @@ void SkinModifierClass::ModifyObject(TimeValue t, ModContext & mc, ObjectState *
 	/*
 	** Get a TriObject from the object state
 	*/
-#line 785
 	assert(os->obj->IsSubClassOf(triObjectClassID));
 	TriObject *triobj = (TriObject *)os->obj;
 
@@ -1258,7 +1249,6 @@ void SkinModifierClass::SelectAll(int selLevel)
 		switch (SubObjSelLevel) {
 
 			case OBJECT_SEL_LEVEL:
-#line 1262
 				assert(0);
 				return;
 
@@ -1313,7 +1303,6 @@ void SkinModifierClass::InvertSelection(int selLevel)
 		switch (SubObjSelLevel) {
 
 			case OBJECT_SEL_LEVEL:
-#line 1316
 				assert(0);
 				return;
 
@@ -1350,7 +1339,6 @@ void SkinModifierClass::InvertSelection(int selLevel)
 
 void SkinModifierClass::User_Picked_Bone(INode * node, bool issecondary)
 {
-#line 1352
 	assert(InterfacePtr != NULL);
 
 	/*
@@ -1370,7 +1358,6 @@ void SkinModifierClass::User_Picked_Bone(INode * node, bool issecondary)
 	** don't
 	*/
 	mc = mclist[0];
-#line 1371
 	assert(mc != NULL);
 	SkinDataClass * skindata = (SkinDataClass *)(mc->localData);
 
@@ -1378,7 +1365,6 @@ void SkinModifierClass::User_Picked_Bone(INode * node, bool issecondary)
 	** Add this bone to the influences of all selected vertices
 	*/
 	int boneidx = WSMObjectRef->Find_Bone(node);
-#line 1378
 	assert(boneidx != -1);
 
 	if (issecondary)
@@ -1544,7 +1530,6 @@ void SkinModifierClass::Install_Named_Selection_Sets(void)
 
 void SkinModifierClass::Auto_Attach_Verts(BOOL all)
 {
-#line 1541
 	assert(InterfacePtr);
 
 	/*
@@ -1608,7 +1593,6 @@ void SkinModifierClass::Auto_Attach_Verts(BOOL all)
 
 void SkinModifierClass::Unlink_Verts(void)
 {
-#line 1604
 	assert(InterfacePtr);
 
 	/*
@@ -1648,7 +1632,6 @@ void SkinModifierClass::Unlink_Verts(void)
 
 void SkinModifierClass::Unlink_Verts_From_Secondary(void)
 {
-#line 1643
 	assert(InterfacePtr);
 
 	ModContextList mclist;
@@ -1673,7 +1656,6 @@ void SkinModifierClass::Unlink_Verts_From_Secondary(void)
 
 void SkinModifierClass::Update_Vert_Weights_For_Secondary(void)
 {
-#line 1682
 	assert(InterfacePtr);
 
 	if(!SecWeightEdit) return;
@@ -1981,7 +1963,6 @@ BOOL SkinModifierClass::Bone_Influence_Dialog_Proc(HWND hWnd,UINT message,WPARAM
 					/*
 					** user picks a bone out of the scene to link to.
 					*/
-#line 2005
 					assert(WSMObjectRef != NULL);
 					INodeTab * bonetab = &(WSMObjectRef->Get_Bone_List());
 					TheBonePicker.Set_User(this,TRUE,bonetab);
@@ -1994,7 +1975,6 @@ BOOL SkinModifierClass::Bone_Influence_Dialog_Proc(HWND hWnd,UINT message,WPARAM
 					/*
 					** pop up a bone selection dialog
 					*/
-#line 2017
 					assert(WSMObjectRef != NULL);
 					INodeTab * bonetab = &(WSMObjectRef->Get_Bone_List());
 					TheBonePicker.Set_User(this,TRUE,bonetab);
@@ -2016,7 +1996,6 @@ BOOL SkinModifierClass::Bone_Influence_Dialog_Proc(HWND hWnd,UINT message,WPARAM
 
 				case IDC_LINK_SEC_BUTTON:
 				{
-#line 2041
 					assert(WSMObjectRef != NULL);
 					INodeTab * bonetab = &(WSMObjectRef->Get_Bone_List());
 					TheBonePicker.Set_User(this,TRUE,bonetab,TRUE);
@@ -2026,7 +2005,6 @@ BOOL SkinModifierClass::Bone_Influence_Dialog_Proc(HWND hWnd,UINT message,WPARAM
 
 				case IDC_LINK_SEC_BY_NAME_BUTTON:
 				{
-#line 2053
 					assert(WSMObjectRef != NULL);
 					INodeTab * bonetab = &(WSMObjectRef->Get_Bone_List());
 					TheBonePicker.Set_User(this,TRUE,bonetab,TRUE);

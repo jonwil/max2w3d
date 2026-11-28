@@ -90,6 +90,7 @@ bool	Is_Collision_OBBox(INode * node);
 bool	Is_Skin(INode * node);
 bool	Is_Shadow(INode * node);
 bool	Is_Null_Object(INode * node);
+bool	Is_Dazzle(INode * node);
 bool	Is_Aggregate(INode * node);
 
 /*
@@ -284,6 +285,7 @@ struct W3DAppData2Struct
 	bool	Is_Collision_AABox(void) const			{ return GeometryType == GEO_TYPE_AABOX; }
 	bool	Is_Collision_OBBox(void) const			{ return GeometryType == GEO_TYPE_OBBOX; }
 	bool	Is_Null(void) const							{ return GeometryType == GEO_TYPE_NULL; }
+	bool	Is_Dazzle(void) const 						{ return GeometryType == GEO_TYPE_DAZZLE; }
 
 	bool	Is_Hidden_Enabled(void) const				{ return (GeometryFlags & GEOMETRY_FLAG_HIDDEN) == GEOMETRY_FLAG_HIDDEN; }
 	bool	Is_Two_Sided_Enabled(void) const			{ return (GeometryFlags & GEOMETRY_FLAG_TWO_SIDED) == GEOMETRY_FLAG_TWO_SIDED; }

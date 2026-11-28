@@ -359,6 +359,10 @@ PresetExportOptionsDialogClass::Pane_Message_Proc
 				}
 				break;
 
+				case IDC_EXPORT_MESH_MAT_TO_TEXTURE:
+					Options->EnableMaterialColorToTextureConversion = (SendMessage (control_wnd, BM_GETCHECK, 0, 0L) == 1); 
+					break;
+
 				default:
 					update_controls = false;
 					break;
@@ -737,6 +741,7 @@ PresetExportOptionsDialogClass::Update_Controls (void)
 #endif
 		CheckDlgButton (pane_wnd, IDC_USE_SKELETON_CHECK,			Options->LoadHierarchy);
 		CheckDlgButton (pane_wnd, IDC_COMPRESS_ANIMATION_CHECK,	Options->CompressAnimation);
+		CheckDlgButton (pane_wnd, IDC_EXPORT_MESH_MAT_TO_TEXTURE,	Options->EnableMaterialColorToTextureConversion);
 
 		//
 		//	Enable/disable the compression settings button
@@ -825,6 +830,7 @@ PresetExportOptionsDialogClass::Save_Settings (void)
 		Options->ReduceAnimation			= false;
 		Options->EnableTerrainMode			= true;
 		Options->DisableExportAABTrees	= false;
+		Options->EnableMaterialColorToTextureConversion = false;
 	} else if (::IsDlgButtonChecked (Wnd, IDC_SKELETON_RADIO)) {
 
 		//
@@ -841,6 +847,7 @@ PresetExportOptionsDialogClass::Save_Settings (void)
 		Options->DisableExportAABTrees	= true;		
 		Options->SmoothBetweenMeshes		= false;
 		Options->EnableTerrainMode			= false;
+		Options->EnableMaterialColorToTextureConversion = false;
 	} else if (::IsDlgButtonChecked (Wnd, IDC_MESH_RADIO)) {
 
 		//
@@ -888,6 +895,7 @@ PresetExportOptionsDialogClass::Save_Settings (void)
 		Options->EnableOptimizeMeshData	= false;
 		Options->DisableExportAABTrees	= true;		
 		Options->SmoothBetweenMeshes		= false;
+		Options->EnableMaterialColorToTextureConversion = false;
 	}
 
 	//

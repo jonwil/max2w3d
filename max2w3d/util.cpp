@@ -60,7 +60,6 @@ static char _string[256];
 
 static int get_geometry_type(INode * node)
 {
-#line 48
 	assert(node != NULL);
 	return W3DAppData2Struct::Get_App_Data(node)->Get_Geometry_Type();
 
@@ -189,7 +188,6 @@ void Split_Node_Name(const char * name,char * set_base,char * set_exten,int * se
 	char buf[MAX_NODE_NAME_LEN];
 	char * ptr;
 
-#line 189
 	assert(strlen(name) < MAX_NODE_NAME_LEN);
 
 	// Initialize
@@ -609,7 +607,6 @@ int Get_Lod_Level(INode *node)
 
 	char *name = node->GetName();
 	char *dot = strrchr(name, '.');
-#line 608
 	assert(dot);
 	return atoi(dot+1);
 }
@@ -620,7 +617,6 @@ int Get_Damage_State(INode *node)
 
 	char *name = node->GetName();
 	char *dot = strrchr(name, '.');
-#line 618
 	assert(dot);
 	return atoi(dot+1);
 }
@@ -666,7 +662,6 @@ INode *Find_Named_Node(char *nodename, INode *root)
 
 void Get_Skin_Modifier_Objects(INode * node, SkinDataClass ** skin_data_ptr,SkinWSMObjectClass ** skin_obj_ptr)
 {	
-#line 664
 	assert(node != NULL);
 	*skin_data_ptr = NULL;
 	*skin_obj_ptr = NULL;

@@ -675,7 +675,6 @@ static void clear_scan_table(void)
 static void fixup_scan_table(int y0,int y1)
 {
 	int i;
-#line 660
 	assert(y1 >= y0);
 
 	// Ensure the left -> right convention is followed.

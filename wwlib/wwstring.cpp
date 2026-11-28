@@ -34,6 +34,8 @@
  * Functions:                                                                                  *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
+#include <windows.h>
+#include <utillib.h>
 #include "wwstring.h"
 #include "win.h"
 #include "mutex.h"
@@ -44,18 +46,18 @@
 //	Static member initialzation
 ///////////////////////////////////////////////////////////////////
 
-FastCriticalSectionClass StringClass::m_Mutex;
+FastCriticalSectionClass WWStringClass::m_Mutex;
 
-TCHAR		StringClass::m_NullChar					= 0;
-TCHAR *	StringClass::m_EmptyString				= &m_NullChar;
+TCHAR		WWStringClass::m_NullChar					= 0;
+TCHAR *	WWStringClass::m_EmptyString				= &m_NullChar;
 
 //
 // A trick to optimize strings that are allocated from the stack and used only temporarily
 //
 // For alignment reasons we need twice as large block...
-char StringClass::m_TempStrings[(StringClass::MAX_TEMP_STRING*2)*StringClass::MAX_TEMP_BYTES];
+char WWStringClass::m_TempStrings[(WWStringClass::MAX_TEMP_STRING*2)*WWStringClass::MAX_TEMP_BYTES];
 
-unsigned StringClass::ReservedMask=0;
+unsigned WWStringClass::ReservedMask=0;
 
 ///////////////////////////////////////////////////////////////////
 //
@@ -63,7 +65,7 @@ unsigned StringClass::ReservedMask=0;
 //
 ///////////////////////////////////////////////////////////////////
 void
-StringClass::Get_String (int length, bool is_temp)
+WWStringClass::Get_String (int length, bool is_temp)
 {
 	if (!is_temp && length == 0) {
 		m_Buffer = m_EmptyString;
@@ -132,7 +134,7 @@ StringClass::Get_String (int length, bool is_temp)
 //
 ///////////////////////////////////////////////////////////////////
 void
-StringClass::Resize (int new_len)
+WWStringClass::Resize (int new_len)
 {
 	int allocated_len = Get_Allocated_Length ();
 	if (new_len > allocated_len) {
@@ -160,7 +162,7 @@ StringClass::Resize (int new_len)
 //
 ///////////////////////////////////////////////////////////////////
 void
-StringClass::Uninitialised_Grow (int new_len)
+WWStringClass::Uninitialised_Grow (int new_len)
 {
 	int allocated_len = Get_Allocated_Length ();
 	if (new_len > allocated_len) {
@@ -186,11 +188,11 @@ StringClass::Uninitialised_Grow (int new_len)
 //
 ///////////////////////////////////////////////////////////////////
 void
-StringClass::Free_String (void)
+WWStringClass::Free_String (void)
 {
 	if (m_Buffer != m_EmptyString) {
 
-		unsigned buffer_base=reinterpret_cast<unsigned>(m_Buffer-sizeof (StringClass::_HEADER));
+		unsigned buffer_base=reinterpret_cast<unsigned>(m_Buffer-sizeof (WWStringClass::_HEADER));
 		unsigned temp_base=reinterpret_cast<unsigned>(m_TempStrings+MAX_TEMP_BYTES*MAX_TEMP_STRING);
 
 		if ((buffer_base>>11)==(temp_base>>11)) {
@@ -211,7 +213,7 @@ StringClass::Free_String (void)
 			//
 			//	String wasn't temporary, so free the memory
 			//
-			char *buffer = ((char *)m_Buffer) - sizeof (StringClass::_HEADER);
+			char *buffer = ((char *)m_Buffer) - sizeof (WWStringClass::_HEADER);
 			delete [] buffer;
 		}
 
@@ -231,7 +233,7 @@ StringClass::Free_String (void)
 //
 ///////////////////////////////////////////////////////////////////
 int _cdecl
-StringClass::Format_Args (const TCHAR *format, const va_list & arg_list )
+WWStringClass::Format_Args (const TCHAR *format, const va_list & arg_list )
 {
 	//
 	// Make a guess at the maximum length of the resulting string
@@ -263,7 +265,7 @@ StringClass::Format_Args (const TCHAR *format, const va_list & arg_list )
 //
 ///////////////////////////////////////////////////////////////////
 int _cdecl
-StringClass::Format (const TCHAR *format, ...)
+WWStringClass::Format (const TCHAR *format, ...)
 {
 	va_list arg_list;
 	va_start (arg_list, format);
@@ -299,7 +301,7 @@ StringClass::Format (const TCHAR *format, ...)
 //
 ///////////////////////////////////////////////////////////////////
 void
-StringClass::Release_Resources (void)
+WWStringClass::Release_Resources (void)
 {
 	Free_String();
 }
@@ -309,7 +311,7 @@ StringClass::Release_Resources (void)
 // Copy_Wide
 //
 ///////////////////////////////////////////////////////////////////
-bool StringClass::Copy_Wide (const WCHAR *source)
+bool WWStringClass::Copy_Wide (const WCHAR *source)
 {
 	if (source != NULL) {
 

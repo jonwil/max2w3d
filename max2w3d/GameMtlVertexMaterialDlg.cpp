@@ -374,7 +374,6 @@ void GameMtlVertexMaterialDlg::ReloadDialog(void)
 {
 	// Vertex Material Controls
 	DebugPrint("GameMtlVertexMaterialDlg::ReloadDialog\n");
-#line 364
 	assert(AmbientSwatch && DiffuseSwatch && SpecularSwatch && EmissiveSwatch);
 	assert(ShininessSpin && OpacitySpin && TranslucencySpin);
 

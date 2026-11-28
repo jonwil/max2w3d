@@ -57,6 +57,8 @@
  *   AABTreeBuilderClass::Build_W3D_AABTree_Recursive -- Build array of indices and W3dMeshAAB *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
+#include <windows.h>
+#include <utillib.h>
 #include "aabtreebuilder.h"
 #include "chunkio.h"
 #include "w3d_file.h"
@@ -149,10 +151,10 @@ void AABTreeBuilderClass::Reset(void)
  *=============================================================================================*/
 void AABTreeBuilderClass::Build_AABTree(int polycount,TriIndex * polys,int vertcount,Vector3 * verts)
 {
-	DASSERT(polycount > 0);
-	DASSERT(vertcount > 0);
-	DASSERT(polys != NULL);
-	DASSERT(verts != NULL);
+	assert(polycount > 0);
+	assert(vertcount > 0);
+	assert(polys != NULL);
+	assert(verts != NULL);
 
 	/*
 	** If we already have allocated data, release it
@@ -214,10 +216,10 @@ void AABTreeBuilderClass::Build_AABTree(int polycount,TriIndex * polys,int vertc
  *=============================================================================================*/
 void AABTreeBuilderClass::Build_AABTree(int polycount,Vector3i * polys,int vertcount,Vector3 * verts)
 {
-	DASSERT(polycount > 0);
-	DASSERT(vertcount > 0);
-	DASSERT(polys != NULL);
-	DASSERT(verts != NULL);
+	assert(polycount > 0);
+	assert(vertcount > 0);
+	assert(polys != NULL);
+	assert(verts != NULL);
 
 	/*
 	** If we already have allocated data, release it
@@ -336,7 +338,7 @@ void AABTreeBuilderClass::Build_Tree(CullNodeStruct * node,int polycount,int * p
 	** deletes the poly array.
 	*/
 	if (arrays.FrontCount) {
-		DASSERT(arrays.FrontPolys != NULL);
+		assert(arrays.FrontPolys != NULL);
 		node->Front = new CullNodeStruct;
 		Build_Tree(node->Front,arrays.FrontCount,arrays.FrontPolys);
 		arrays.FrontPolys = NULL;
@@ -347,7 +349,7 @@ void AABTreeBuilderClass::Build_Tree(CullNodeStruct * node,int polycount,int * p
 	** deletes the tile array.
 	*/
 	if (arrays.BackCount) {
-		DASSERT(arrays.BackPolys != NULL);
+		assert(arrays.BackPolys != NULL);
 
 		node->Back = new CullNodeStruct;
 		Build_Tree(node->Back,arrays.BackCount,arrays.BackPolys);
@@ -372,7 +374,7 @@ void AABTreeBuilderClass::Build_Tree(CullNodeStruct * node,int polycount,int * p
 AABTreeBuilderClass::SplitChoiceStruct 
 AABTreeBuilderClass::Select_Splitting_Plane(int polycount,int * polyindices)
 {
-	DASSERT(polyindices != NULL);
+	assert(polyindices != NULL);
 
 	const int NUM_TRYS = 50;
 
@@ -604,8 +606,8 @@ void AABTreeBuilderClass::Split_Polys
 	/*
 	** when we are all done, the counts should match. 
 	*/
-	DASSERT(arrays->FrontCount == sc.FrontCount);
-	DASSERT(arrays->BackCount == sc.BackCount);
+	assert(arrays->FrontCount == sc.FrontCount);
+	assert(arrays->BackCount == sc.BackCount);
 }
 
 
@@ -672,12 +674,12 @@ void AABTreeBuilderClass::Compute_Bounding_Box(CullNodeStruct * node)
 		if (node->Back->Max.Z > node->Max.Z) node->Max.Z = node->Back->Max.Z;
 	}
 
-	DASSERT(node->Min.X != FLT_MAX);
-	DASSERT(node->Min.Y != FLT_MAX);
-	DASSERT(node->Min.Z != FLT_MAX);
-	DASSERT(node->Max.X != -FLT_MAX);
-	DASSERT(node->Max.Y != -FLT_MAX);
-	DASSERT(node->Max.Z != -FLT_MAX);
+	assert(node->Min.X != FLT_MAX);
+	assert(node->Min.Y != FLT_MAX);
+	assert(node->Min.Z != FLT_MAX);
+	assert(node->Max.X != -FLT_MAX);
+	assert(node->Max.Y != -FLT_MAX);
+	assert(node->Max.Z != -FLT_MAX);
 }
 
 
@@ -701,7 +703,7 @@ int AABTreeBuilderClass::Assign_Index(CullNodeStruct * node,int index)
 	** an array so this index is used to determine which slot
 	** in the array to put each node into.
 	*/
-	DASSERT(node);
+	assert(node);
 	node->Index = index;
 	index++;
 
@@ -961,7 +963,7 @@ void AABTreeBuilderClass::Build_W3D_AABTree_Recursive
 	*/
 	if (node->Front != NULL) {
 
-		DASSERT(node->Back != NULL);		// if we have one child, we better have both!
+		assert(node->Back != NULL);		// if we have one child, we better have both!
 		newnode->FrontOrPoly0 = node->Front->Index;
 		newnode->BackOrPolyCount = node->Back->Index;
 	

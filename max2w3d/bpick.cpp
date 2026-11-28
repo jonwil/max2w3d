@@ -123,7 +123,6 @@ BOOL BonePickerClass::Pick(IObjParam *ip,ViewExp *vpt)
 		** Tell the "owning" skin modifier about the
 		** bone which was picked.
 		*/
-#line 108
 		assert(User);
 		User->User_Picked_Bone(node, IsSecondaryBone);
 		User = NULL;
@@ -147,7 +146,6 @@ BOOL BonePickerClass::filter(INode * inode)
 
 void BonePickerClass::proc(INodeTab & nodetab)
 {
-#line 131
 	assert(User != NULL);
 	User->User_Picked_Bones(nodetab, IsSecondaryBone);	
 	User = NULL;

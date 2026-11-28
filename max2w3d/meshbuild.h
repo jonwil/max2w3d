@@ -46,7 +46,6 @@
 #include "vector3.h"
 #include "bittype.h"
 #include "w3d_file.h"
-#include <assert.h>
 
 /*
 ** WorldInfoClass
@@ -322,7 +321,6 @@ private:
 
 inline void	MeshBuilderClass::Set_Polygon_Ordering_Channel(int pass,int texstage)
 {
-#line 317
 	assert(pass >= 0);
 	assert(pass < MAX_PASSES);
 	assert(texstage >= 0);
@@ -339,21 +337,18 @@ inline int MeshBuilderClass::Get_Pass_Count(void) const
 
 inline int MeshBuilderClass::Get_Vertex_Count(void) const
 {
-#line 333
 	assert(State == STATE_MESH_PROCESSED);
 	return VertCount;
 }
 
 inline int MeshBuilderClass::Get_Face_Count(void) const
 {
-#line 339
 	assert(State == STATE_MESH_PROCESSED);
 	return FaceCount;
 }
 
 inline const MeshBuilderClass::VertClass & MeshBuilderClass::Get_Vertex(int index) const
 {
-#line 345
 	assert(State == STATE_MESH_PROCESSED);
 	assert(index >= 0);
 	assert(index < VertCount);
@@ -362,7 +357,6 @@ inline const MeshBuilderClass::VertClass & MeshBuilderClass::Get_Vertex(int inde
 
 inline const MeshBuilderClass::FaceClass & MeshBuilderClass::Get_Face(int index) const
 {
-#line 353
 	assert(State == STATE_MESH_PROCESSED);
 	assert(index >= 0);
 	assert(index < FaceCount);
@@ -371,7 +365,6 @@ inline const MeshBuilderClass::FaceClass & MeshBuilderClass::Get_Face(int index)
 
 inline MeshBuilderClass::VertClass & MeshBuilderClass::Get_Vertex(int index)
 {
-#line 361
 	assert(State == STATE_MESH_PROCESSED);
 	assert(index >= 0);
 	assert(index < VertCount);
@@ -380,7 +373,6 @@ inline MeshBuilderClass::VertClass & MeshBuilderClass::Get_Vertex(int index)
 
 inline MeshBuilderClass::FaceClass & MeshBuilderClass::Get_Face(int index)
 {
-#line 369
 	assert(State == STATE_MESH_PROCESSED);
 	assert(index >= 0);
 	assert(index < FaceCount);
@@ -389,7 +381,6 @@ inline MeshBuilderClass::FaceClass & MeshBuilderClass::Get_Face(int index)
 
 inline const MeshBuilderClass::MeshStatsStruct & MeshBuilderClass::Get_Mesh_Stats(void) const
 {
-#line 377
 	assert(State == STATE_MESH_PROCESSED);
 	return Stats;
 }

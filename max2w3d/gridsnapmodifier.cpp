@@ -201,7 +201,6 @@ GridSnapModifierClass::GridSnapModifierClass()
 {
 	// create the parameter block, storing in the base-class's pblock variable
 	_GridSnapModifierDesc.MakeAutoParamBlocks(this);
-#line 186
 	assert(pblock2);
 }
 

@@ -55,7 +55,7 @@
 
 //////////////////////////////////////////////////////////////////////
 //
-//	StringClass
+//	WWStringClass
 //
 //	Note:  This class is UNICODE friendly.  That means it can be
 // compiled using either single-byte or double-byte strings.  There
@@ -66,20 +66,20 @@
 // it is talking about the memory size.
 //
 //////////////////////////////////////////////////////////////////////
-class StringClass
+class WWStringClass
 {
 public:
 
 	////////////////////////////////////////////////////////////
 	//	Public constructors/destructors
 	////////////////////////////////////////////////////////////
-	StringClass (bool hint_temporary);
-	StringClass (int initial_len = 0, bool hint_temporary = false);
-	StringClass (const StringClass &string, bool hint_temporary = false);
-	StringClass (const TCHAR *string, bool hint_temporary = false);
-	StringClass (TCHAR ch, bool hint_temporary = false);
-	StringClass (const WCHAR *string, bool hint_temporary = false);
-	~StringClass (void);
+	WWStringClass (bool hint_temporary);
+	WWStringClass (int initial_len = 0, bool hint_temporary = false);
+	WWStringClass (const WWStringClass &string, bool hint_temporary = false);
+	WWStringClass (const TCHAR *string, bool hint_temporary = false);
+	WWStringClass (TCHAR ch, bool hint_temporary = false);
+	WWStringClass (const WCHAR *string, bool hint_temporary = false);
+	~WWStringClass (void);
 
 	////////////////////////////////////////////////////////////
 	//	Public operators
@@ -87,18 +87,18 @@ public:
 	bool operator== (const TCHAR *rvalue) const;
 	bool operator!= (const TCHAR *rvalue) const;
 
-	inline const StringClass &operator= (const StringClass &string);
-	inline const StringClass &operator= (const TCHAR *string);
-	inline const StringClass &operator= (TCHAR ch);
-	inline const StringClass &operator= (const WCHAR *string);
+	inline const WWStringClass &operator= (const WWStringClass &string);
+	inline const WWStringClass &operator= (const TCHAR *string);
+	inline const WWStringClass &operator= (TCHAR ch);
+	inline const WWStringClass &operator= (const WCHAR *string);
 
-	const StringClass &operator+= (const StringClass &string);
-	const StringClass &operator+= (const TCHAR *string);
-	const StringClass &operator+= (TCHAR ch);
+	const WWStringClass &operator+= (const WWStringClass &string);
+	const WWStringClass &operator+= (const TCHAR *string);
+	const WWStringClass &operator+= (TCHAR ch);
 
-	friend StringClass operator+ (const StringClass &string1, const StringClass &string2);
-	friend StringClass operator+ (const TCHAR *string1, const StringClass &string2);
-	friend StringClass operator+ (const StringClass &string1, const TCHAR *string2);
+	friend WWStringClass operator+ (const WWStringClass &string1, const WWStringClass &string2);
+	friend WWStringClass operator+ (const TCHAR *string1, const WWStringClass &string2);
+	friend WWStringClass operator+ (const WWStringClass &string1, const TCHAR *string2);
 
 	bool operator < (const TCHAR *string) const;
 	bool operator <= (const TCHAR *string) const;
@@ -195,8 +195,8 @@ private:
 ///////////////////////////////////////////////////////////////////
 //	operator=
 ///////////////////////////////////////////////////////////////////
-inline const StringClass &
-StringClass::operator= (const StringClass &string)
+inline const WWStringClass &
+WWStringClass::operator= (const WWStringClass &string)
 {	
 	int len = string.Get_Length();
 	Uninitialised_Grow(len+1);
@@ -210,8 +210,8 @@ StringClass::operator= (const StringClass &string)
 ///////////////////////////////////////////////////////////////////
 //	operator=
 ///////////////////////////////////////////////////////////////////
-inline const StringClass &
-StringClass::operator= (const TCHAR *string)
+inline const WWStringClass &
+WWStringClass::operator= (const TCHAR *string)
 {
 	if (string != 0) {
 
@@ -229,8 +229,8 @@ StringClass::operator= (const TCHAR *string)
 ///////////////////////////////////////////////////////////////////
 //	operator=
 ///////////////////////////////////////////////////////////////////
-inline const StringClass &
-StringClass::operator= (const WCHAR *string)
+inline const WWStringClass &
+WWStringClass::operator= (const WCHAR *string)
 {
 	if (string != 0) {
 		Copy_Wide (string);
@@ -243,8 +243,8 @@ StringClass::operator= (const WCHAR *string)
 ///////////////////////////////////////////////////////////////////
 //	operator=
 ///////////////////////////////////////////////////////////////////
-inline const StringClass &
-StringClass::operator= (TCHAR ch)
+inline const WWStringClass &
+WWStringClass::operator= (TCHAR ch)
 {
 	Uninitialised_Grow (2);
 
@@ -256,10 +256,10 @@ StringClass::operator= (TCHAR ch)
 }
 
 ///////////////////////////////////////////////////////////////////
-//	StringClass
+//	WWStringClass
 ///////////////////////////////////////////////////////////////////
 inline
-StringClass::StringClass (bool hint_temporary)
+WWStringClass::WWStringClass (bool hint_temporary)
 	:	m_Buffer (m_EmptyString)
 {
 	Get_String (MAX_TEMP_LEN, hint_temporary);
@@ -269,10 +269,10 @@ StringClass::StringClass (bool hint_temporary)
 }
 
 ///////////////////////////////////////////////////////////////////
-//	StringClass
+//	WWStringClass
 ///////////////////////////////////////////////////////////////////
 inline
-StringClass::StringClass (int initial_len, bool hint_temporary)
+WWStringClass::WWStringClass (int initial_len, bool hint_temporary)
 	:	m_Buffer (m_EmptyString)
 {
 	Get_String (initial_len, hint_temporary);
@@ -282,10 +282,10 @@ StringClass::StringClass (int initial_len, bool hint_temporary)
 }
 
 ///////////////////////////////////////////////////////////////////
-//	StringClass
+//	WWStringClass
 ///////////////////////////////////////////////////////////////////
 inline
-StringClass::StringClass (TCHAR ch, bool hint_temporary)
+WWStringClass::WWStringClass (TCHAR ch, bool hint_temporary)
 	:	m_Buffer (m_EmptyString)
 {
 	Get_String (2, hint_temporary);
@@ -294,10 +294,10 @@ StringClass::StringClass (TCHAR ch, bool hint_temporary)
 }
 
 ///////////////////////////////////////////////////////////////////
-//	StringClass
+//	WWStringClass
 ///////////////////////////////////////////////////////////////////
 inline
-StringClass::StringClass (const StringClass &string, bool hint_temporary)
+WWStringClass::WWStringClass (const WWStringClass &string, bool hint_temporary)
  	:	m_Buffer (m_EmptyString)
 {
 	if (hint_temporary || (string.Get_Length()>0)) {
@@ -309,10 +309,10 @@ StringClass::StringClass (const StringClass &string, bool hint_temporary)
 }
 
 ///////////////////////////////////////////////////////////////////
-//	StringClass
+//	WWStringClass
 ///////////////////////////////////////////////////////////////////
 inline
-StringClass::StringClass (const TCHAR *string, bool hint_temporary)
+WWStringClass::WWStringClass (const TCHAR *string, bool hint_temporary)
 	:	m_Buffer (m_EmptyString)
 {
 	int len=string ? _tcsclen(string) : 0;
@@ -325,10 +325,10 @@ StringClass::StringClass (const TCHAR *string, bool hint_temporary)
 }
 
 ///////////////////////////////////////////////////////////////////
-//	StringClass
+//	WWStringClass
 ///////////////////////////////////////////////////////////////////
 inline
-StringClass::StringClass (const WCHAR *string, bool hint_temporary)
+WWStringClass::WWStringClass (const WCHAR *string, bool hint_temporary)
 	:	m_Buffer (m_EmptyString)
 {
 	int len = string ? wcslen (string) : 0;
@@ -341,10 +341,10 @@ StringClass::StringClass (const WCHAR *string, bool hint_temporary)
 }
 
 ///////////////////////////////////////////////////////////////////
-//	~StringClass
+//	~WWStringClass
 ///////////////////////////////////////////////////////////////////
 inline
-StringClass::~StringClass (void)
+WWStringClass::~WWStringClass (void)
 {
 	Free_String ();
 	return ;
@@ -355,7 +355,7 @@ StringClass::~StringClass (void)
 //	Is_Empty
 ///////////////////////////////////////////////////////////////////
 inline bool
-StringClass::Is_Empty (void) const
+WWStringClass::Is_Empty (void) const
 {
 	return (m_Buffer[0] == m_NullChar);
 }
@@ -364,7 +364,7 @@ StringClass::Is_Empty (void) const
 //	Compare
 ///////////////////////////////////////////////////////////////////
 inline int
-StringClass::Compare (const TCHAR *string) const
+WWStringClass::Compare (const TCHAR *string) const
 {
 	return _tcscmp (m_Buffer, string);
 }
@@ -373,7 +373,7 @@ StringClass::Compare (const TCHAR *string) const
 //	Compare_No_Case
 ///////////////////////////////////////////////////////////////////
 inline int
-StringClass::Compare_No_Case (const TCHAR *string) const
+WWStringClass::Compare_No_Case (const TCHAR *string) const
 {
 	return _tcsicmp (m_Buffer, string);
 }
@@ -382,9 +382,9 @@ StringClass::Compare_No_Case (const TCHAR *string) const
 //	operator[]
 ///////////////////////////////////////////////////////////////////
 inline const TCHAR &
-StringClass::operator[] (int index) const
+WWStringClass::operator[] (int index) const
 {
-	DASSERT (index >= 0 && index < Get_Length ());
+	assert (index >= 0 && index < Get_Length ());
 	return m_Buffer[index];
 }
 
@@ -392,9 +392,9 @@ StringClass::operator[] (int index) const
 //	operator[]
 ///////////////////////////////////////////////////////////////////
 inline TCHAR &
-StringClass::operator[] (int index)
+WWStringClass::operator[] (int index)
 {
-	DASSERT (index >= 0 && index < Get_Length ());
+	assert (index >= 0 && index < Get_Length ());
 	return m_Buffer[index];
 }
 
@@ -402,7 +402,7 @@ StringClass::operator[] (int index)
 //	operator const TCHAR *
 ///////////////////////////////////////////////////////////////////
 inline
-StringClass::operator const TCHAR * (void) const
+WWStringClass::operator const TCHAR * (void) const
 {
 	return m_Buffer;
 }
@@ -411,7 +411,7 @@ StringClass::operator const TCHAR * (void) const
 //	operator==
 ///////////////////////////////////////////////////////////////////
 inline bool
-StringClass::operator== (const TCHAR *rvalue) const
+WWStringClass::operator== (const TCHAR *rvalue) const
 {
 	return (Compare (rvalue) == 0);
 }
@@ -420,7 +420,7 @@ StringClass::operator== (const TCHAR *rvalue) const
 //	operator!=
 ///////////////////////////////////////////////////////////////////
 inline bool
-StringClass::operator!= (const TCHAR *rvalue) const
+WWStringClass::operator!= (const TCHAR *rvalue) const
 {
 	return (Compare (rvalue) != 0);
 }
@@ -429,7 +429,7 @@ StringClass::operator!= (const TCHAR *rvalue) const
 //	operator <
 ///////////////////////////////////////////////////////////////////
 inline bool
-StringClass::operator < (const TCHAR *string) const
+WWStringClass::operator < (const TCHAR *string) const
 {
 	return (_tcscmp (m_Buffer, string) < 0);
 }
@@ -438,7 +438,7 @@ StringClass::operator < (const TCHAR *string) const
 //	operator <=
 ///////////////////////////////////////////////////////////////////
 inline bool
-StringClass::operator <= (const TCHAR *string) const
+WWStringClass::operator <= (const TCHAR *string) const
 {
 	return (_tcscmp (m_Buffer, string) <= 0);
 }
@@ -447,7 +447,7 @@ StringClass::operator <= (const TCHAR *string) const
 //	operator >
 ///////////////////////////////////////////////////////////////////
 inline bool
-StringClass::operator > (const TCHAR *string) const
+WWStringClass::operator > (const TCHAR *string) const
 {
 	return (_tcscmp (m_Buffer, string) > 0);
 }
@@ -456,7 +456,7 @@ StringClass::operator > (const TCHAR *string) const
 //	operator >=
 ///////////////////////////////////////////////////////////////////
 inline bool
-StringClass::operator >= (const TCHAR *string) const
+WWStringClass::operator >= (const TCHAR *string) const
 {
 	return (_tcscmp (m_Buffer, string) >= 0);
 }
@@ -466,7 +466,7 @@ StringClass::operator >= (const TCHAR *string) const
 //	Erase
 ///////////////////////////////////////////////////////////////////
 inline void
-StringClass::Erase (int start_index, int char_count)
+WWStringClass::Erase (int start_index, int char_count)
 {
 	int len = Get_Length ();
 
@@ -490,7 +490,7 @@ StringClass::Erase (int start_index, int char_count)
 ///////////////////////////////////////////////////////////////////
 // Trim leading and trailing whitespace characters (values <= 32)
 ///////////////////////////////////////////////////////////////////
-inline void StringClass::Trim(void)
+inline void WWStringClass::Trim(void)
 {
 	strtrim(m_Buffer);
 }
@@ -499,10 +499,10 @@ inline void StringClass::Trim(void)
 ///////////////////////////////////////////////////////////////////
 //	operator+=
 ///////////////////////////////////////////////////////////////////
-inline const StringClass &
-StringClass::operator+= (const TCHAR *string)
+inline const WWStringClass &
+WWStringClass::operator+= (const TCHAR *string)
 {
-	DASSERT (string != NULL);
+	assert (string != NULL);
 
 	int cur_len = Get_Length ();
 	int src_len = _tcslen (string);
@@ -524,8 +524,8 @@ StringClass::operator+= (const TCHAR *string)
 ///////////////////////////////////////////////////////////////////
 //	operator+=
 ///////////////////////////////////////////////////////////////////
-inline const StringClass &
-StringClass::operator+= (TCHAR ch)
+inline const WWStringClass &
+WWStringClass::operator+= (TCHAR ch)
 {
 	int cur_len = Get_Length ();
 	Resize (cur_len + 2);
@@ -544,7 +544,7 @@ StringClass::operator+= (TCHAR ch)
 //	Get_Buffer
 ///////////////////////////////////////////////////////////////////
 inline TCHAR *
-StringClass::Get_Buffer (int new_length)
+WWStringClass::Get_Buffer (int new_length)
 {
 	Uninitialised_Grow (new_length);
 
@@ -555,7 +555,7 @@ StringClass::Get_Buffer (int new_length)
 //	Peek_Buffer
 ///////////////////////////////////////////////////////////////////
 inline TCHAR *
-StringClass::Peek_Buffer (void)
+WWStringClass::Peek_Buffer (void)
 {
 	return m_Buffer;
 }
@@ -564,7 +564,7 @@ StringClass::Peek_Buffer (void)
 //	Peek_Buffer
 ///////////////////////////////////////////////////////////////////
 inline const TCHAR *
-StringClass::Peek_Buffer (void) const
+WWStringClass::Peek_Buffer (void) const
 {
 	return m_Buffer;
 }
@@ -572,8 +572,8 @@ StringClass::Peek_Buffer (void) const
 ///////////////////////////////////////////////////////////////////
 //	operator+=
 ///////////////////////////////////////////////////////////////////
-inline const StringClass &
-StringClass::operator+= (const StringClass &string)
+inline const WWStringClass &
+WWStringClass::operator+= (const WWStringClass &string)
 {
 	int src_len = string.Get_Length();
 	if (src_len > 0) {
@@ -598,10 +598,10 @@ StringClass::operator+= (const StringClass &string)
 ///////////////////////////////////////////////////////////////////
 //	operator+=
 ///////////////////////////////////////////////////////////////////
-inline StringClass
-operator+ (const StringClass &string1, const StringClass &string2)
+inline WWStringClass
+operator+ (const WWStringClass &string1, const WWStringClass &string2)
 {
-	StringClass new_string(string1, true);
+	WWStringClass new_string(string1, true);
 	new_string += string2;
 	return new_string;
 }
@@ -609,10 +609,10 @@ operator+ (const StringClass &string1, const StringClass &string2)
 ///////////////////////////////////////////////////////////////////
 //	operator+=
 ///////////////////////////////////////////////////////////////////
-inline StringClass
-operator+ (const TCHAR *string1, const StringClass &string2)
+inline WWStringClass
+operator+ (const TCHAR *string1, const WWStringClass &string2)
 {
-	StringClass new_string(string1, true);
+	WWStringClass new_string(string1, true);
 	new_string += string2;
 	return new_string;
 }
@@ -620,11 +620,11 @@ operator+ (const TCHAR *string1, const StringClass &string2)
 ///////////////////////////////////////////////////////////////////
 //	operator+=
 ///////////////////////////////////////////////////////////////////
-inline StringClass
-operator+ (const StringClass &string1, const TCHAR *string2)
+inline WWStringClass
+operator+ (const WWStringClass &string1, const TCHAR *string2)
 {
-	StringClass new_string(string1, true);
-	StringClass new_string2(string2, true);
+	WWStringClass new_string(string1, true);
+	WWStringClass new_string2(string2, true);
 	new_string += new_string2;
 	return new_string;
 }
@@ -635,7 +635,7 @@ operator+ (const StringClass &string1, const TCHAR *string2)
 //	Return allocated size of the string buffer
 ///////////////////////////////////////////////////////////////////
 inline int
-StringClass::Get_Allocated_Length (void) const
+WWStringClass::Get_Allocated_Length (void) const
 {
 	int allocated_length = 0;
 
@@ -659,7 +659,7 @@ StringClass::Get_Allocated_Length (void) const
 // performed.
 ///////////////////////////////////////////////////////////////////
 inline int
-StringClass::Get_Length (void) const
+WWStringClass::Get_Length (void) const
 {
 	int length = 0;
 
@@ -677,7 +677,7 @@ StringClass::Get_Length (void) const
 		//
 		if (length == 0) {
 			length = _tcslen (m_Buffer);
-			((StringClass *)this)->Store_Length (length);
+			((WWStringClass *)this)->Store_Length (length);
 		}
 	}
 
@@ -691,7 +691,7 @@ StringClass::Get_Length (void) const
 // as the contents of the new buffer are not necessarily defined.
 ///////////////////////////////////////////////////////////////////
 inline void
-StringClass::Set_Buffer_And_Allocated_Length (TCHAR *buffer, int length)
+WWStringClass::Set_Buffer_And_Allocated_Length (TCHAR *buffer, int length)
 {
 	Free_String ();
 	m_Buffer = buffer;
@@ -703,7 +703,7 @@ StringClass::Set_Buffer_And_Allocated_Length (TCHAR *buffer, int length)
 		Store_Allocated_Length (length);
 		Store_Length (0);		
 	} else {
-		DASSERT (length == 0);
+		assert (length == 0);
 	}
 
 	return ;
@@ -713,13 +713,13 @@ StringClass::Set_Buffer_And_Allocated_Length (TCHAR *buffer, int length)
 // Allocate_Buffer
 ///////////////////////////////////////////////////////////////////
 inline TCHAR *
-StringClass::Allocate_Buffer (int length)
+WWStringClass::Allocate_Buffer (int length)
 {
 	//
 	//	Allocate a buffer that is 'length' characters long, plus the
 	// bytes required to hold the header.
 	//
-	char *buffer = new char[(sizeof (TCHAR) * length) + sizeof (StringClass::_HEADER)];
+	char *buffer = new char[(sizeof (TCHAR) * length) + sizeof (WWStringClass::_HEADER)];
 	
 	//
 	//	Fill in the fields of the header
@@ -731,29 +731,29 @@ StringClass::Allocate_Buffer (int length)
 	//
 	//	Return the buffer as if it was a TCHAR pointer
 	//
-	return reinterpret_cast<TCHAR *>(buffer + sizeof (StringClass::_HEADER));
+	return reinterpret_cast<TCHAR *>(buffer + sizeof (WWStringClass::_HEADER));
 }
 
 ///////////////////////////////////////////////////////////////////
 // Get_Header
 ///////////////////////////////////////////////////////////////////
-inline StringClass::HEADER *
-StringClass::Get_Header (void) const
+inline WWStringClass::HEADER *
+WWStringClass::Get_Header (void) const
 {
-	return reinterpret_cast<HEADER *>(((char *)m_Buffer) - sizeof (StringClass::_HEADER));
+	return reinterpret_cast<HEADER *>(((char *)m_Buffer) - sizeof (WWStringClass::_HEADER));
 }
 
 ///////////////////////////////////////////////////////////////////
 // Store_Allocated_Length
 ///////////////////////////////////////////////////////////////////
 inline void
-StringClass::Store_Allocated_Length (int allocated_length)
+WWStringClass::Store_Allocated_Length (int allocated_length)
 {
 	if (m_Buffer != m_EmptyString) {
 		HEADER *header					= Get_Header ();
 		header->allocated_length	= allocated_length;
 	} else {
-		DASSERT (allocated_length == 0);
+		assert (allocated_length == 0);
 	}
 
 	return ;
@@ -766,13 +766,13 @@ StringClass::Store_Allocated_Length (int allocated_length)
 // be sure that the len is correct.
 ///////////////////////////////////////////////////////////////////
 inline void
-StringClass::Store_Length (int length)
+WWStringClass::Store_Length (int length)
 {
 	if (m_Buffer != m_EmptyString) {
 		HEADER *header		= Get_Header ();
 		header->length		= length;
 	} else {
-		DASSERT (length == 0);
+		assert (length == 0);
 	}
 
 	return ;

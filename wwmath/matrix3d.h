@@ -593,7 +593,7 @@ WWINLINE void Matrix3D::Set(const Vector3 & axis,float angle)
  *=============================================================================================*/
 WWINLINE void Matrix3D::Set(const Vector3 & axis,float s,float c)
 {
-	DASSERT(WWMath::Fabs(axis.Length2() - 1.0f) < 0.001f);
+	assert(WWMath::Fabs(axis.Length2() - 1.0f) < 0.001f);
 
 	Row[0].Set(
 		(float)(axis[0]*axis[0] + c*(1.0f - axis[0]*axis[0])),
@@ -1521,7 +1521,7 @@ WWINLINE float submul(const Vector4& row, float tmp1, float tmp2, float tmp3)
 // does "this = that * this"
 WWINLINE void Matrix3D::preMul(const Matrix3D& that)
 {
-	DASSERT(this != &that);
+	assert(this != &that);
 
 	// yes, this is ok. see the comments for 'mul'
 	this->mul(that, *this);
@@ -1530,7 +1530,7 @@ WWINLINE void Matrix3D::preMul(const Matrix3D& that)
 // does "this = this * that"
 WWINLINE void Matrix3D::postMul(const Matrix3D& that)
 {
-	DASSERT(this != &that);
+	assert(this != &that);
 
 #define AVOID_TEMP_IN_POSTMUL
 #ifdef AVOID_TEMP_IN_POSTMUL
@@ -1574,7 +1574,7 @@ WWINLINE void Matrix3D::postMul(const Matrix3D& that)
 // does "this = A * B"
 WWINLINE void Matrix3D::mul(const Matrix3D& A, const Matrix3D& B)
 {
-	DASSERT(this != &A);
+	assert(this != &A);
 	//assert(this != &B);
 	// nope, this is actually ok. (srj)
 	//assert(this != &B);
@@ -1663,7 +1663,7 @@ WWINLINE void Matrix3D::mulVector3(const Vector3& in, Vector3& out) const
 
 WWINLINE void Matrix3D::mulVector3Array(const Vector3* in, Vector3* out, int count) const
 {
-	DASSERT(in != out);
+	assert(in != out);
 #ifdef ALLOW_TEMPORARIES
 	for (i=0; i<count; i++)
 	{

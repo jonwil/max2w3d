@@ -432,7 +432,6 @@ Class_ID	GameMtlPassDlg::ClassID()
 void GameMtlPassDlg::SetThing(ReferenceTarget* target)
 {
 	// Note, parent will "reload" when our "thing" changes :-)
-#line 419
 	assert (target->SuperClassID()==MATERIAL_CLASS_ID);
 	assert (target->ClassID()==GameMaterialClassID);
 

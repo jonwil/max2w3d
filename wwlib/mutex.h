@@ -124,7 +124,7 @@ class FastCriticalSectionClass
 		volatile unsigned& nFlag=Flag;
 
 		#define ts_lock _emit 0xF0
-		DASSERT(((unsigned)&nFlag % 4) == 0);
+		assert(((unsigned)&nFlag % 4) == 0);
 
 		__asm mov ebx, [nFlag]
 		__asm ts_lock

@@ -263,7 +263,7 @@ WWINLINE Vector3 Quaternion::Rotate_Vector(const Vector3 & v) const
 
 WWINLINE void Quaternion::Rotate_Vector(const Vector3 & v,Vector3 * result) const
 {
-	DASSERT(result != NULL);
+	assert(result != NULL);
 	
 	float x = W*v.X + (Y*v.Z - v.Y*Z);
 	float y = W*v.Y - (X*v.Z - v.X*Z);
@@ -277,7 +277,7 @@ WWINLINE void Quaternion::Rotate_Vector(const Vector3 & v,Vector3 * result) cons
 
 WWINLINE void Quaternion::PostMultiply(const Quaternion& q)
 {
-	DASSERT(&q != this);
+	assert(&q != this);
 	Quaternion a(*this);
 
 	X = a.W * q.X + q.W * a.X + (a.Y * q.Z - q.Y * a.Z);

@@ -358,8 +358,8 @@ WWINLINE void Matrix4x4::Init_Ortho
 	float zfar
 )
 {
-	DASSERT(znear >= 0.0f);
-	DASSERT(zfar > znear);
+	assert(znear >= 0.0f);
+	assert(zfar > znear);
 
 	Make_Identity();
 	Row[0][0] = 2.0f / (right - left);
@@ -400,8 +400,8 @@ WWINLINE void Matrix4x4::Init_Ortho
  *=============================================================================================*/
 WWINLINE void Matrix4x4::Init_Perspective(float hfov,float vfov,float znear,float zfar)
 {
-	DASSERT(znear > 0.0f);
-	DASSERT(zfar > znear);
+	assert(znear > 0.0f);
+	assert(zfar > znear);
 
 	Make_Identity();
 	Row[0][0] = static_cast<float>(1.0 / tan(hfov*0.5));
@@ -453,8 +453,8 @@ WWINLINE void Matrix4x4::Init_Perspective
 	float zfar
 )
 {
-	DASSERT(znear > 0.0f);
-	DASSERT(zfar > 0.0f);
+	assert(znear > 0.0f);
+	assert(zfar > 0.0f);
 
 	Make_Identity();
 	Row[0][0] = static_cast<float>(2.0*znear / (right - left));

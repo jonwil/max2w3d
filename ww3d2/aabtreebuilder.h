@@ -50,7 +50,6 @@
 #include "aaplane.h"
 #include "bittype.h"
 #include <float.h>
-#include <new>
 
 class AABTreeClass;
 class ChunkSaveClass;

@@ -45,10 +45,6 @@
 #include "stdafx.h"
 #include <stdio.h>
 #include <Max.h>
-#include <locale>
-#include "asciistring.h"
-#include "unicodestring.h"
-#include "..\math\math.h"
 #include "dllmain.h"
 #include "w3ddesc.h"
 #include "w3dexp.h"
@@ -61,8 +57,6 @@
 #include "resource.h"
 
 #define DLLEXPORT __declspec(dllexport)
-
-void MemoryPoolInit() {}
 
 /*****************************************************************************
 *	Globals
@@ -216,9 +210,4 @@ TCHAR * Get_String( int id )
 	if (AppInstance)
 		return LoadString(AppInstance, id, buf, sizeof(buf)) ? buf : NULL;
 	return NULL;
-}
-
-const char *DebugGetDefaultCommands(void)
-{
-    return "!debug.io flat add";
 }

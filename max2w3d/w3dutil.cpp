@@ -93,14 +93,12 @@ int MaterialReferenceMaker::NumRefs()
 
 RefTargetHandle MaterialReferenceMaker::GetReference (int i)
 {
-#line 77
 	assert (i < ReferenceCount);
 	return (MaterialPtr);
 }
 
 void MaterialReferenceMaker::SetReference (int i, RefTargetHandle rtarg)
 {
-#line 83
 	assert (i < ReferenceCount);
 	MaterialPtr = (Mtl*) rtarg;
 }
@@ -485,7 +483,6 @@ void W3DUtilityClass::eval_node_states(INodeListClass * list,NodeStatesStruct * 
 	for (unsigned int ni=0; ni<list->Num_Nodes(); ni++) {
 		
 		W3DAppData2Struct * wdata = get_app_data_2((*list)[ni]);
-#line 468
 		assert(wdata);
 
 		ns->ExportHierarchy +=		(wdata->Is_Bone() ? 1 : 0);
@@ -532,7 +529,6 @@ void W3DUtilityClass::eval_node_states(INodeListClass * list,NodeStatesStruct * 
 		if (ns->DamageRegion != MAX_DAMAGE_REGIONS)
 		{
 			W3DAppData1Struct *wdata1 = get_app_data_1((*list)[ni]);
-#line 515
 			assert(wdata1);
 			if (wdata1->DamageRegion != ns->DamageRegion)
 				ns->DamageRegion = MAX_DAMAGE_REGIONS;
@@ -873,7 +869,6 @@ void W3DUtilityClass::export_with_standard_materials()
 
 	if (MaterialReferenceMaker::ReferenceCount > 0) {
 		gamenodematerials = new MaterialReferenceMaker [MaterialReferenceMaker::ReferenceCount];
-#line 854
 		assert (gamenodematerials != NULL);
 	}
 
@@ -916,7 +911,6 @@ int W3DUtilityClass::convert_materials (MaterialConversionEnum conversion, Mater
 
 							case GAME_REFERENCE_COUNT:
 								if (nodemtl->ClassID() == GameMaterialClassID) {
-#line 896
 									assert (((GameMtl*) nodemtl)->Substitute_Material() == NULL);
 								}
 								break;
@@ -965,7 +959,6 @@ int W3DUtilityClass::convert_materials (MaterialConversionEnum conversion, Mater
 									
 									case GAME_REFERENCE_COUNT:
 										if (submaterial->ClassID() == GameMaterialClassID) {
-#line 944
 											assert (((GameMtl*) submaterial)->Substitute_Material() == NULL);
 										}
 										break;
@@ -1336,7 +1329,6 @@ void W3DUtilityClass::generate_node_name(INode * node)
 	if (NameOptions.AssignCollisionBits) {
 		
 		W3DAppData2Struct * wdata = W3DAppData2Struct::Get_App_Data(node);
-#line 1314
 		assert(wdata);
 		
 		wdata->Enable_Physical_Collision(NameOptions.PhysicalCollision);
@@ -1410,7 +1402,6 @@ W3DAppData1Struct * W3DUtilityClass::get_app_data_1(INode * node)
 		node->AddAppDataChunk(W3DUtilityClassID,UTILITY_CLASS_ID,1,sizeof(W3DAppData1Struct),wdata);
 
 		appdata = node->GetAppDataChunk(W3DUtilityClassID,UTILITY_CLASS_ID,1);
-#line 1387
 		assert(appdata);
 	}
 
@@ -1609,7 +1600,6 @@ SettingsFormClass::~SettingsFormClass(void)
 			prev = prev->Next;
 		}
 
-#line 1585
 		assert(cur == this);
 		if (cur == this) {
 			prev->Next = cur->Next;
@@ -1649,7 +1639,6 @@ void SettingsFormClass::Init(void)
 	// Initialize the contents of the dazzle combo
 	// Reset the dazzle combo
 	HWND dazzle_combo = GetDlgItem(Hwnd,IDC_DAZZLE_COMBO);
-#line 1624
 	assert(dazzle_combo != NULL);
 	SendMessage(dazzle_combo,CB_RESETCONTENT,0,0);
 

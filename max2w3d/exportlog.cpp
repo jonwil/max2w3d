@@ -42,9 +42,10 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "stdafx.h"
+#include <windows.h>
+#include <utillib.h>
 #include "exportlog.h"
 #include "logdlg.h"
-#include <assert.h>
 
 
 /*
@@ -75,7 +76,6 @@ static int _PrimitiveCount=0;
  *=============================================================================================*/
 void ExportLog::Init(HWND parent)
 {
-#line 62
 	assert(_LogDialog == NULL);
 	_LogDialog = new LogDataDialogClass(parent);
 	_VertexCount=0;

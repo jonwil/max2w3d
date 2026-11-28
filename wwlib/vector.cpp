@@ -52,6 +52,8 @@
  *   VectorClass<T>::~VectorClass -- Default destructor for vector class.                      *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
+#include    <windows.h>
+#include    <utillib.h>
 #include	"always.h"
 #include	"vector.h"
 #include	<string.h>
@@ -334,7 +336,7 @@ void BooleanVectorClass::Fixup(int index) const
 		**	the boolean array accordingly.
 		*/
 		if (LastIndex != -1) {
-			DASSERT(unsigned(LastIndex) < unsigned(BitCount));
+			assert(unsigned(LastIndex) < unsigned(BitCount));
 			Set_Bit((void*)&BitArray[0], LastIndex, Copy);
 		}
 
@@ -343,7 +345,7 @@ void BooleanVectorClass::Fixup(int index) const
 		**	value with the appropriate data from the bit array.
 		*/
 		if (index != -1) {
-			DASSERT(unsigned(index) < unsigned(BitCount));
+			assert(unsigned(index) < unsigned(BitCount));
 			((unsigned char &)Copy) = (unsigned char)Get_Bit((void*)&BitArray[0], index);
 //			((unsigned char&)Copy) = Get_Bit((void*)&BitArray[0], index);
 		}

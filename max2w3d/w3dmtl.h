@@ -41,7 +41,6 @@
 #ifndef W3DMTL_H
 #define W3DMTL_H
 
-#include <assert.h>
 #include "always.h"
 #include "w3d_file.h"
 #include "vector.h"
@@ -100,8 +99,8 @@ public:
 	/*
 	** Construction from Max materials
 	*/
-	void								Init(Mtl * mtl);
-	void								Init(GameMtl * gamemtl);
+	void								Init(Mtl * mtl, char *materialColorTexture=NULL);
+	void								Init(GameMtl * gamemtl, char *materialColorTexture=NULL);
 	void								Init(Mtl* mtl, IDxMaterial2* dxMtl);
 
 	/*
@@ -307,7 +306,6 @@ private:
 	public:
 		ShadeClass & operator = (const ShadeClass & that) { Shader = that.Shader; Crc = that.Crc; return *this;}
 		bool operator != (const ShadeClass & that) { return !(*this == that); }
-#line 293
 		bool operator == (const ShadeClass & that) { assert(0); return false; }
 
 		W3dShaderStruct				Shader;
@@ -324,7 +322,6 @@ private:
 	public:
 		TexClass & operator = (const TexClass & that) { Map = that.Map; Crc = that.Crc; return *this; }
 		bool operator != (const TexClass & that) { return !(*this == that); }
-#line 309
 		bool operator == (const TexClass & that) { assert(0); return false; }
 
 		W3dMapClass						Map;
@@ -336,7 +333,6 @@ private:
 	public:
 		FXShaderClass & operator = (const FXShaderClass & that);
 		bool operator != (const FXShaderClass & that) { return !(*this == that); }
-#line 323
 		bool operator == (const FXShaderClass & that) { assert(0); return false; }
 
 		W3dFXShaderStruct				FXShader;

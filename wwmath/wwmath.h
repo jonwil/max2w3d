@@ -43,7 +43,7 @@
 #define WWMATH_H
 
 #include "always.h"
-#include "..\math\math.h"
+#include <math.h>
 #include <float.h>
 
 /*
@@ -499,8 +499,8 @@ WWINLINE float WWMath::Fast_Acos(float val)
 	idx1+=ARC_TABLE_SIZE/2;
 
 	// we dont even get close to the edge of the table...
-	DASSERT((idx0 >= 0) && (idx0 < ARC_TABLE_SIZE));
-	DASSERT((idx1 >= 0) && (idx1 < ARC_TABLE_SIZE));
+	assert((idx0 >= 0) && (idx0 < ARC_TABLE_SIZE));
+	assert((idx1 >= 0) && (idx1 < ARC_TABLE_SIZE));
 
 	// compute and return the interpolated value
 	return (1.0f - frac) * _FastAcosTable[idx0] + frac * _FastAcosTable[idx1];
@@ -536,8 +536,8 @@ WWINLINE float WWMath::Fast_Asin(float val)
 	idx1+=ARC_TABLE_SIZE/2;
 
 	// we dont even get close to the edge of the table...
-	DASSERT((idx0 >= 0) && (idx0 < ARC_TABLE_SIZE));
-	DASSERT((idx1 >= 0) && (idx1 < ARC_TABLE_SIZE));
+	assert((idx0 >= 0) && (idx0 < ARC_TABLE_SIZE));
+	assert((idx1 >= 0) && (idx1 < ARC_TABLE_SIZE));
 
 	// compute and return the interpolated value
 	return (1.0f - frac) * _FastAsinTable[idx0] + frac * _FastAsinTable[idx1];

@@ -18,7 +18,7 @@
 #ifndef FXSHADERPARAMETER_H
 #define FXSHADERPARAMETER_H
 
-#include "asciistring.h"
+#include "wwstring.h"
 #include "w3d_file.h"
 #include "matrix3d.h"
 #include <vector>
@@ -48,9 +48,9 @@ namespace FXShader
 	    void SetName(const char *name);
 	    void SetType(W3dFXShaderConstantInfo::Type type);
 	    void SetTextureValue(const char *fullpath);
-	    AsciiString Name;
+	    WWStringClass Name;
 	    W3dFXShaderConstantInfo::Type Type;
-	    AsciiString TextureValue;
+	    WWStringClass TextureValue;
 	    float FloatValue[4];
 	    int IntValue;
 	    bool BoolValue;
@@ -59,9 +59,9 @@ namespace FXShader
 	class ParameterList : public std::vector<Parameter>
 	{
 	public:
-		Parameter* GetParameter(const AsciiString &name)
+		Parameter* GetParameter(const WWStringClass &name)
 		{
-			for (iterator i = begin();i != end() && i->Name.compareNoCase(name);i++)
+			for (iterator i = begin();i != end() && i->Name.Compare_No_Case(name);i++)
 			{
 			}
 
@@ -75,9 +75,9 @@ namespace FXShader
 			}
 		}
 
-		const Parameter* GetParameter(const AsciiString &name) const
+		const Parameter* GetParameter(const WWStringClass &name) const
 		{
-			for (const_iterator i = begin();i != end() && i->Name.compareNoCase(name);i++)
+			for (const_iterator i = begin();i != end() && i->Name.Compare_No_Case(name);i++)
 			{
 			}
 
@@ -93,7 +93,7 @@ namespace FXShader
 		
 		void AddOrSetParameter(const Parameter& parameter)
 		{
-			for (iterator i = begin();i != end() && i->Name.compareNoCase(parameter.Name);i++)
+			for (iterator i = begin();i != end() && i->Name.Compare_No_Case(parameter.Name);i++)
 			{
 			}
 

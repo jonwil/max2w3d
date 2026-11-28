@@ -41,7 +41,6 @@
 #include "stdafx.h"
 #include "SceneSetupDlg.h"
 #include <Max.h>
-#include <assert.h>
 
 static BOOL CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wAparam, LPARAM lParam);
 
@@ -61,7 +60,6 @@ SceneSetupDlg::SceneSetupDlg(Interface *max_interface)
 	m_LodProc = 3;
 	m_hWnd = NULL;
 	m_MaxInterface = max_interface;
-#line 46
 	assert(max_interface != NULL);
 }
 
@@ -74,7 +72,6 @@ void SceneSetupDlg::SetEditInt (int control_id, int value)
 	char buf[64];
 	sprintf(buf, "%d", value);
 	HWND edit = GetDlgItem(m_hWnd, control_id);
-#line 58
 	assert(edit != NULL);
 	SetWindowText(edit, buf);
 }
@@ -84,7 +81,6 @@ void SceneSetupDlg::SetEditFloat (int control_id, float value)
 	char buf[64];
 	sprintf(buf, "%.0f", value);
 	HWND edit = GetDlgItem(m_hWnd, control_id);
-#line 67
 	assert(edit != NULL);
 	SetWindowText(edit, buf);
 }
@@ -93,7 +89,6 @@ int SceneSetupDlg::GetEditInt (int control_id)
 {
 	char buf[64];
 	HWND edit = GetDlgItem(m_hWnd, control_id);
-#line 75
 	assert(edit != NULL);
 	GetWindowText(edit, buf, sizeof(buf));
 	int value = 0;
@@ -105,7 +100,6 @@ float SceneSetupDlg::GetEditFloat (int control_id)
 {
 	char buf[64];
 	HWND edit = GetDlgItem(m_hWnd, control_id);
-#line 86
 	assert(edit != NULL);
 	GetWindowText(edit, buf, sizeof(buf));
 	float value = 0;
@@ -117,7 +111,6 @@ bool SceneSetupDlg::ValidateEditFloat (int control_id)
 {
 	char buf[64];
 	HWND edit = GetDlgItem(m_hWnd, control_id);
-#line 97
 	assert(edit != NULL);
 	GetWindowText(edit, buf, sizeof(buf));
 	float value = 0;

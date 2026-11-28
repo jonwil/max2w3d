@@ -166,6 +166,4 @@ template <class T> T ww_max(T a,T b)
 #define size_of(typ,id) sizeof(((typ*)0)->id)
 #endif
 
-#include "debug.h"
-
 #endif

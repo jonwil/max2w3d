@@ -20,7 +20,7 @@
 				Name="VCCLCompilerTool"
 				Optimization="2"
 				InlineFunctionExpansion="1"
-				AdditionalIncludeDirectories="..\wwlib;..\debug;..\dxsdk\include"
+				AdditionalIncludeDirectories="..\wwlib;..\dxsdk\include;..\maxsdk\Include\max"
 				PreprocessorDefinitions="NDEBUG;_WINDOWS;WIN32;W3D_MAX4;PARAM_EDITING_ON"
 				StringPooling="TRUE"
 				RuntimeLibrary="0"

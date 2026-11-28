@@ -57,8 +57,6 @@
 #include "iostruct.h"
 #endif
 
-class File;
-
 /************************************************************************************
 
 	ChunkIO
@@ -185,7 +183,6 @@ class ChunkLoadClass
 public:
 
 	ChunkLoadClass(FileClass * file);
-	ChunkLoadClass(File * file);
 
 	// Chunk methods
 	bool					Open_Chunk();
@@ -208,8 +205,6 @@ public:
 	uint32				Read(IOVector4Struct * v);
 	uint32				Read(IOQuaternionStruct * q);
 
-	const char *Get_Filename();
-
 	// Seek over a block of bytes in the stream (same as Read but don't copy the data to a buffer)
 	sint32				Seek(sint32 nbytes);
 
@@ -218,7 +213,6 @@ private:
 	enum { MAX_STACK_DEPTH = 256 };
 
 	FileClass *			m_FileClass;
-	File *			m_File;
 
 	// Chunk reading support
 	int					StackIndex;
@@ -351,7 +345,7 @@ private:
 	}
 
 #define READ_MICRO_CHUNK_STRING(cload,id,var,size)		\
-	case (id):	DASSERT(cload.Cur_Micro_Chunk_Length() <= size); cload.Read(var,cload.Cur_Micro_Chunk_Length()); break;	\
+	case (id):	assert(cload.Cur_Micro_Chunk_Length() <= size); cload.Read(var,cload.Cur_Micro_Chunk_Length()); break;	\
 
 #define READ_MICRO_CHUNK_WWSTRING(cload,id,var)		\
 	case (id):	cload.Read(var.Get_Buffer(cload.Cur_Micro_Chunk_Length()),cload.Cur_Micro_Chunk_Length()); break;	\

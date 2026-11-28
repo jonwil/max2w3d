@@ -333,6 +333,7 @@
 #define IDC_LOCK_SETS                   1154
 #define IDC_EXPORT_MESH_AABTREES        1154
 #define IDC_TEXTURE_BUTTON              1155
+#define IDC_EXPORT_MESH_MAT_TO_TEXTURE  1155
 #define IDC_AMOUNT_EDIT                 1156
 #define IDC_EXPORT_MESH_OPTIMIZE        1156
 #define IDC_AMOUNT_SPIN                 1157

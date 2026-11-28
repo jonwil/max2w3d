@@ -59,7 +59,6 @@
 #include "errclass.h"
 #include "w3dutil.h"
 #include "exportlog.h"
-#include <new>
 
 /*********************************************************************************************** 
  * MotionClass::MotionClass -- constructor                                                     * 
@@ -487,7 +486,6 @@ void MotionClass::compute_frame_motion(int frame)
  *=============================================================================================*/
 void MotionClass::set_motion_matrix(int node,int frame,const Matrix3 & motion)
 {
-#line 546
 	assert(node >= 0);
 	assert(frame >= 0);
 	assert(node < BasePose->Num_Nodes());
@@ -512,7 +510,6 @@ void MotionClass::set_motion_matrix(int node,int frame,const Matrix3 & motion)
  *=============================================================================================*/
 Matrix3 MotionClass::get_motion_matrix(int node,int frame)
 {
-#line 570
 	assert(node >= 0);
 	assert(frame >= 0);
 	assert(node < BasePose->Num_Nodes());

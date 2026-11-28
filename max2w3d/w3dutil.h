@@ -107,6 +107,10 @@ struct W3dExportOptionsStruct
 	// all meshes.  Terrains should have all meshes exported in world space.
 	bool		EnableTerrainMode;
 
+	// Option to cause the exporter to generate textures from all materials using
+	// only diffuse color (no textures).  All such material colors will be placed
+	// into one texture page to improve batch rendering of models.
+	bool		EnableMaterialColorToTextureConversion;
 };
 
 

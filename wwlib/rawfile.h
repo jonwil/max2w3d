@@ -147,7 +147,7 @@ class RawFileClass : public FileClass
 			void * Handle;
 		#endif
 
-		StringClass Filename;
+		WWStringClass Filename;
 
 		//
 		// file date and time are in the following formats:

@@ -34,7 +34,8 @@
  * Functions:                                                                                  *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-
+#include <windows.h>
+#include <utillib.h>
 #include "wwmath.h"
 #include <stdlib.h>
 

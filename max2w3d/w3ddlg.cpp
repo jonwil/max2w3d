@@ -429,6 +429,8 @@ void W3dOptionsDialogClass::Dialog_Init()
 	// initialize the 'DisableExportAABTrees' option
 	CheckDlgButton(Hwnd,IDC_EXPORT_MESH_AABTREES,!Options->DisableExportAABTrees);
 
+	CheckDlgButton(Hwnd,IDC_EXPORT_MESH_MAT_TO_TEXTURE,Options->EnableMaterialColorToTextureConversion);
+
 #if ENABLE_MESH_OPTIMIZING
 	CheckDlgButton(Hwnd,IDC_EXPORT_MESH_OPTIMIZE,Options->EnableOptimizeMeshData);
 #endif
@@ -464,6 +466,10 @@ BOOL W3dOptionsDialogClass::Dialog_Ok()
 		changed = changed || (Options->DisableExportAABTrees != disable_export_aabs);
 		Options->DisableExportAABTrees = disable_export_aabs;
 
+		bool convert_materials = (IsDlgButtonChecked(Hwnd,IDC_EXPORT_MESH_MAT_TO_TEXTURE) == BST_CHECKED);
+		changed = changed || (Options->EnableMaterialColorToTextureConversion != convert_materials);
+		Options->EnableMaterialColorToTextureConversion = convert_materials;	
+
 #if ENABLE_MESH_OPTIMIZING
 		bool optimize_mesh_data = (IsDlgButtonChecked(Hwnd,IDC_EXPORT_MESH_OPTIMIZE) == BST_CHECKED);
 		changed = changed || (Options->EnableOptimizeMeshData != optimize_mesh_data);
@@ -476,6 +482,7 @@ BOOL W3dOptionsDialogClass::Dialog_Ok()
 		Options->SmoothBetweenMeshes = false;
 		Options->DisableExportAABTrees = false;
 		Options->EnableOptimizeMeshData = false;
+		Options->EnableMaterialColorToTextureConversion = false;
 	}
 	
 	// Hierarchy Options:
@@ -731,7 +738,6 @@ void W3dOptionsDialogClass::WHA_Compression_Flavor_Changed()
 
 	
 		default:		
-#line 716
 			assert(0);  // invalid compressed flavor setting
 			break;
 	

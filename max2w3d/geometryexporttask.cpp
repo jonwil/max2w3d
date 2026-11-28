@@ -61,6 +61,7 @@
 #include "maxworldinfo.h"
 #include "meshsave.h"
 #include "colboxsave.h"
+#include "dazzlesave.h"
 #include <bitarray.h>
  
 
@@ -128,7 +129,12 @@ public:
 																context.HTree,
 																context.CurTime,
 																*context.ProgressMeter,
-																&context.WorldInfo );
+																context.materialColors,
+																context.numMaterialColors,
+																context.numHouseColors,
+																context.materialColorTexture,
+																&context.WorldInfo
+																);
 
 		/*
 		** Export It
@@ -220,6 +226,46 @@ protected:
 
 };
 
+
+
+
+
+/**
+** DazzleGeometryExportTaskClass
+** Export task for INodes which are to generate W3D Dazzle objects
+*/
+class DazzleGeometryExportTaskClass : public GeometryExportTaskClass
+{
+public:
+	DazzleGeometryExportTaskClass(INode * node,GeometryExportContextClass & context) :
+		GeometryExportTaskClass(node,context)
+	{
+	}
+
+	virtual void Export_Geometry(GeometryExportContextClass & context)
+	{
+		/*
+		** Create the dazzle object
+		*/
+		DazzleSaveClass * dazzle = new DazzleSaveClass(	Name,
+																		ContainerName,
+																		Node,
+																		ExportSpace,
+																		context.CurTime,
+																		*context.ProgressMeter);
+		/*
+		** Export it.
+		*/
+		dazzle->Write_To_File(context.CSave);
+		delete dazzle;
+		context.ProgressMeter->Add_Increment();
+	};
+
+protected:
+
+	virtual int	Get_Geometry_Type(void) { return DAZZLE; }
+
+};
 
 
 
@@ -498,6 +544,10 @@ GeometryExportTaskClass::Create_Task(INode * node,GeometryExportContextClass & c
 		return new NullGeometryExportTaskClass(node,context);
 	}
 	
+	if (::Is_Dazzle(node)) {
+		return new DazzleGeometryExportTaskClass(node,context);
+	}
+
 	if (::Is_Aggregate(node)) {
 		return new AggregateGeometryExportTaskClass(node,context);		
 	}
@@ -843,7 +893,6 @@ Mtl* MeshGeometryExportTaskClass::Get_Single_Material(void)
  *=============================================================================================*/
 void MeshGeometryExportTaskClass::Split(DynamicVectorClass<MeshGeometryExportTaskClass *> & simple_meshes)
 {
-#line 821
 	assert(!Is_Single_Material());
 
 	Mtl *				nodemtl = Node->GetMtl();

@@ -86,6 +86,9 @@ const int VOXEL_RESOLUTION = 64;		// resolution to use when computing I, V and C
 
 #define DEBUG_VOXELS				0
 #define MIN_AABTREE_POLYGONS	8
+#define DIFFUSE_HOUSECOLOR_TEXTURE_PREFIX 0x4443485A		//'ZHCD' prefix put on all code generated textures
+#define DIFFUSE_COLOR_TEXTURE_PREFIX 0x44434d5A		//'ZMCD' prefix put on all code generated textures
+#define DIFFUSE_COLOR_TEXTURE_MASK	 0x4443005A
 
 
 /************************************************************************************
@@ -229,6 +232,10 @@ MeshSaveClass::MeshSaveClass
 	HierarchySaveClass * htree,
 	TimeValue curtime,
 	Progress_Meter_Class & meter,
+	unsigned int *	materialColors,
+	int	&numMaterialColors,
+	int &numHouseColors,
+	char *materialColorTexture,
 	WorldInfoClass * world_info
 ) :
 	MaxINode(inode),
@@ -282,7 +289,6 @@ MeshSaveClass::MeshSaveClass
 	//////////////////////////////////////////////////////////////////////
 	// Prepare the mesh header.
 	//////////////////////////////////////////////////////////////////////
-#line 272
 	assert(mesh_name != NULL);
 	assert(container_name != NULL);
 
@@ -317,7 +323,7 @@ MeshSaveClass::MeshSaveClass
 	//////////////////////////////////////////////////////////////////////
 	DebugPrint("processing materials\n");
 	scan_used_materials(mesh,nodemtl);
-	create_materials(nodemtl,wirecolor);
+	create_materials(nodemtl,wirecolor,materialColorTexture);
 
 	if (ExportOptions.Get_Sort_Level())
 	{
@@ -347,7 +353,14 @@ MeshSaveClass::MeshSaveClass
 	// Process the mesh
 	//////////////////////////////////////////////////////////////////////
 	Builder.Set_World_Info (world_info);
-	Build_Mesh(mesh, nodemtl);
+	Build_Mesh(mesh, nodemtl, materialColors, numMaterialColors, numHouseColors);
+
+	if (materialColorTexture)
+	{	//diffuse color materials are replaced by textures
+		//set diffuse to 255,255,255 so it has no effect.
+		fix_diffuse_materials(numHouseColors != 0);
+	}
+
 
 	//////////////////////////////////////////////////////////////////////
 	// Determine if the deformer should use alpha or v-color info
@@ -432,13 +445,54 @@ MeshSaveClass::~MeshSaveClass(void)
 	}
 }
 
-void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
+//search through previously found material colors and return index.  house colors are always placed in top row.
+void getMaterialUV(UVVert &tvert,unsigned int diffuse, unsigned int *materialColors, int &numMaterialColors, int &numHouseColors, bool house)
+{
+	int i;
+
+	if (house)
+	{	//this material is a house color, place it in first row.
+		for (i=0; i<16; i++)
+		{
+			if (materialColors[i]==diffuse)
+			{
+				tvert.x=((double)(i%16)+0.5)/16.0;	///@todo: MW: Remove hard-coded texture size
+				tvert.y=1.0-((double)(i/16)+0.5)/16.0;
+				numHouseColors=16;
+				return;
+			}
+		}
+
+		ExportLog::printf("\nUndefined House Color %d,%d,%d",(diffuse>>16)&0xff,(diffuse>>8)&0xff,diffuse&0xff);
+		assert(0);	//all house colors must be from a predefined range of reds
+	}
+
+	for (i=16; i<(16+numMaterialColors); i++)
+	{
+		if (materialColors[i]==diffuse)
+		{
+			tvert.x=((double)(i%16)+0.5)/16.0;	///@todo: MW: Remove hard-coded texture size
+			tvert.y=1.0-((double)(i/16)+0.5)/16.0;
+			return;
+		}
+	}
+
+	//new color found
+	tvert.x=((double)(i%16)+0.5)/16.0;	///@todo: MW: Remove hard-coded texture size
+	tvert.y=1.0-((double)(i/16)+0.5)/16.0;
+
+	materialColors[i]=diffuse;
+	numMaterialColors++;
+}
+
+void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl, unsigned int *materialColors, int &numMaterialColors, int &numHouseColors)
 {
 	int vert_counter;
 	int face_index;
 	int pass;
 	int stage;
 	float *vdata = NULL;
+	int firstSolidColoredMaterial=-1;
 
 	Builder.Reset(true,mesh.getNumFaces(),mesh.getNumFaces()/3);
 
@@ -486,7 +540,6 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 		if (Header.NumMaterials > 0) {
 			mat_index = MaterialRemapTable[(maxface.getMatID() % Header.NumMaterials)];
 		}		
-#line 477
 		assert(mat_index != -1); 
 
 		for (pass=0; pass<MaterialDesc.Pass_Count(); pass++) {
@@ -588,6 +641,29 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 					*/
 					UVVert tvert(0.0,0.0,0.0);
 
+					W3dVertexMaterialStruct *vmat=MaterialDesc.Get_Vertex_Material(mat_index, pass);
+					//Check if this material needs material color texture substitution.
+					W3dMapClass *map3d=MaterialDesc.Get_Texture(mat_index,pass,stage);
+					if (map3d && map3d->Filename && *((unsigned int *)map3d->Filename) == DIFFUSE_COLOR_TEXTURE_PREFIX)	//check for prefix
+					{
+						double Diffuse = vmat->Diffuse.Get_Color() >> 8;	//get material color
+
+						//MW: Encode the material color into the u texture coordinate
+						tvert.x=Diffuse;
+						tvert.y=Diffuse;
+
+						//find out material color location within texture page
+						if (strnicmp(MaterialDesc.Get_Vertex_Material_Name(mat_index,pass),"HouseColor",10)==0)
+							getMaterialUV(tvert,vmat->Diffuse.Get_Color() >> 8, materialColors, numMaterialColors, numHouseColors, true);
+						else
+							getMaterialUV(tvert,vmat->Diffuse.Get_Color() >> 8, materialColors, numMaterialColors, numHouseColors, false);
+
+						//Keep track of first vertex material converted, so we can remap all other non-textured
+						//materials to use the same material.
+						if (firstSolidColoredMaterial == -1)
+							firstSolidColoredMaterial=MaterialDesc.Get_Vertex_Material_Index(mat_index,pass);
+					}
+
 					/*
 					** If the mesh needs uv coords and they are present, copy the uv into tvert
 					*/
@@ -619,7 +695,10 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 							}
 						}
 
-						if ((uvarray != NULL) && (tvfacearray != NULL)) {
+						///@todo: MW: Forced ingoring of uv coordinates if no texture!  Is this ok?
+						W3dMapClass *map3d=MaterialDesc.Get_Texture(mat_index,pass,stage);
+
+						if (map3d && (uvarray != NULL) && (tvfacearray != NULL)) {
 							
 							int tvert_index = tvfacearray[face_index].t[max_vert_counter];
 							tvert = uvarray[tvert_index];
@@ -677,10 +756,16 @@ void MeshSaveClass::Build_Mesh(Mesh & mesh, Mtl *node_mtl)
 			}
 
 			/*
-			** Vertex materials
+			** Vertex materials (get's index of sub-material)
 			*/
 			for (pass = 0; pass<MaterialDesc.Pass_Count(); pass++) {
-				face.Verts[vert_counter].VertexMaterialIndex[pass] = MaterialDesc.Get_Vertex_Material_Index(mat_index,pass);
+
+				//if solid-color texture substitution, replace the vertex material with first solid one found.
+				W3dMapClass *map3d=MaterialDesc.Get_Texture(mat_index,pass,0);
+				if (map3d && map3d->Filename && *((unsigned int *)map3d->Filename) == DIFFUSE_COLOR_TEXTURE_PREFIX)	//check for prefix
+					face.Verts[vert_counter].VertexMaterialIndex[pass]=firstSolidColoredMaterial;
+				else
+					face.Verts[vert_counter].VertexMaterialIndex[pass] = MaterialDesc.Get_Vertex_Material_Index(mat_index,pass);
 				face.Verts[vert_counter].MaterialIndex = mat_index;
 			}
 
@@ -1059,7 +1144,6 @@ int MeshSaveClass::write_verts(ChunkSaveClass & csave)
 		return 1;
 	}
 		
-#line 1060
 	assert(Builder.Get_Vertex_Count() > 0);
 	assert(Builder.Get_Vertex_Count() == (int)Header.NumVertices);
 
@@ -1070,7 +1154,6 @@ int MeshSaveClass::write_verts(ChunkSaveClass & csave)
 
 		if ((Header.Attributes & W3D_MESH_FLAG_GEOMETRY_TYPE_MASK) != W3D_MESH_FLAG_GEOMETRY_TYPE_SKIN) {
 			
-#line 1070
 			assert(vert.Position[W3D_PRIMARY_BONE].X <= Header.Max.X);
 			assert(vert.Position[W3D_PRIMARY_BONE].Y <= Header.Max.Y);
 			assert(vert.Position[W3D_PRIMARY_BONE].Z <= Header.Max.Z);
@@ -1101,7 +1184,6 @@ int MeshSaveClass::write_verts(ChunkSaveClass & csave)
 		return 1;
 	}
 		
-#line 1101
 	assert(Builder.Get_Vertex_Count() > 0);
 	assert(Builder.Get_Vertex_Count() == (int)Header.NumVertices);
 
@@ -1111,7 +1193,6 @@ int MeshSaveClass::write_verts(ChunkSaveClass & csave)
 
 		if ((Header.Attributes & W3D_MESH_FLAG_GEOMETRY_TYPE_MASK) != W3D_MESH_FLAG_GEOMETRY_TYPE_SKIN) {
 			
-#line 1110
 			assert(vert.Position[W3D_SECONDARY_BONE].X <= Header.Max.X);
 			assert(vert.Position[W3D_SECONDARY_BONE].Y <= Header.Max.Y);
 			assert(vert.Position[W3D_SECONDARY_BONE].Z <= Header.Max.Z);
@@ -1339,7 +1420,6 @@ int MeshSaveClass::write_triangles(ChunkSaveClass & csave)
 		return 1;
 	}
 
-#line 1349
 	assert(Builder.Get_Face_Count() == (int)Header.NumTris);
 	for (int i=0; i<Builder.Get_Face_Count(); i++) {
 
@@ -1674,7 +1754,6 @@ int MeshSaveClass::write_textures(ChunkSaveClass & csave)
 
 int MeshSaveClass::write_pass(ChunkSaveClass & csave,int pass)
 {
-#line 1682
 	assert(pass >= 0);
 	assert(pass < MaterialDesc.Pass_Count());
 
@@ -1934,21 +2013,21 @@ int MeshSaveClass::write_fx_shaders(ChunkSaveClass & csave)
 				return 1;
 			}
 
-			int len = c.Name.getLength() + 1;
+			int len = c.Name.Get_Length() + 1;
 			if (csave.Write(&len, sizeof(len)) != sizeof(len)) {
 				return 1;
 			}
-			if (csave.Write(c.Name.str(), len) != len) {
+			if (csave.Write(c.Name, len) != len) {
 				return 1;
 			}
 
 			if (c.Type == W3dFXShaderConstantInfo::CT_TEXTURE)
 			{
-				len = c.TextureValue.getLength() + 1;
+				len = c.TextureValue.Get_Length() + 1;
 				if (csave.Write(&len, sizeof(len)) != sizeof(len)) {
 					return 1;
 				}
-				if (csave.Write(c.TextureValue.str(), len) != len) {
+				if (csave.Write(c.TextureValue, len) != len) {
 					return 1;
 				}
 			}
@@ -1974,7 +2053,6 @@ int MeshSaveClass::write_fx_shaders(ChunkSaveClass & csave)
 			}
 			else
 			{
-#line 1982
 				assert(false);
 				return 1;
 			}
@@ -2077,9 +2155,97 @@ int MeshSaveClass::scan_used_materials(Mesh & mesh,Mtl * nodemtl)
 			}
 		}
 		
-#line 2084
 		assert(matcount > 0);
 		return matcount;
+	}
+}
+
+//Check if material is solid, non-textured.
+int isTexturedMaterial(Mtl * mtl)
+{
+	Texmap * tmap;
+
+	tmap = mtl->GetSubTexmap(ID_DI);
+	if (mtl->ClassID() == GameMaterialClassID)
+	{
+		GameMtl * gamemtl=(GameMtl *)mtl;
+
+		for (int pass=0;pass<gamemtl->Get_Pass_Count(); pass++)
+		{
+			for (int stage=0; stage < W3dMaterialClass::MAX_STAGES; stage++)
+			{	if (gamemtl->Get_Texture_Enable(pass,stage) && gamemtl->Get_Texture(pass,stage))
+					return 1;	//using a texture
+			}
+		}
+		return 0;
+	}
+	else
+	{
+		return (tmap && tmap->ClassID() == Class_ID(BMTEX_CLASS_ID,0));
+	}
+}
+
+//count number of used solid materials (no texture)
+int MeshSaveClass::getNumSolidMaterials(Mtl * nodemtl)
+{
+	int mat_index;
+	int numSolid=0;
+
+	if ((nodemtl == NULL) || (nodemtl->NumSubMtls() <= 1))
+	{	//Check if diffuse texture present
+		if (isTexturedMaterial(nodemtl))
+			return 00;
+		return 1;
+	} 
+	else
+	{
+		int sub_mtl_count = nodemtl->NumSubMtls();
+	
+		for (mat_index=0; mat_index<sub_mtl_count; mat_index++)
+		{
+			if (MaterialRemapTable[mat_index] != -1)
+			{	//material is used on some faces
+				if (isTexturedMaterial(nodemtl->GetSubMtl(mat_index)))
+					continue;
+				numSolid++;
+			}
+		}
+		return numSolid;
+	}
+}
+
+//Cancels out the material colors by setting them to white.
+//Also changes prefix on texture names to use DIFFUSE_HOUSECOLOR_TEXTURE_PREFIX
+//if house color is used.
+void MeshSaveClass::fix_diffuse_materials(bool isHouseColor)
+{
+	uint8 color=255;
+	char	materialColorFilename[_MAX_FNAME + 1];
+
+	for (int mat_index=0; mat_index<MaterialDesc.Material_Count(); mat_index++)
+	{
+		for (int pass=0; pass<MaterialDesc.Pass_Count(); pass++)
+		{
+			W3dVertexMaterialStruct *vmat=MaterialDesc.Get_Vertex_Material(mat_index,pass);
+
+			for (int stage=0; stage<W3dMaterialClass::MAX_STAGES; stage++)
+			{
+				W3dMapClass *map3d=MaterialDesc.Get_Texture(mat_index,pass,stage);
+				if (map3d && map3d->Filename && (*((unsigned int *)map3d->Filename) & 0xffff00ff) == DIFFUSE_COLOR_TEXTURE_MASK)	//check for 'TXC^' prefix
+				{	//found a material which had its material color replaced by a texture
+					//set the material color to white so it's not being used.
+					vmat->Diffuse.Set(color,color,color);
+					vmat->Ambient.Set(color,color,color);
+
+					if (isHouseColor && *(map3d->Filename+1) != 'H')
+					{	//our material texture contains house colors, adjust the name
+						//by adding H prefix.
+						sprintf(materialColorFilename,"%s%s","ZHCD",map3d->Filename+4);
+						map3d->Set_Filename(materialColorFilename);
+					}
+				}
+			}
+		}
 	}
 }
 
@@ -2096,7 +2262,7 @@ int MeshSaveClass::scan_used_materials(Mesh & mesh,Mtl * nodemtl)
  *   10/26/1997 GH  : Created.                                                                 * 
  *   2/8/99     GTH : modified to use the MaterialRemapTable                                   *
  *=============================================================================================*/
-void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor)
+void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor, char *materialColorTexture)
 {
 	//////////////////////////////////////////////////////////////////////
 	// Create materials
@@ -2143,7 +2309,6 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor)
 		material.Set_Shader(shader,0);
 		MaterialDesc.Add_Material(material);
 
-#line 2151
 		assert(MaterialDesc.Material_Count() == 1);
 
 	} else if (!nodemtl) {
@@ -2167,14 +2332,17 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor)
 		material.Set_Shader(shader,0);
 
 		MaterialDesc.Add_Material(material,"WireColor");
-#line 2174
 		assert(MaterialDesc.Material_Count() == 1);
 
 	} else if (!nodemtl->IsMultiMtl()) {
 
 		Header.NumMaterials = 1;
 		W3dMaterialClass mat;
-		mat.Init(nodemtl);
+
+		if (isTexturedMaterial(nodemtl) == 0)
+			mat.Init(nodemtl,materialColorTexture);
+		else
+			mat.Init(nodemtl,(char *)NULL);
 
 		W3dMaterialDescClass::ErrorType err;
 		err = MaterialDesc.Add_Material(mat,nodemtl->GetName());
@@ -2185,7 +2353,6 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor)
 			ExportLog::printf(_string1);
 			throw ErrorClass(_string1);
 		}
-#line 2191
 		assert(MaterialDesc.Material_Count() == 1);
 
 	} else {
@@ -2198,7 +2365,10 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor)
 			// only process materials that were found to be used in the scan_used_materials call
 			if (MaterialRemapTable[mi] != -1) {
 			   			   
-				mat.Init(nodemtl->GetSubMtl(mi));//,domaps);
+				if (isTexturedMaterial(nodemtl->GetSubMtl(mi)) == 0)
+					mat.Init(nodemtl->GetSubMtl(mi),materialColorTexture);
+				else
+					mat.Init(nodemtl->GetSubMtl(mi),(char *)NULL);
 			
 				char * name;
 				W3dMaterialDescClass::ErrorType err;

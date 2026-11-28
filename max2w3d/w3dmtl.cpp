@@ -234,14 +234,12 @@ void W3dMaterialClass::Set_Surface_Type(unsigned int type)
 
 void W3dMaterialClass::Set_Sort_Level(int level)
 {
-#line 227
 	assert(level <= MAX_SORT_LEVEL);
 	SortLevel = level;
 }
 
 void W3dMaterialClass::Set_Pass_Count(int count)
 {
-#line 233
 	assert(count >= 0);
 	assert(count < MAX_PASSES);
 	PassCount = count;
@@ -249,7 +247,6 @@ void W3dMaterialClass::Set_Pass_Count(int count)
 
 void W3dMaterialClass::Set_Vertex_Material(const W3dVertexMaterialStruct & vmat,int pass)
 {
-#line 240
 	assert(pass >= 0);
 	assert(pass < PassCount);
 
@@ -261,7 +258,6 @@ void W3dMaterialClass::Set_Vertex_Material(const W3dVertexMaterialStruct & vmat,
 
 void W3dMaterialClass::Set_Mapper_Args(const char *args_buffer, int pass, int stage)
 {
-#line 251
 	assert(pass >= 0);
 	assert(pass < PassCount);
 	assert(stage >= 0);
@@ -280,7 +276,6 @@ void W3dMaterialClass::Set_Mapper_Args(const char *args_buffer, int pass, int st
 
 void W3dMaterialClass::Set_Shader(const W3dShaderStruct & shader,int pass)
 {
-#line 269
 	assert(pass >= 0);
 	assert(pass < PassCount);
 
@@ -289,7 +284,6 @@ void W3dMaterialClass::Set_Shader(const W3dShaderStruct & shader,int pass)
 
 void W3dMaterialClass::Set_Texture(const W3dMapClass & map,int pass,int stage)
 {
-#line 277
 	assert(pass >= 0);
 	assert(pass < PassCount);
 
@@ -301,7 +295,6 @@ void W3dMaterialClass::Set_Texture(const W3dMapClass & map,int pass,int stage)
 
 void W3dMaterialClass::Set_Map_Channel(int pass,int stage,int channel)
 {
-#line 288
 	assert(pass >= 0);
 	assert(pass < PassCount);
 	MapChannel[pass][stage] = channel;	
@@ -324,7 +317,6 @@ int W3dMaterialClass::Get_Pass_Count(void) const
 
 W3dVertexMaterialStruct * W3dMaterialClass::Get_Vertex_Material(int pass ) const
 {
-#line 310
 	assert(pass >= 0);
 	assert(pass < PassCount);
 	
@@ -333,7 +325,6 @@ W3dVertexMaterialStruct * W3dMaterialClass::Get_Vertex_Material(int pass ) const
 
 const char * W3dMaterialClass::Get_Mapper_Args(int pass, int stage) const
 {
-#line 318
 	assert(pass >= 0);
 	assert(pass < PassCount);
 	assert(stage >= 0);
@@ -344,7 +335,6 @@ const char * W3dMaterialClass::Get_Mapper_Args(int pass, int stage) const
 
 W3dShaderStruct W3dMaterialClass::Get_Shader(int pass) const
 {
-#line 328
 	assert(pass >= 0);
 	assert(pass < PassCount);
 	return Shaders[pass];	
@@ -352,7 +342,6 @@ W3dShaderStruct W3dMaterialClass::Get_Shader(int pass) const
 
 W3dMapClass * W3dMaterialClass::Get_Texture(int pass,int stage) const
 {
-#line 335
 	assert(pass >= 0);
 	assert(pass < PassCount);
 	assert(stage >= 0);
@@ -363,7 +352,6 @@ W3dMapClass * W3dMaterialClass::Get_Texture(int pass,int stage) const
 
 int W3dMaterialClass::Get_Map_Channel(int pass,int stage) const
 {
-#line 345
 	assert(pass >= 0);
 	assert(pass < PassCount);
 	assert(stage >= 0);
@@ -374,26 +362,23 @@ int W3dMaterialClass::Get_Map_Channel(int pass,int stage) const
 
 const W3dFXShaderStruct& W3dMaterialClass::Get_FX_Shader() const
 {
-#line 355
 	assert(Is_FX_Shader());
 	return FXShader;	
 }
 
 const FXShader::Parameter* W3dMaterialClass::Get_FX_Shader_Constants() const
 {
-#line 361
 	assert(Is_FX_Shader());
 	return FXShaderConstants;	
 }
 
 const int* W3dMaterialClass::Get_FX_Shader_Map_Channels() const
 {
-#line 367
 	assert(Is_FX_Shader());
 	return FXShaderMapChannels;
 }
 
-void W3dMaterialClass::Init(Mtl * mtl)
+void W3dMaterialClass::Init(Mtl * mtl, char *materialColorTexture)
 {
 	bool ps2_mat = false;
 	Reset();
@@ -404,7 +389,7 @@ void W3dMaterialClass::Init(Mtl * mtl)
 	}
 
 	if ((mtl->ClassID() == GameMaterialClassID) || ps2_mat) {
-		Init((GameMtl*)mtl);
+		Init((GameMtl*)mtl, materialColorTexture);	///@todo: Fix this for substituted textures.
 		return;
 	}
 
@@ -462,6 +447,18 @@ void W3dMaterialClass::Init(Mtl * mtl)
 		}
 	}
 
+	if (materialColorTexture && !mtl->GetSubTexmap(ID_DI) && !mtl->GetSubTexmap(ID_RL))
+	{	//no textures on material, substitute textures to improve rendering speed.
+		tex.Set_Filename(materialColorTexture);	///@todo: Fix this to procedural name/path
+		W3d_Shader_Set_Texturing(&shader,W3DSHADER_TEXTURING_ENABLE);
+		//This texture will hold solid pixels of material color, don't need any filtering.
+//		W3dTextureInfoStruct texinfo;
+//		memset(&texinfo,0,sizeof(texinfo));			
+//		texinfo.Attributes = texinfo.Attributes | /*W3DTEXTURE_NO_LOD|*/W3DTEXTURE_CLAMP_U | W3DTEXTURE_CLAMP_V;
+//		tex.Set_Anim_Info(&texinfo);	
+		Set_Texture(tex,0,0);
+	}
+
 	if (mat.Opacity != 1.0f) {
 		W3d_Shader_Set_Dest_Blend_Func(&shader,W3DSHADER_DESTBLENDFUNC_ONE_MINUS_SRC_ALPHA);
 		W3d_Shader_Set_Src_Blend_Func(&shader,W3DSHADER_SRCBLENDFUNC_SRC_ALPHA);
@@ -517,7 +514,7 @@ void W3dMaterialClass::Init(Mtl * mtl)
 	}
 }
 
-void W3dMaterialClass::Init(GameMtl * gamemtl)
+void W3dMaterialClass::Init(GameMtl * gamemtl, char *materialColorTexture)
 {
 	Reset();
 	PassCount = gamemtl->Get_Pass_Count();
@@ -649,7 +646,6 @@ void W3dMaterialClass::Init(GameMtl * gamemtl)
 								
 				// get the filename for the w3dmap texture
 				tex = (BitmapTex *)gamemtl->Get_Texture(pass,stage);
-#line 627
 				assert(tex->GetMapName());
 				w3dmap.Set_Filename(tex->GetMapName());
 				
@@ -701,9 +697,16 @@ void W3dMaterialClass::Init(GameMtl * gamemtl)
 				Set_Mapper_Args(gamemtl->Get_Mapping_Arg_Buffer(pass, stage), pass, stage);
 
 			} else {
-
+						if (materialColorTexture)
+						{	//no textures on material, substitute textures to improve rendering speed.
+							w3dmap.Reset();
+							w3dmap.Set_Filename(materialColorTexture);
+ 							
+							// plug it in and turn on texturing in the shader
+							Set_Texture(w3dmap,pass,stage);
+							shader.Texturing = W3DSHADER_TEXTURING_ENABLE;
+						}
 				break;	// break out of the loop (and dont put in stage 1 if stage 0 is missing...)
-			
 			}
 		}
 
@@ -830,7 +833,6 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 		}
 	}
 
-#line 809
 	assert(FXShader.ShaderFileName[0]);
 
 
@@ -887,7 +889,6 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 	}
 
 	int numTexcoords = (neededFVF & D3DFVF_TEXCOUNT_MASK) >> D3DFVF_TEXCOUNT_SHIFT;
-#line 869
 	assert (numTexcoords < MAX_FX_SHADER_TEXCOORDS);
 	for (int t = 0; t < numTexcoords; t++)
 	{
@@ -936,7 +937,6 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 			&& internalName.Substr(internalName.Length() - sizeof("mapChannel") + 1, sizeof("mapChannel") - 1)
 				== TSTR("mapChannel"))
 		{
-#line 918
 			assert (numTexcoords < MAX_FX_SHADER_TEXCOORDS);
 			FXShaderMapChannels[numTexcoords++] = pb->GetInt(pid);
 		}
@@ -973,7 +973,7 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 					if (i + j < pb->NumParams())
 					{
 						ParamID jid = pb->IndextoID(i + j);
-						if (pb->GetParameterType(jid) == TYPE_FLOAT && pb->GetLocalName(jid) == TSTR(c.Name.str()) + suffixes[j])
+						if (pb->GetParameterType(jid) == TYPE_FLOAT && pb->GetLocalName(jid) == TSTR(c.Name) + suffixes[j])
 						{
 							c.FloatValue[j] = pb->GetFloat(jid);
 						}
@@ -1105,7 +1105,6 @@ bool W3dMaterialDescClass::VertMatClass::operator != (const VertMatClass & that)
 
 bool W3dMaterialDescClass::VertMatClass::operator == (const VertMatClass & that) 
 { 
-#line 1095
 	assert(0); return false; 
 }
 
@@ -1330,7 +1329,6 @@ bool W3dMaterialDescClass::Is_Tangent_Frame_Neccessary(void) const
 
 W3dVertexMaterialStruct * W3dMaterialDescClass::Get_Vertex_Material(int vmat_index)
 {
-#line 1328
 	assert(vmat_index >= 0);
 	assert(vmat_index < VertexMaterials.Count());
 	return &(VertexMaterials[vmat_index].Material);
@@ -1338,7 +1336,6 @@ W3dVertexMaterialStruct * W3dMaterialDescClass::Get_Vertex_Material(int vmat_ind
 
 const char * W3dMaterialDescClass::Get_Mapper_Args(int vmat_index, int stage)
 {
-#line 1335
 	assert(vmat_index >= 0);
 	assert(vmat_index < VertexMaterials.Count());
 	assert(stage >= 0);
@@ -1348,7 +1345,6 @@ const char * W3dMaterialDescClass::Get_Mapper_Args(int vmat_index, int stage)
 
 W3dShaderStruct * W3dMaterialDescClass::Get_Shader(int shader_index)
 {
-#line 1344
 	assert(shader_index >= 0);
 	assert(shader_index < Shaders.Count());
 	return &(Shaders[shader_index].Shader);
@@ -1356,7 +1352,6 @@ W3dShaderStruct * W3dMaterialDescClass::Get_Shader(int shader_index)
 
 W3dMapClass * W3dMaterialDescClass::Get_Texture(int texture_index)
 {
-#line 1351
 	assert(texture_index >= 0);
 	assert(texture_index < Textures.Count());
 	return &(Textures[texture_index].Map);
@@ -1364,7 +1359,6 @@ W3dMapClass * W3dMaterialDescClass::Get_Texture(int texture_index)
 
 const W3dFXShaderStruct& W3dMaterialDescClass::Get_FX_Shader(int shader_index)
 {
-#line 1358
 	assert(shader_index >= 0);
 	assert(shader_index < FXShaders.Count());
 	return FXShaders[shader_index].FXShader;
@@ -1372,7 +1366,6 @@ const W3dFXShaderStruct& W3dMaterialDescClass::Get_FX_Shader(int shader_index)
 
 const FXShader::Parameter* W3dMaterialDescClass::Get_FX_Shader_Constants(int shader_index)
 {
-#line 1365
 	assert(shader_index >= 0);
 	assert(shader_index < FXShaders.Count());
 	return FXShaders[shader_index].FXShaderConstants;
@@ -1380,7 +1373,6 @@ const FXShader::Parameter* W3dMaterialDescClass::Get_FX_Shader_Constants(int sha
 
 int W3dMaterialDescClass::Get_FX_Shader_Map_Channel(int shader_index, int channel_index)
 {
-#line 1372
 	assert(shader_index >= 0);
 	assert(shader_index < FXShaders.Count());
 	assert(channel_index >= 0);
@@ -1390,7 +1382,6 @@ int W3dMaterialDescClass::Get_FX_Shader_Map_Channel(int shader_index, int channe
 
 const int* W3dMaterialDescClass::Get_FX_Shader_Map_Channels(int shader_index)
 {
-#line 1381
 	assert(shader_index >= 0);
 	assert(shader_index < FXShaders.Count());
 	return FXShaders[shader_index].FXShaderMapChannels;
@@ -1398,7 +1389,6 @@ const int* W3dMaterialDescClass::Get_FX_Shader_Map_Channels(int shader_index)
 
 int W3dMaterialDescClass::Get_Vertex_Material_Index(int mat_index,int pass)
 {
-#line 1388
 	assert(mat_index >= 0);
 	assert(mat_index < MaterialRemaps.Count());
 	assert(pass >= 0);
@@ -1408,7 +1398,6 @@ int W3dMaterialDescClass::Get_Vertex_Material_Index(int mat_index,int pass)
 
 int W3dMaterialDescClass::Get_Shader_Index(int mat_index,int pass)
 {
-#line 1397
 	assert(mat_index >= 0);
 	assert(mat_index < MaterialRemaps.Count());
 	assert(pass >= 0);
@@ -1418,7 +1407,6 @@ int W3dMaterialDescClass::Get_Shader_Index(int mat_index,int pass)
 
 int W3dMaterialDescClass::Get_Texture_Index(int mat_index,int pass,int stage)
 {
-#line 1406
 	assert(mat_index >= 0);
 	assert(mat_index < MaterialRemaps.Count());
 	assert(pass >= 0);
@@ -1430,7 +1418,6 @@ int W3dMaterialDescClass::Get_Texture_Index(int mat_index,int pass,int stage)
 
 int W3dMaterialDescClass::Get_FX_Shader_Index(int mat_index,int pass)
 {
-#line 1417
 	assert(mat_index >= 0);
 	assert(mat_index < MaterialRemaps.Count());
 	assert(pass >= 0);
@@ -1711,10 +1698,10 @@ unsigned long W3dMaterialDescClass::Compute_Crc(const W3dFXShaderStruct & fxShad
 
 unsigned long W3dMaterialDescClass::Compute_Parameter_Crc(const FXShader::Parameter& constant, unsigned long crc)
 {
-	crc = W3dMaterialDescClass::Add_String_To_Crc(constant.Name.str(), crc);
+	crc = W3dMaterialDescClass::Add_String_To_Crc(constant.Name, crc);
 	crc = CRC_Memory((unsigned char*)&constant.Type, sizeof(constant.Type), crc);
 	if (constant.Type == W3dFXShaderConstantInfo::CT_TEXTURE)
-		crc = W3dMaterialDescClass::Add_String_To_Crc(constant.TextureValue.str(), crc);
+		crc = W3dMaterialDescClass::Add_String_To_Crc(constant.TextureValue, crc);
 
 	crc = CRC_Memory((unsigned char*)&constant.FloatValue, sizeof(constant.FloatValue), crc);
 	crc = CRC_Memory((unsigned char*)&constant.IntValue, sizeof(constant.IntValue), crc);

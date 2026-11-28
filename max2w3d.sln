@@ -2,14 +2,9 @@ Microsoft Visual Studio Solution File, Format Version 8.00
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "max2w3d", "max2w3d\max2w3d.vcproj", "{3B7D9D4A-69D0-4898-8AB1-180C780EB450}"
 	ProjectSection(ProjectDependencies) = postProject
 		{0C971526-54D8-4A81-B984-7559932C3647} = {0C971526-54D8-4A81-B984-7559932C3647}
-		{0CE2C3EB-FA0A-467A-B9CB-443816E52F45} = {0CE2C3EB-FA0A-467A-B9CB-443816E52F45}
-		{9585D6DC-B3D8-4770-84FB-0BDD2CC4584B} = {9585D6DC-B3D8-4770-84FB-0BDD2CC4584B}
-		{17EF9E68-BBAF-4730-B65E-3DAE25586BB2} = {17EF9E68-BBAF-4730-B65E-3DAE25586BB2}
-		{05F6865A-0766-4547-89B2-DDDA82E9D909} = {05F6865A-0766-4547-89B2-DDDA82E9D909}
-		{D5B017EF-CFFD-42D9-B6FB-3BEB9A856D0E} = {D5B017EF-CFFD-42D9-B6FB-3BEB9A856D0E}
-		{7953D64D-D51E-4DDB-B9DF-24C693B62DF4} = {7953D64D-D51E-4DDB-B9DF-24C693B62DF4}
 		{B6256446-641D-4CCE-8552-9F7837FA5A57} = {B6256446-641D-4CCE-8552-9F7837FA5A57}
-		{CBA62746-C23F-4051-823A-C8E0F30EB195} = {CBA62746-C23F-4051-823A-C8E0F30EB195}
+		{05F6865A-0766-4547-89B2-DDDA82E9D909} = {05F6865A-0766-4547-89B2-DDDA82E9D909}
+		{0CE2C3EB-FA0A-467A-B9CB-443816E52F45} = {0CE2C3EB-FA0A-467A-B9CB-443816E52F45}
 	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "pluglib", "pluglib\pluglib.vcproj", "{05F6865A-0766-4547-89B2-DDDA82E9D909}"
@@ -28,26 +23,6 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "wwmath", "wwmath\wwmath.vcp
 	ProjectSection(ProjectDependencies) = postProject
 	EndProjectSection
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "string", "string\string.vcproj", "{7953D64D-D51E-4DDB-B9DF-24C693B62DF4}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
-EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sys_util", "sys_util\sys_util.vcproj", "{9585D6DC-B3D8-4770-84FB-0BDD2CC4584B}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
-EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "basetype", "basetype\basetype.vcproj", "{D5B017EF-CFFD-42D9-B6FB-3BEB9A856D0E}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
-EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "math", "math\math.vcproj", "{17EF9E68-BBAF-4730-B65E-3DAE25586BB2}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
-EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "debug", "debug\debug.vcproj", "{CBA62746-C23F-4051-823A-C8E0F30EB195}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
-EndProject
 Global
 	GlobalSection(SolutionConfiguration) = preSolution
 		MaxPluginRelease = MaxPluginRelease
@@ -63,16 +38,6 @@ Global
 		{0CE2C3EB-FA0A-467A-B9CB-443816E52F45}.MaxPluginRelease.Build.0 = maxpluginrelease|Win32
 		{0C971526-54D8-4A81-B984-7559932C3647}.MaxPluginRelease.ActiveCfg = maxpluginrelease|Win32
 		{0C971526-54D8-4A81-B984-7559932C3647}.MaxPluginRelease.Build.0 = maxpluginrelease|Win32
-		{7953D64D-D51E-4DDB-B9DF-24C693B62DF4}.MaxPluginRelease.ActiveCfg = staticrelease|Win32
-		{7953D64D-D51E-4DDB-B9DF-24C693B62DF4}.MaxPluginRelease.Build.0 = staticrelease|Win32
-		{9585D6DC-B3D8-4770-84FB-0BDD2CC4584B}.MaxPluginRelease.ActiveCfg = staticrelease|Win32
-		{9585D6DC-B3D8-4770-84FB-0BDD2CC4584B}.MaxPluginRelease.Build.0 = staticrelease|Win32
-		{D5B017EF-CFFD-42D9-B6FB-3BEB9A856D0E}.MaxPluginRelease.ActiveCfg = staticrelease|Win32
-		{D5B017EF-CFFD-42D9-B6FB-3BEB9A856D0E}.MaxPluginRelease.Build.0 = staticrelease|Win32
-		{17EF9E68-BBAF-4730-B65E-3DAE25586BB2}.MaxPluginRelease.ActiveCfg = staticrelease|Win32
-		{17EF9E68-BBAF-4730-B65E-3DAE25586BB2}.MaxPluginRelease.Build.0 = staticrelease|Win32
-		{CBA62746-C23F-4051-823A-C8E0F30EB195}.MaxPluginRelease.ActiveCfg = staticrelease|Win32
-		{CBA62746-C23F-4051-823A-C8E0F30EB195}.MaxPluginRelease.Build.0 = staticrelease|Win32
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 	EndGlobalSection

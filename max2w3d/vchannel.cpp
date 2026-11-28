@@ -37,15 +37,15 @@
 
 
 #include "stdafx.h"
+#include <windows.h>
+#include <utillib.h>
 #include "vchannel.h"
-#include <assert.h>
 #include <string.h>
 #include <stdlib.h>
 #include "w3d_file.h"
 #include "quat.h"
 #include "bchannel.h"
 #include "exportlog.h"
-#include <new>
 
 #define FILTER_TABLE_SIZE (256)
 #define FILTER_TABLE_GEN_START (16)
@@ -98,11 +98,9 @@ VectorChannelClass::VectorChannelClass
 	CompressAnimationRotationError(0.0f)
 {
 
-#line 86
 	assert(VectorLen > 0);
 	IdentVect = new float32[VectorLen];
 	Data = new float32[MaxFrames * VectorLen];
-#line 89
 	assert(Data);
 	assert(IdentVect);
 
@@ -146,7 +144,6 @@ VectorChannelClass::~VectorChannelClass(void)
 
 void VectorChannelClass::Set_Vector(int frameidx,float32 * vector)
 {
-#line 132
 	assert(frameidx >= 0);
 	assert(frameidx < MaxFrames);
 
@@ -161,7 +158,6 @@ void VectorChannelClass::Set_Vector(int frameidx,float32 * vector)
 
 float * VectorChannelClass::Get_Vector(int frameidx)
 {
-#line 146
 	assert(frameidx >= 0);
 	assert(frameidx < MaxFrames);
 
@@ -313,7 +309,6 @@ float VectorChannelClass::test_compress(int filter_index, float scale, float val
    
    float filter = filtertable[filter_index] * scale;
    			  
-#line 299
    assert(filter_index < FILTER_TABLE_SIZE);
                           
    float last_value = value1;	
@@ -335,7 +330,6 @@ float VectorChannelClass::test_compress(int filter_index, float scale, float val
             best_factor = try_factor;
          }
       }
-#line 320
       assert(best_factor <= 7);
       assert(best_factor >=-8);
       																	 
@@ -375,7 +369,6 @@ float VectorChannelClass::compress(int filter_index, float scale, float value1, 
    
    float filter = filtertable[filter_index] * scale;
    			  
-#line 359
    assert(filter_index < FILTER_TABLE_SIZE);
                           
    *pPacket = filter_index;
@@ -400,7 +393,6 @@ float VectorChannelClass::compress(int filter_index, float scale, float value1, 
                best_factor = try_factor;
             }
        	}
-#line 383
          assert(best_factor <= 7);
          assert(best_factor >=-8);
          																	 
@@ -460,7 +452,6 @@ bool VectorChannelClass::SaveAdaptiveDelta(ChunkSaveClass & csave, MaxBitChannel
 	chn->Scale = 0.0f;
 	memset(&chn->Data[0], channelsize - (sizeof(W3dAdaptiveDeltaAnimChannelStructOld) - sizeof(char)), 0x00);
 	
-#line 442
 	assert(VectorLen <= 4);	// otherwise temp vector won't have room
 
 	float	*initial = (float *)&chn->Data[0];
@@ -530,7 +521,6 @@ bool VectorChannelClass::SaveAdaptiveDelta(ChunkSaveClass & csave, MaxBitChannel
                               
          }	 
          
-#line 511
          assert(best_filter < FILTER_TABLE_SIZE);
 			
          //log->printf("\nvi= %d frames %d to %d : error = %f ",vi, frame, frame+15, least_error);		
@@ -619,7 +609,6 @@ bool VectorChannelClass::Save(ChunkSaveClass & csave, MaxBitChannelClass *binmov
 				}
 
 			default:
-#line 599
 				assert(0);		// unknown compressed format
 				return false;
 		}
@@ -696,7 +685,6 @@ void VectorChannelClass::ClearInvisibleData(MaxBitChannelClass *vis)
 {
 	float *tvec;
 
-#line 675
 	assert(VectorLen <= 8);
 
 	bool prev_state = vis->Get_Bit( 0 );
@@ -722,7 +710,6 @@ void VectorChannelClass::ClearInvisibleData(MaxBitChannelClass *vis)
 
 void VectorChannelClass::set_value(int framenum,int vindex,float32 val)
 {
-#line 700
 	assert(framenum >= 0);
 	assert(framenum < MaxFrames);
 	assert(vindex >= 0);
@@ -733,7 +720,6 @@ void VectorChannelClass::set_value(int framenum,int vindex,float32 val)
 
 float32 VectorChannelClass::get_value(int framenum,int vindex)
 {
-#line 710
 	assert(framenum >= 0);
 	assert(framenum < MaxFrames);
 	assert(vindex >= 0);
@@ -778,7 +764,6 @@ void VectorChannelClass::compute_range(void)
 //
 void VectorChannelClass::remove_packet(W3dTimeCodedAnimChannelStructOld * c, uint32 packet_idx)
 {												
-#line 754
 	assert( c );
 	assert( c->NumTimeCodes > 1 );
 	
@@ -810,7 +795,6 @@ void VectorChannelClass::remove_packet(W3dTimeCodedAnimChannelStructOld * c, uin
 void VectorChannelClass::compress(W3dTimeCodedAnimChannelStructOld * c)
 {	
 	
-#line 785
 	assert( c );
 
 
@@ -889,7 +873,6 @@ void VectorChannelClass::compress(W3dTimeCodedAnimChannelStructOld * c)
 		}
 
 		default:				// undefined channel
-#line 863
 			assert(0);
 			break;
 	}
@@ -953,7 +936,6 @@ void VectorChannelClass::compress(W3dTimeCodedAnimChannelStructOld * c)
 				}
 
 				default:				// undefined channel
-#line 926
 					assert(0);
 					break;
 			}
@@ -981,7 +963,6 @@ uint32 VectorChannelClass::find_useless_packet(W3dTimeCodedAnimChannelStructOld 
 #define MAX_VECTOR_SIZE 8
 static  float32 tempvec[MAX_VECTOR_SIZE];		
 	
-#line 953
   assert( c );	// make sure pointer exists
   assert( c->NumTimeCodes );	// make sure some packets exist
   assert( c->VectorLen <= MAX_VECTOR_SIZE );
@@ -1106,7 +1087,6 @@ static  float32 tempvec[MAX_VECTOR_SIZE];
 uint32 VectorChannelClass::find_useless_packetQ(W3dTimeCodedAnimChannelStructOld * c, double tolerance)
 {												
 	
-#line 1077
   assert( c );	// make sure pointer exists
   assert( c->NumTimeCodes );	// make sure some packets exist
   assert( c->VectorLen == 4);
@@ -1224,7 +1204,6 @@ uint32 VectorChannelClass::find_least_useful_packet(W3dTimeCodedAnimChannelStruc
 
 static  float32 tempvec[MAX_VECTOR_SIZE];		
 	
-#line 1194
   assert( c );	// make sure pointer exists
   assert( c->NumTimeCodes );	// make sure some packets exist
   assert( c->VectorLen <= MAX_VECTOR_SIZE );
@@ -1337,7 +1316,6 @@ static  float32 tempvec[MAX_VECTOR_SIZE];
 uint32 VectorChannelClass::find_least_useful_packetQ(W3dTimeCodedAnimChannelStructOld *c)
 {
 
-#line 1306
   assert( c );	// make sure pointer exists
   assert( c->NumTimeCodes );	// make sure some packets exist
   assert( c->VectorLen == 4);

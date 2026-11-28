@@ -129,7 +129,6 @@ UniqueArrayClass<T>::UniqueArrayClass(int initial_size,int growth_rate,HashCalcu
 		
 	// sizing and allocating the actual hash table
 	int bits = HashCalculator->Num_Hash_Bits();
-#line 114
 	assert(bits > 0);
 	assert(bits < 24);
 	HashTableSize = 1<<bits;

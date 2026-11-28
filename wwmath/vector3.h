@@ -72,7 +72,7 @@
 
 #include "always.h"
 #include "wwmath.h"
-#include "..\math\math.h"
+#include <math.h>
 #ifdef _UNIX
 #include "osdep.h"
 #endif
@@ -85,13 +85,6 @@ class Vector3
 {
 
 public:
-#if defined(_DEBUG) || defined(_INTERNAL)
-	bool isInitialized()
-	{
-		return true;
-	}
-#endif
-
 	float	X;
 	float Y;
 	float Z;
@@ -102,17 +95,13 @@ public:
 	WWINLINE Vector3(const Vector3 & v) { X = v.X; Y = v.Y; Z = v.Z; }
 	WWINLINE Vector3(float x, float y, float z) { X = x; Y = y; Z = z; }
 	WWINLINE Vector3(const float vector[3]) { X = vector[0]; Y = vector[1]; Z = vector[2]; }
-	WWINLINE explicit Vector3(const Coord3D & v) { X = v.x; Y = v.y; Z = v.z; }
 	
 	// Assignment
 	WWINLINE Vector3 & operator = (const Vector3 & v) { X = v.X; Y = v.Y; Z = v.Z; return *this; }	
-	WWINLINE Vector3 & operator = (const Coord3D & v) { X = v.x; Y = v.y; Z = v.z; return *this; }
-	WWINLINE operator const Coord3D&() const { return *reinterpret_cast<const Coord3D*>(this); }
 	WWINLINE void	Set(float x, float y, float z) { X = x; Y = y; Z = z; }
 	
 	WWINLINE void	Set(const Vector3 & that)
 	{
-		DASSERT_MSG((that).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 		X = that.X; Y = that.Y; Z = that.Z;
 	}
 
@@ -140,39 +129,31 @@ public:
 	// unary operators
 	WWINLINE Vector3 operator-() const
 	{
-		DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 		return(Vector3(-X,-Y,-Z));
 	} 
 
 	WWINLINE Vector3 operator+() const
 	{
-		DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 		return *this;
 	} 
 
 	WWINLINE Vector3 & operator += (const Vector3 & v)
 	{
-		DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-		DASSERT_MSG((v).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 		X += v.X; Y += v.Y; Z += v.Z; return *this;
 	}	
 	
 	WWINLINE Vector3 & operator -= (const Vector3 & v)
 	{
-		DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-		DASSERT_MSG((v).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 		X -= v.X; Y -= v.Y; Z -= v.Z; return *this;
 	}
 
 	WWINLINE Vector3 & operator *= (float k)
 	{
-		DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 		X = X*k; Y=Y*k; Z=Z*k; return *this;
 	}
 
 	WWINLINE Vector3 & operator /= (float k)
 	{
-		DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 		float ook=1.0f/k; X=X*ook; Y=Y*ook; Z=Z*ook; return *this;
 	}
 
@@ -247,13 +228,11 @@ public:
  *========================================================================*/
 WWINLINE Vector3 operator * (const Vector3 &a,float k)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return Vector3((a.X * k),(a.Y * k),(a.Z * k));
 }
 
 WWINLINE Vector3 operator * (float k, const Vector3 &a)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return Vector3((a.X * k),(a.Y * k),(a.Z * k));
 }
 
@@ -270,7 +249,6 @@ WWINLINE Vector3 operator * (float k, const Vector3 &a)
  *========================================================================*/
 WWINLINE Vector3 operator / (const Vector3 &a,float k)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	float ook = 1.0f/k;
 	return Vector3((a.X * ook),(a.Y * ook),(a.Z * ook));
 }
@@ -289,8 +267,6 @@ WWINLINE Vector3 operator / (const Vector3 &a,float k)
  *========================================================================*/
 WWINLINE Vector3 operator + (const Vector3 &a,const Vector3 &b)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return Vector3(
 							a.X+b.X,
 							a.Y+b.Y,
@@ -312,8 +288,6 @@ WWINLINE Vector3 operator + (const Vector3 &a,const Vector3 &b)
  *========================================================================*/
 WWINLINE Vector3 operator - (const Vector3 &a,const Vector3 &b)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return Vector3(
 							a.X-b.X,
 							a.Y-b.Y,
@@ -334,8 +308,6 @@ WWINLINE Vector3 operator - (const Vector3 &a,const Vector3 &b)
  *========================================================================*/
 WWINLINE float Vector3::Dot_Product(const Vector3 &a,const Vector3 &b)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return a.X*b.X + 
 				a.Y*b.Y + 
 				a.Z*b.Z;
@@ -355,8 +327,6 @@ WWINLINE float Vector3::Dot_Product(const Vector3 &a,const Vector3 &b)
  *========================================================================*/
 WWINLINE bool operator == (const Vector3 &a,const Vector3 &b)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return ( (a.X == b.X) && (a.Y == b.Y) && (a.Z == b.Z));
 }
 
@@ -373,8 +343,6 @@ WWINLINE bool operator == (const Vector3 &a,const Vector3 &b)
  *========================================================================*/
 WWINLINE bool operator != (const Vector3 &a,const Vector3 &b)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return ( (a.X != b.X) || (a.Y != b.Y) || (a.Z != b.Z));
 }
 
@@ -391,8 +359,6 @@ WWINLINE bool operator != (const Vector3 &a,const Vector3 &b)
  *========================================================================*/
 WWINLINE bool Equal_Within_Epsilon(const Vector3 &a,const Vector3 &b,float epsilon)
 {
-   DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-   DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
    return(	(WWMath::Fabs(a.X - b.X) < epsilon) && 
 				(WWMath::Fabs(a.Y - b.Y) < epsilon) && 
 				(WWMath::Fabs(a.Z - b.Z) < epsilon)	);
@@ -412,9 +378,7 @@ WWINLINE bool Equal_Within_Epsilon(const Vector3 &a,const Vector3 &b,float epsil
  *========================================================================*/
 WWINLINE void Vector3::Cross_Product(const Vector3 &a,const Vector3 &b,Vector3 * set_result)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT(set_result != &a);
+	assert(set_result != &a);
 	set_result->X = (a.Y * b.Z - a.Z * b.Y);
 	set_result->Y = (a.Z * b.X - a.X * b.Z);
 	set_result->Z = (a.X * b.Y - a.Y * b.X);
@@ -422,9 +386,7 @@ WWINLINE void Vector3::Cross_Product(const Vector3 &a,const Vector3 &b,Vector3 *
 
 WWINLINE void Vector3::Normalized_Cross_Product(const Vector3 &a,const Vector3 &b,Vector3 * set_result)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT(set_result != &a);
+	assert(set_result != &a);
 	set_result->X = (a.Y * b.Z - a.Z * b.Y);
 	set_result->Y = (a.Z * b.X - a.X * b.Z);
 	set_result->Z = (a.X * b.Y - a.Y * b.X);
@@ -433,22 +395,16 @@ WWINLINE void Vector3::Normalized_Cross_Product(const Vector3 &a,const Vector3 &
 
 WWINLINE float Vector3::Cross_Product_X(const Vector3 &a,const Vector3 &b)
 {
-   DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-   DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
    return a.Y * b.Z - a.Z * b.Y;
 }
 
 WWINLINE float Vector3::Cross_Product_Y(const Vector3 &a,const Vector3 &b)
 {
-   DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-   DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
    return a.Z * b.X - a.X * b.Z;
 }
 
 WWINLINE float Vector3::Cross_Product_Z(const Vector3 &a,const Vector3 &b)
 {
-   DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-   DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
    return a.X * b.Y - a.Y * b.X;
 }
 
@@ -503,7 +459,6 @@ WWINLINE float Vector3::Length() const
  *========================================================================*/
 WWINLINE float Vector3::Length2() const
 {
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return X*X + Y*Y + Z*Z;
 }
 
@@ -522,7 +477,6 @@ WWINLINE float Vector3::Length2() const
  *=============================================================================================*/
 WWINLINE float Vector3::Quick_Length(void) const
 {
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 
 	// this method of approximating the length comes from Graphics Gems 1 and
 	// supposedly gives an error of +/- 8%
@@ -553,8 +507,6 @@ WWINLINE float Vector3::Quick_Length(void) const
  *=============================================================================================*/
 WWINLINE void Swap(Vector3 & a,Vector3 & b)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	Vector3 tmp(a);
 	a = b;
 	b = tmp;
@@ -574,9 +526,7 @@ WWINLINE void Swap(Vector3 & a,Vector3 & b)
  *=============================================================================================*/
 WWINLINE void Vector3::Lerp(const Vector3 & a, const Vector3 & b, float alpha,Vector3 * set_result)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT(set_result != NULL);
+	assert(set_result != NULL);
 	set_result->X = (a.X + (b.X - a.X)*alpha);
    set_result->Y = (a.Y + (b.Y - a.Y)*alpha);
    set_result->Z = (a.Z + (b.Z - a.Z)*alpha);
@@ -596,9 +546,7 @@ WWINLINE void Vector3::Lerp(const Vector3 & a, const Vector3 & b, float alpha,Ve
  *=============================================================================================*/
 WWINLINE void Vector3::Add(const Vector3 &a,const Vector3 &b,Vector3 * set_result)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT(set_result != NULL);
+	assert(set_result != NULL);
 	set_result->X = a.X + b.X;
 	set_result->Y = a.Y + b.Y;
 	set_result->Z = a.Z + b.Z;
@@ -619,9 +567,7 @@ WWINLINE void Vector3::Add(const Vector3 &a,const Vector3 &b,Vector3 * set_resul
  *=============================================================================================*/
 WWINLINE void Vector3::Subtract(const Vector3 &a,const Vector3 &b,Vector3 * set_result)
 {
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((b).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT(set_result != NULL);
+	assert(set_result != NULL);
 	set_result->X = a.X - b.X;
 	set_result->Y = a.Y - b.Y;
 	set_result->Z = a.Z - b.Z;
@@ -642,8 +588,6 @@ WWINLINE void Vector3::Subtract(const Vector3 &a,const Vector3 &b,Vector3 * set_
  *=============================================================================================*/
 WWINLINE void Vector3::Update_Min(const Vector3 & a)
 {	
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	if (a.X < X) X = a.X;
 	if (a.Y < Y) Y = a.Y;
 	if (a.Z < Z) Z = a.Z;
@@ -664,8 +608,6 @@ WWINLINE void Vector3::Update_Min(const Vector3 & a)
  *=============================================================================================*/
 WWINLINE void Vector3::Update_Max(const Vector3 & a)
 {	
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	if (a.X > X) X = a.X;
 	if (a.Y > Y) Y = a.Y;
 	if (a.Z > Z) Z = a.Z;
@@ -685,8 +627,6 @@ WWINLINE void Vector3::Update_Max(const Vector3 & a)
  *=============================================================================================*/
 WWINLINE void Vector3::Cap_Absolute_To(const Vector3 & a)
 {	
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((a).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	if (X > 0)
 	{
 		if (a.X < X) X = a.X;
@@ -730,8 +670,6 @@ WWINLINE void Vector3::Cap_Absolute_To(const Vector3 & a)
  *=============================================================================================*/
 WWINLINE void Vector3::Scale(const Vector3 & scale)
 {
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((scale).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	X *= scale.X;
 	Y *= scale.Y;
 	Z *= scale.Z;
@@ -770,7 +708,6 @@ WWINLINE void Vector3::Rotate_X(float angle)
  *=============================================================================================*/
 WWINLINE void Vector3::Rotate_X(float s_angle,float c_angle)
 {
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	float tmp_y = Y;
 	float tmp_z = Z;
 
@@ -811,7 +748,6 @@ WWINLINE void Vector3::Rotate_Y(float angle)
  *=============================================================================================*/
 WWINLINE void Vector3::Rotate_Y(float s_angle,float c_angle)
 {
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	float tmp_x = X;
 	float tmp_z = Z;
 
@@ -852,7 +788,6 @@ WWINLINE void Vector3::Rotate_Z(float angle)
  *=============================================================================================*/
 WWINLINE void Vector3::Rotate_Z(float s_angle,float c_angle)
 {
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	float tmp_x = X;
 	float tmp_y = Y;
 
@@ -875,44 +810,31 @@ WWINLINE void Vector3::Rotate_Z(float s_angle,float c_angle)
  *=============================================================================================*/
 WWINLINE bool Vector3::Is_Valid(void) const
 {
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return (WWMath::Is_Valid_Float(X) && WWMath::Is_Valid_Float(Y) && WWMath::Is_Valid_Float(Z));
 }
 
 WWINLINE float Vector3::Find_X_At_Y(float y, const Vector3 &p1, const Vector3 &p2) 
 {
-	DASSERT_MSG((p1).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((p2).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return(p1.X + ((y - p1.Y) * ((p2.X - p1.X) / (p2.Y - p1.Y))));
 }
 WWINLINE float Vector3::Find_X_At_Z(float z, const Vector3 &p1, const Vector3 &p2) 
 {
-	DASSERT_MSG((p1).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((p2).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return(p1.X + ((z - p1.Z) * ((p2.X - p1.X) / (p2.Z - p1.Z))));
 }
 WWINLINE float Vector3::Find_Y_At_X(float x, const Vector3 &p1, const Vector3 &p2)  
 {
-	DASSERT_MSG((p1).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((p2).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return(p1.Y + ((x - p1.X) * ((p2.Y - p1.Y) / (p2.X - p1.X))));
 }
 WWINLINE float Vector3::Find_Y_At_Z(float z, const Vector3 &p1, const Vector3 &p2)  
 {
-	DASSERT_MSG((p1).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((p2).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return(p1.Y + ((z - p1.Z) * ((p2.Y - p1.Y) / (p2.Z - p1.Z))));
 }
 WWINLINE float Vector3::Find_Z_At_X(float x, const Vector3 &p1, const Vector3 &p2)  
 {
-	DASSERT_MSG((p1).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((p2).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return(p1.Z + ((x - p1.X) * ((p2.Z - p1.Z) / (p2.X - p1.X))));
 }
 WWINLINE float Vector3::Find_Z_At_Y(float y, const Vector3 &p1, const Vector3 &p2) 
 {
-	DASSERT_MSG((p1).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((p2).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return(p1.Z + ((y - p1.Y) * ((p2.Z - p1.Z) / (p2.Y - p1.Y))));
 }
 
@@ -927,8 +849,6 @@ WWINLINE float Vector3::Find_Z_At_Y(float y, const Vector3 &p1, const Vector3 &p
  *=============================================================================================*/
 WWINLINE float Vector3::Distance(const Vector3 &p1, const Vector3 &p2)
 {
-	DASSERT_MSG((p1).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((p2).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	Vector3	temp;
 	temp = p1 - p2;
 	return (temp.Length());
@@ -936,8 +856,6 @@ WWINLINE float Vector3::Distance(const Vector3 &p1, const Vector3 &p2)
 
 WWINLINE float Vector3::Distance2(const Vector3 &p1, const Vector3 &p2)
 {
-	DASSERT_MSG((p1).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((p2).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	Vector3	temp;
 	temp = p1 - p2;
 	return (temp.Length2());
@@ -954,8 +872,6 @@ WWINLINE float Vector3::Distance2(const Vector3 &p1, const Vector3 &p2)
  *=============================================================================================*/
 WWINLINE float Vector3::Quick_Distance(const Vector3 &p1, const Vector3 &p2)
 {
-	DASSERT_MSG((p1).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
-	DASSERT_MSG((p2).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	Vector3	temp;
 	temp = p1 - p2;
 	return (temp.Quick_Length());
@@ -972,7 +888,6 @@ WWINLINE float Vector3::Quick_Distance(const Vector3 &p1, const Vector3 &p2)
  *=============================================================================================*/
 WWINLINE unsigned long	Vector3::Convert_To_ABGR( void ) const 
 {
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return (unsigned(255)<<24) | 
 			 (unsigned(Z*255.0f)<<16) | 
 			 (unsigned(Y*255.0f)<<8) | 
@@ -990,7 +905,6 @@ WWINLINE unsigned long	Vector3::Convert_To_ABGR( void ) const
  *=============================================================================================*/
 WWINLINE unsigned long	Vector3::Convert_To_ARGB( void ) const 
 {
-	DASSERT_MSG((*this).isInitialized(), "A math structure was used while uninitialized.  STOP!  Tell an engineer now.");
 	return (unsigned(255)<<24) | 
 			 (unsigned(X*255.0f)<<16) | 
 			 (unsigned(Y*255.0f)<<8) | 

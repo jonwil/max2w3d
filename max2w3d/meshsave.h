@@ -119,6 +119,10 @@ public:
 			HierarchySaveClass *		htree,
 			TimeValue					curtime,
 			Progress_Meter_Class &	meter,
+			unsigned int *				materialColors,
+			int							&numMaterialColors,
+			int							&numHouseColors,
+			char *						materialColorTexture,
 			WorldInfoClass *			world_info = NULL
 			);
 
@@ -153,7 +157,7 @@ private:
 private:
 	
 	// Use a MeshBuilderClass to process the mesh
-	void Build_Mesh(Mesh & mesh, Mtl *node_mtl);
+	void Build_Mesh(Mesh & mesh, Mtl *node_mtl, unsigned int *materialColors, int &numMaterialColors, int &numHouseColors);
 
 	// compute properties for the mesh
 	void compute_bounding_volumes(void);
@@ -161,7 +165,11 @@ private:
 
 	// create the materials
 	int  scan_used_materials(Mesh & mesh, Mtl * nodemtl);
-	void create_materials(Mtl * nodemtl,DWORD wirecolor);
+	void create_materials(Mtl * nodemtl,DWORD wirecolor, char *materialColorTexture);
+	void fix_diffuse_materials(bool isHouseColor);
+
+	// count number of used solid materials (no texture)
+	int getNumSolidMaterials(Mtl * nodemtl);
 
 	// creating damage stages
 	void add_damage_stage(MeshSaveClass * damage_mesh);

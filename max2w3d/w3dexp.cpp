@@ -67,6 +67,7 @@
 #include "w3ddesc.h"
 #include "colboxsave.h"
 #include "nullsave.h"
+#include "dazzlesave.h"
 #include "maxworldinfo.h"
 #include "exportlog.h"
 
@@ -74,7 +75,7 @@
 #include "geometryexportcontext.h"
 
 #include <direct.h>
-
+#include "targa.h"
 
 // Used to communicate from the exporter to the dialog.
 char W3dExportClass::CurrentExportPath[_MAX_DRIVE + _MAX_DIR + 1] = { '\000' };
@@ -97,7 +98,7 @@ static bool check_lod_extensions (INodeListClass &list, INode *origin);
 */
 struct ExportInfoAppDataChunkStruct {
 	W3dExportOptionsStruct	ExportOptions;
-	unsigned char				Padding[93];
+	unsigned char				Padding[89];
 };
 
 
@@ -354,7 +355,6 @@ void W3dExportClass::DoOriginBasedExport(char *rootname, ChunkSaveClass &csave)
 	** Build the damage root list.
 	*/
 	INodeListClass	*damage_list = get_damage_root_list();
-#line 347
 	assert(damage_list != NULL);
 
 	/*
@@ -686,7 +686,6 @@ bool W3dExportClass::Export_Damage_Animations(char *name, ChunkSaveClass &csave,
 			return false;
 		}
 
-#line 678
 		assert(motion != NULL);
 		motion->Save(csave);
 
@@ -702,6 +701,9 @@ bool W3dExportClass::Export_Damage_Animations(char *name, ChunkSaveClass &csave,
 	return true;
 }
 
+#define TEAM_COLOR_PALETTE_SIZE 16
+unsigned int houseColorScale[TEAM_COLOR_PALETTE_SIZE]=
+{255,239,223,211,195,174,167,151,135,123,107,91,79,63,47,35};
 
 /*********************************************************************************************** 
  * W3dExportClass::Export_Geometry -- Export the geometry data                                 * 
@@ -725,7 +727,6 @@ bool W3dExportClass::Export_Geometry(char * name,ChunkSaveClass & csave,Progress
 {
 	unsigned int i;
 
-#line 716
 	assert(root != NULL);
 	if (!ExportOptions.ExportGeometry) return true;
 
@@ -754,6 +755,13 @@ bool W3dExportClass::Export_Geometry(char * name,ChunkSaveClass & csave,Progress
 
 	MaxWorldInfoClass world_info(export_tasks);
 	world_info.Allow_Mesh_Smoothing (ExportOptions.SmoothBetweenMeshes);
+	unsigned int materialColors[16*16];	///@todo: MW: Fix this to remove solid colors.
+	char	materialColorFilename[_MAX_FNAME + 1];
+	memset(materialColors,0,sizeof(materialColors));
+	for (i=0; i<TEAM_COLOR_PALETTE_SIZE; i++)
+	{	//preset the first 16 colors to predefined set of house colors
+		materialColors[i]=houseColorScale[i] << 16;
+	}
 	
 	/*
 	** Initialize the context object for exporting geometry
@@ -765,7 +773,14 @@ bool W3dExportClass::Export_Geometry(char * name,ChunkSaveClass & csave,Progress
 													htree,
 													root,
 													get_origin_list(),
-													CurTime );
+													CurTime,
+													materialColors);
+
+	if (ExportOptions.EnableMaterialColorToTextureConversion)
+		context.materialColorTexture=materialColorFilename;
+
+	sprintf(materialColorFilename,"%sZMCD_%s.tga",CurrentExportPath,name);
+
 	/*
 	** Initialize a list of geometry export tasks containing all nodes marked for geometry export.
 	** If we're only exporting geometry, only export the first mesh. (no more collections)
@@ -832,6 +847,45 @@ bool W3dExportClass::Export_Geometry(char * name,ChunkSaveClass & csave,Progress
 		}
 		
 		meter.Add_Increment();
+	}
+
+	//Check if any textures need to be generated
+	if (context.numMaterialColors || context.numHouseColors)
+	{
+		Targa	targ;
+		char imageBuffer[16*16*3];
+		int px,py,buf_index;
+		unsigned int Diffuse;
+
+		//clear to black
+		memset(imageBuffer,0,sizeof(imageBuffer));
+
+		for (i=0; i<(16+context.numMaterialColors); i++)
+		{
+			//get coordinates of this material within texture page
+			px=(i%16);	///@todo: MW: Remove hard-coded texture size
+			py=(i/16);
+
+			Diffuse=context.materialColors[i];
+			buf_index=(px+py*16)*3;
+
+			imageBuffer[buf_index]=(Diffuse>>16)&0xff;
+			imageBuffer[buf_index+1]=(Diffuse>>8)&0xff;
+			imageBuffer[buf_index+2]=(Diffuse)&0xff;
+		}
+
+		memset(&targ.Header,0,sizeof(targ.Header));
+		targ.Header.Width=16;
+		targ.Header.Height=16;
+		targ.Header.PixelDepth=24;
+		targ.Header.ImageType=TGA_TRUECOLOR;
+		targ.SetImage(imageBuffer);
+		targ.YFlip();
+
+		if (context.numHouseColors)
+			sprintf(materialColorFilename,"%sZHCD_%s.tga",CurrentExportPath,name);
+
+		targ.Save(materialColorFilename,TGAF_IMAGE,false);
 	}
 
 	/*
@@ -913,7 +967,6 @@ HierarchySaveClass * W3dExportClass::get_hierarchy_tree(void)
 	** This would only happen if ExportHierarchy was true and the Export_Hierarchy
 	** function failed to create a hierarchy tree for us. 
 	*/
-#line 903
 	assert(0);
 	return NULL;
 }
@@ -1039,6 +1092,7 @@ bool W3dExportClass::get_export_options(BOOL suppress_prompts)
 		options->UseVoxelizer = false;
 		options->DisableExportAABTrees = true;
 		options->EnableOptimizeMeshData = false;
+		options->EnableMaterialColorToTextureConversion = false;
 
 		memset(&(appdata_struct->Padding), 0, sizeof(appdata_struct->Padding));
 
@@ -1068,7 +1122,6 @@ bool W3dExportClass::get_export_options(BOOL suppress_prompts)
 			// figure out the absolute directory where the hierarchy file
 			// is stored.
 			char curdir[_MAX_DRIVE + _MAX_DIR + 1];
-#line 1057
 			assert(_getcwd(curdir, sizeof(curdir)));
 			assert(_chdir(CurrentScenePath) != -1);
 			assert(_fullpath(HierarchyFilename, options->RelativeHierarchyFilename,

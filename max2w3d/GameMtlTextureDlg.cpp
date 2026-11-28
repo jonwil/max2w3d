@@ -127,7 +127,6 @@ GameMtlTextureDlg::GameMtlTextureDlg
  *=============================================================================================*/
 GameMtlTextureDlg::~GameMtlTextureDlg()
 {
-#line 118
 	assert(Stage0FramesSpin && Stage1FramesSpin && Stage0RateSpin && Stage1RateSpin);
 	ReleaseISpinner(Stage0FramesSpin);
 	ReleaseISpinner(Stage1FramesSpin);
@@ -564,7 +563,6 @@ BOOL GameMtlTextureDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, 
 void GameMtlTextureDlg::ReloadDialog(void)
 {
 	DebugPrint("GameMtlTextureDlg::ReloadDialog\n");
-#line 555
 	assert(Stage0FramesSpin && Stage1FramesSpin && Stage0RateSpin && Stage1RateSpin);
 	Stage0FramesSpin->SetValue(TheMtl->Get_Texture_Frame_Count(PassIndex,0),FALSE);
 	Stage1FramesSpin->SetValue(TheMtl->Get_Texture_Frame_Count(PassIndex,1),FALSE);
@@ -646,7 +644,6 @@ void GameMtlTextureDlg::ActivateDlg(BOOL onOff)
  *=============================================================================================*/
 void GameMtlTextureDlg::Enable_Stage(int stage,BOOL onoff)
 {
-#line 636
 	assert((stage >= 0) && (stage < W3dMaterialClass::MAX_STAGES));
 	TheMtl->Set_Texture_Enable(PassIndex,stage,(onoff == TRUE ? true : false));
 		

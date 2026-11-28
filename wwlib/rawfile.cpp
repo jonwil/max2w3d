@@ -51,7 +51,8 @@
  *   RawFileClass::Write -- Writes the specified data to the buffer specified.                 *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-
+#include    <windows.h>
+#include    <utillib.h>
 #include	"always.h"
 #include	"rawfile.h"
 #include	<direct.h>
@@ -67,8 +68,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #endif
-#include "asciistring.h"
-#include "unicodestring.h"
+#include "widestring.h"
 
 
 #if 0		//#ifdef NEVER    (gth) the MAX sdk must #define NEVER! yikes :-)
@@ -392,7 +392,7 @@ int RawFileClass::Open(int rights)
 		Error(ENOENT, false);
 	}
 
-	UnicodeString filenameW(AsciiString(Filename.Peek_Buffer()));
+	WideStringClass filenameW(Filename.Peek_Buffer());
 
 	/*
 	**	Record the access rights used for this open call. These rights will be used if the
@@ -422,7 +422,7 @@ int RawFileClass::Open(int rights)
 				#ifdef _UNIX
 					Handle = fopen(Filename, "r");
 				#else
-					Handle = CreateFileW(filenameW.str(), GENERIC_READ, FILE_SHARE_READ,
+					Handle = CreateFileW(filenameW, GENERIC_READ, FILE_SHARE_READ,
 												NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 				#endif
 				break;
@@ -431,7 +431,7 @@ int RawFileClass::Open(int rights)
 				#ifdef _UNIX
 					Handle = fopen(Filename, "w");
 				#else
-					Handle = CreateFileW(filenameW.str(), GENERIC_WRITE, 0,
+					Handle = CreateFileW(filenameW, GENERIC_WRITE, 0,
 												NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 				#endif
 				break;
@@ -442,7 +442,7 @@ int RawFileClass::Open(int rights)
 				#else
 					// SKB 5/13/99 use OPEN_ALWAYS instead of CREATE_ALWAYS so that files
 					//					does not get destroyed.
-					Handle = CreateFileW(filenameW.str(), GENERIC_READ | GENERIC_WRITE, 0,
+					Handle = CreateFileW(filenameW, GENERIC_READ | GENERIC_WRITE, 0,
 												NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 				#endif
 				break;
@@ -510,7 +510,7 @@ bool RawFileClass::Is_Available(int forced)
 		return(true);
 	}
 
-	UnicodeString filenameW(AsciiString(Filename.Peek_Buffer()));
+	WideStringClass filenameW(Filename.Peek_Buffer());
 
 	/*
 	**	Perform a raw open of the file. If this open fails for ANY REASON, including a missing
@@ -522,7 +522,7 @@ bool RawFileClass::Is_Available(int forced)
 		#ifdef _UNIX
 			Handle=fopen(Filename,"r");
 		#else
-			Handle = CreateFileW(filenameW.str(), GENERIC_READ, FILE_SHARE_READ,
+			Handle = CreateFileW(filenameW, GENERIC_READ, FILE_SHARE_READ,
 											NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 		#endif
 
@@ -975,7 +975,7 @@ int RawFileClass::Delete(void)
 		Error(ENOENT, false);
 	}
 
-	UnicodeString filenameW(AsciiString(Filename.Peek_Buffer()));
+	WideStringClass filenameW(Filename.Peek_Buffer());
 
 	/*
 	**	Repetitively try to delete the file if possible. Either return with success, or
@@ -997,7 +997,7 @@ int RawFileClass::Delete(void)
 		#ifdef _UNIX
 			deleteok=(unlink(Filename)==0)?TRUE:FALSE;
 		#else
-			deleteok=DeleteFileW(filenameW.str());
+			deleteok=DeleteFileW(filenameW);
 		#endif
 
 		if (! deleteok) {

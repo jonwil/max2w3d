@@ -15,9 +15,9 @@
 **	You should have received a copy of the GNU General Public License
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+#include <windows.h>
+#include <utillib.h>
 #include "fxshaderparameter.h"
-#include "templates_typetraits.h"
-#include "texture.h"
 #include "chunkio.h"
 #include <stdlib.h>
 
@@ -37,9 +37,9 @@ namespace FXShader
 
 	Parameter& Parameter::operator=(const Parameter& that)
 	{
-		SetName(that.Name.str());
+		SetName(that.Name);
 		SetType(that.Type);
-		SetTextureValue(that.TextureValue.str());
+		SetTextureValue(that.TextureValue);
 		memcpy(FloatValue, that.FloatValue, sizeof(FloatValue));
 		memcpy(&IntValue, &that.IntValue, sizeof(IntValue));
 		memcpy(&BoolValue, &that.BoolValue, sizeof(BoolValue));
@@ -48,9 +48,9 @@ namespace FXShader
 
 	void Parameter::Reset()
 	{
-		Name.clear();
+		Name = "";
 		Type = W3dFXShaderConstantInfo::CT_UNDEFINED;
-		TextureValue.clear();
+		TextureValue = "";
 		memset(FloatValue, 0, sizeof(FloatValue));
 		memset(&IntValue, 0, sizeof(IntValue));
 		memset(&BoolValue, 0, sizeof(BoolValue));
@@ -72,7 +72,7 @@ namespace FXShader
 			return false;
 		}
 
-		if (cload.Read(Name.getBufferForRead(len - 1), len) != len)
+		if (cload.Read(Name.Get_Buffer(len - 1), len) != len)
 		{
 			return false;
 		}
@@ -84,7 +84,7 @@ namespace FXShader
 				return false;
 			}
 
-			if (cload.Read(TextureValue.getBufferForRead(len - 1), len) != len)
+			if (cload.Read(TextureValue.Get_Buffer(len - 1), len) != len)
 			{
 				return false;
 			}
@@ -114,7 +114,7 @@ namespace FXShader
 		}
 		else
 		{
-			DASSERT_MSG(false, "Invalid shader parameter type.");
+			assert(false && "Invalid shader parameter type.");
 			return false;
 		}
 
@@ -136,7 +136,7 @@ namespace FXShader
 		char name[256];
 		char exten[256];
 		char fname[514];
-		TextureValue.clear();
+		TextureValue = "";
 
 		if (fullpath)
 		{

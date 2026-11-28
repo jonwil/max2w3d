@@ -18,6 +18,8 @@
 
 #define _WIN32_WINNT 0x0400
 
+#include <windows.h>
+#include <utillib.h>
 #include "thread.h"
 #include <process.h>
 #include <windows.h>
@@ -25,7 +27,6 @@
 #pragma warning ( disable : 4201 )
 #include "systimer.h"
 #pragma warning ( pop )
-#include "debug.h"
 
 
 ThreadClass::ThreadClass(const char *thread_name) : handle(0), thread_priority(0)
@@ -33,7 +34,7 @@ ThreadClass::ThreadClass(const char *thread_name) : handle(0), thread_priority(0
 	ThreadID = 0;
 
 	if (thread_name) {
-		DASSERT(strlen(thread_name) < sizeof(ThreadName) - 1);
+		assert(strlen(thread_name) < sizeof(ThreadName) - 1);
 		strcpy(ThreadName, thread_name);
 	} else {
 		strcpy(ThreadName, "No name");;
@@ -42,12 +43,11 @@ ThreadClass::ThreadClass(const char *thread_name) : handle(0), thread_priority(0
 
 ThreadClass::~ThreadClass()
 {
-	DASSERT(handle == NULL);
+	assert(handle == NULL);
 }
 
 unsigned int __stdcall ThreadClass::Internal_Thread_Function(void* params)
 {
-	Debug::InstallExceptionHandler();
 	ThreadClass* tc=reinterpret_cast<ThreadClass*>(params);
 	tc->Thread_Function();
 	return 0;
@@ -55,7 +55,7 @@ unsigned int __stdcall ThreadClass::Internal_Thread_Function(void* params)
 
 void ThreadClass::Execute()
 {
-	DASSERT(!handle);	// Only one thread at a time!
+	assert(!handle);	// Only one thread at a time!
 	#ifdef _UNIX
 		// assert(0);
 		return;
@@ -63,7 +63,6 @@ void ThreadClass::Execute()
 		handle=_beginthreadex(0,0,&Internal_Thread_Function,this,CREATE_SUSPENDED,&ThreadID);
 		SetThreadPriority((HANDLE)handle,THREAD_PRIORITY_NORMAL+thread_priority);
 		ResumeThread((HANDLE)handle);
-		DLOG("ThreadClass::Execute: Started thread " << ThreadName << ", thread ID is " << handle << "\n");
 	#endif
 }
 
@@ -88,7 +87,7 @@ void ThreadClass::Stop(unsigned ms)
 		while (handle) {
 			if ((TIMEGETTIME()-time)>ms) {
 				int res=TerminateThread((HANDLE)handle,0);
-				DASSERT(res);	// Thread still not killed!
+				assert(res);	// Thread still not killed!
 				handle=0;
 			}
 			Sleep(0);

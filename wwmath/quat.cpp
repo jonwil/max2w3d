@@ -49,6 +49,8 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 
+#include <windows.h>
+#include <utillib.h>
 #include "quat.h"
 #include "matrix3d.h"
 #include "matrix4.h"
@@ -58,7 +60,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <d3dx9math.h>
-
 #define SLERP_EPSILON		0.001
 
 static int _nxt[3] = { 1 , 2 , 0 };
@@ -585,7 +586,7 @@ void Slerp_Setup(const Quaternion & p,const Quaternion & q,SlerpInfoStruct * sle
 {
 	float cos_t;
 	
-	DASSERT(slerpinfo != NULL);
+	assert(slerpinfo != NULL);
 
 	// cos theta = dot product of p and q
 	cos_t = p.X * q.X + p.Y * q.Y + p.Z * q.Z + p.W * q.W;
