@@ -13,13 +13,14 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPVIEWMANAGER_H_
-#define _IPVIEWMANAGER_H_
-
-#include "Max.h"
+#pragma once
 
 #include "PFExport.h"
-#include "iparamb2.h"
+#include "../ifnpub.h"
+// forward declarations
+class ClassEntry;
+class IParamBlock2;
+class IParticleView;
 
 // interface ID
 #define PVIEWMANAGER_INTERFACE Interface_ID(0x74f93d07, 0x1eb34500) 
@@ -74,6 +75,12 @@ public:
     */
 	virtual bool	OpenParticleView(Object* engine) = 0;
 
+
+	/*! \fn virtual IParticleView* GetActiveParticleView() = 0;
+    *  \brief Returns the ParticleView which is currently open and shown in PView.
+    */
+    virtual IParticleView* GetActiveParticleView() = 0;
+
     /*! \fn virtual bool	UpdateParticleViews(bool additionsOnly=false) = 0;
     *  \brief If nothing was delete from PView then additionsOnly is set to true
     */
@@ -109,13 +116,15 @@ public:
     /*! \fn virtual void	ActionProceedBegin(INode* actionNode) { ; }
     *  \brief Shows that an action starts the proceed
     */
+	#pragma warning(push)
+	#pragma warning(disable:4100)
 	virtual void	ActionProceedBegin(INode* actionNode) { ; }
 
     /*! \fn virtual void	ActionProceedEnd(INode* actionNode) { ; }
     *  \brief Shows that an action ends the proceed
     */
 	virtual void	ActionProceedEnd(INode* actionNode) { ; } 
-
+	#pragma warning(pop)
     /*! \fn virtual bool	IsParticleViewInForeground() { return false; }
     *  \brief Check if any ParticleView is a foreground window
     */
@@ -131,10 +140,10 @@ public:
     */
 	PFExport static ClassDesc* ActionClass(int index);
 
-    /*! \fn PFExport static TCHAR* ActionName(int index);
+    /*! \fn PFExport static MCHAR* ActionName(int index);
     *  \brief 
     */
-	PFExport static TCHAR* ActionName(int index);
+	PFExport static const MCHAR* ActionName(int index);
 
     /*! \fn PFExport static int NumPViewItemClasses();
     *  \brief Public classes only.
@@ -146,10 +155,10 @@ public:
     */
 	PFExport static ClassDesc* PViewItemClass(int index);
 
-    /*! \fn PFExport static TCHAR* PViewItemName(int index);
+    /*! \fn PFExport static MCHAR* PViewItemName(int index);
     *  \brief 
     */
-	PFExport static TCHAR* PViewItemName(int index);
+	PFExport static const MCHAR* PViewItemName(int index);
 
     /*! \fn virtual bool ParticleViewOpenCloseToggle() = 0;
     *  \brief Used for CUI shortcuts.
@@ -178,6 +187,19 @@ public:
     */
 	virtual void KeepMaterial(Mtl* mtl) = 0;
 
+	/*! \fn PFExport static void RegisterModule(Class_ID moduleID);
+	*  \brief The method is used by a PFlow module to register itself with the system.
+	This way other PFlow modules can query whether a specific module is present/loaded
+	with the system and act accordingly. Once a module is registered, it cannot be 
+	unregistered.
+	*/
+	PFExport static void RegisterModule(Class_ID moduleID);
+
+	/*! \fn PFExport static bool IsModuleRegistered(Class_ID moduleID);
+	*  \brief Returns true if a PFlow module was registered.
+	*/
+	PFExport static bool IsModuleRegistered(Class_ID moduleID);
+
     /*! \fn FPInterfaceDesc* GetDesc() { return GetDescByID(PVIEWMANAGER_INTERFACE); }
     *  \brief 
     */
@@ -198,14 +220,17 @@ protected:
 
 	virtual void releaseManager() = 0;
 
-	static IPViewManager* m_manager; // the one and only PViewManager in the scene
+	static bool m_InGetPViewManager; // true if inside GetPViewManager()
+	static IPViewManager* m_manager; // the one and only PViewManager in the scene - set via GetPViewManager
 	static Tab<ClassEntry*> m_actionClasses;
 	static Tab<ClassEntry*> m_pViewItemClasses;
+	static Tab<Class_ID> m_registeredModules;
 };
 
-/** @defgroup IPViewManager IPViewManager.h
-*  @{
-*/
+#define PFTOOLSBOX1_MODULE_CLASSID			Class_ID(0x13410824, 0x88cd3e26)
+#define PFTOOLSBOX1CHANNELS_MODULE_CLASSID	Class_ID(0x00358976, 0xf7f26da4)
+
+
 
 /*! \fn PFExport IPViewManager* GetPViewManager();
 *  \brief Gets PViewManager from the scene
@@ -496,4 +521,3 @@ enum { kPViewActionListHorSpace=20 };
 
 /*@}*/
 
-#endif // _IPFINTEGRATOR_H_

@@ -161,7 +161,7 @@ GameMtlTextureDlg::~GameMtlTextureDlg()
  *   11/23/98   GTH : Created.                                                                 *
  *   10/6/1999 MLL: Turned off the display button when the texture is turned off.              *
  *=============================================================================================*/
-BOOL GameMtlTextureDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam) 
+INT_PTR GameMtlTextureDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam)
 { 
 	int cursel;
 	int id = LOWORD(wparam);
@@ -319,7 +319,7 @@ BOOL GameMtlTextureDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, 
 								TheMtl->Set_Texture_Display(PassIndex,0,FALSE);
 							}
 
-							texture->SetMapName((char *)bmi.Name());
+							texture->SetMapName(bmi.Name());
 							int texmap_index = TheMtl->pass_stage_to_texmap_index(PassIndex,0);
 							TheMtl->SetSubTexmap(texmap_index,texture);
 							Update_Texture_Buttons();
@@ -347,7 +347,7 @@ BOOL GameMtlTextureDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, 
 								TheMtl->Set_Texture_Display(PassIndex,1,FALSE);
 							}
 
-							texture->SetMapName((char *)bmi.Name());
+							texture->SetMapName(bmi.Name());
 							int texmap_index = TheMtl->pass_stage_to_texmap_index(PassIndex,1);
 							TheMtl->SetSubTexmap(texmap_index,texture);
 							Update_Texture_Buttons();
@@ -502,40 +502,40 @@ BOOL GameMtlTextureDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, 
 				switch (idCtrl)
 				{
 					case IDC_STAGE0_ENABLE:
-						lpttt->lpszText = "Activates primary texture.";
+						lpttt->lpszText = (wchar_t*)L"Activates primary texture.";
 						break;
 					case IDC_STAGE0_BUTTON:
-						lpttt->lpszText = "Press to select primary texture.";
+						lpttt->lpszText = (wchar_t*)L"Press to select primary texture.";
 						break;
 					case IDC_STAGE0_DISPLAY_BUTTON:
-						lpttt->lpszText = "Show map in viewport.";
+						lpttt->lpszText = (wchar_t*)L"Show map in viewport.";
 						break;
 					case IDC_STAGE0_CLAMP_U_BUTTON:
-						lpttt->lpszText = "Stretches the outer texture edge in the U direction. Useful to blend seams.";
+						lpttt->lpszText = (wchar_t*)L"Stretches the outer texture edge in the U direction. Useful to blend seams.";
 						break;
 					case IDC_STAGE0_CLAMP_V_BUTTON:
-						lpttt->lpszText = "Stretches the outer texture edge in the V direction. Useful to blend seams.";
+						lpttt->lpszText = (wchar_t*)L"Stretches the outer texture edge in the V direction. Useful to blend seams.";
 						break;
 					case IDC_STAGE0_NOLOD_BUTTON:
-						lpttt->lpszText = "Turns off automatic video card MIP maps. Usually always unselected.";
+						lpttt->lpszText = (wchar_t*)L"Turns off automatic video card MIP maps. Usually always unselected.";
 						break;
 					case IDC_STAGE1_ENABLE:
-						lpttt->lpszText = "Activates detail texture.";
+						lpttt->lpszText = (wchar_t*)L"Activates detail texture.";
 						break;
 					case IDC_STAGE1_BUTTON:
-						lpttt->lpszText = "Press to select detail texture.";
+						lpttt->lpszText = (wchar_t*)L"Press to select detail texture.";
 						break;
 					case IDC_STAGE1_DISPLAY_BUTTON:
-						lpttt->lpszText = "Show map in viewport.";
+						lpttt->lpszText = (wchar_t*)L"Show map in viewport.";
 						break;
 					case IDC_STAGE1_CLAMP_U_BUTTON:
-						lpttt->lpszText = "Stretches the outer texture edge in the U direction. Useful to blend seams.";
+						lpttt->lpszText = (wchar_t*)L"Stretches the outer texture edge in the U direction. Useful to blend seams.";
 						break;
 					case IDC_STAGE1_CLAMP_V_BUTTON:
-						lpttt->lpszText = "Stretches the outer texture edge in the V direction. Useful to blend seams.";
+						lpttt->lpszText = (wchar_t*)L"Stretches the outer texture edge in the V direction. Useful to blend seams.";
 						break;
 					case IDC_STAGE1_NOLOD_BUTTON:
-						lpttt->lpszText = "Turns off automatic video card MIP maps. Usually always unselected.";
+						lpttt->lpszText = (wchar_t*)L"Turns off automatic video card MIP maps. Usually always unselected.";
 						break;
 				}
 			}
@@ -562,7 +562,7 @@ BOOL GameMtlTextureDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, 
  *=============================================================================================*/
 void GameMtlTextureDlg::ReloadDialog(void)
 {
-	DebugPrint("GameMtlTextureDlg::ReloadDialog\n");
+	DebugPrint(L"GameMtlTextureDlg::ReloadDialog\n");
 	assert(Stage0FramesSpin && Stage1FramesSpin && Stage0RateSpin && Stage1RateSpin);
 	Stage0FramesSpin->SetValue(TheMtl->Get_Texture_Frame_Count(PassIndex,0),FALSE);
 	Stage1FramesSpin->SetValue(TheMtl->Get_Texture_Frame_Count(PassIndex,1),FALSE);
@@ -714,7 +714,7 @@ void GameMtlTextureDlg::Update_Texture_Buttons(void)
 	TSTR filename;
 
 	if (texmap) {
-		SplitPathFile(texmap->GetFullName(),NULL,&filename);
+		SplitPathFile(texmap->GetFullName(false),NULL,&filename);
 		SetDlgItemText(m_hWnd, IDC_STAGE0_BUTTON,filename);
 	} else {
 		SetDlgItemText(m_hWnd, IDC_STAGE0_BUTTON,Get_String(IDS_NONE));
@@ -722,7 +722,7 @@ void GameMtlTextureDlg::Update_Texture_Buttons(void)
 
 	texmap = TheMtl->Get_Texture(PassIndex,1);
 	if (texmap) {
-		SplitPathFile(texmap->GetFullName(),NULL,&filename);
+		SplitPathFile(texmap->GetFullName(false),NULL,&filename);
 		SetDlgItemText(m_hWnd, IDC_STAGE1_BUTTON,filename);
 	} else {
 		SetDlgItemText(m_hWnd, IDC_STAGE1_BUTTON,Get_String(IDS_NONE));

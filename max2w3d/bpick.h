@@ -77,13 +77,13 @@ public:
 	/*
 	** From BonePickNodeCallback:
 	*/
-	BOOL Filter(INode *node);
+	BOOL Filter(INode *node) override;
 
 	/*
 	** From BonePickModeCallback:
 	*/
-	BOOL HitTest(IObjParam *ip,HWND hWnd,ViewExp *vpt,IPoint2 m,int flags);
-	BOOL Pick(IObjParam *ip,ViewExp *vpt);
+	BOOL HitTest(IObjParam *ip,HWND hWnd,ViewExp *vpt,IPoint2 m,int flags) override;
+	BOOL Pick(IObjParam *ip,ViewExp *vpt) override;
 		
 	void EnterMode(IObjParam *ip) { }
 	void ExitMode(IObjParam *ip) { }
@@ -94,14 +94,14 @@ public:
 	/*
 	** From HitByNameDlgCallback
 	*/
-	virtual TCHAR * dialogTitle(void);
-	virtual TCHAR * buttonText(void);
-	virtual BOOL singleSelect(void) { return SinglePick; }
-	virtual BOOL useFilter(void) { return TRUE; }
-	virtual BOOL useProc(void) { return TRUE; }
-	virtual BOOL doCustomHilite(void) { return FALSE; }
-	virtual BOOL filter(INode * inode);
-	virtual void proc(INodeTab & nodeTab);
+	virtual const MCHAR * dialogTitle(void) override;
+	virtual const MCHAR * buttonText(void) override;
+	virtual BOOL singleSelect(void) override { return SinglePick; }
+	virtual BOOL useFilter(void) override { return TRUE; }
+	virtual BOOL useProc(void) override { return TRUE; }
+	virtual BOOL doCustomHilite(void) override { return FALSE; }
+	virtual BOOL filter(INode * inode) override;
+	virtual void proc(INodeTab & nodeTab) override;
 
 protected:
 

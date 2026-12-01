@@ -10,12 +10,10 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELBOOL_H_
-#define _IPARTICLECHANNELBOOL_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
 
 // generic particle channel "bool"
 // interface ID
@@ -70,6 +68,7 @@ public:
 	*  \brief 
 	*/
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELBOOLR_INTERFACE); }
+	//!@}
 };
 
 class IParticleChannelBoolW : public FPMixinInterface
@@ -90,7 +89,7 @@ public:
 
 	END_FUNCTION_MAP
 
-      /** @defgroup IParticleChannelBool IParticleChannelBool.h
+      /** @addtogroup IParticleChannelBool 
       *  @{
       */
 
@@ -108,6 +107,6 @@ public:
 	*  \brief 
 	*/
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELBOOLW_INTERFACE); }
+	//!@}
 };
 
-#endif // _IPARTICLECHANNELBOOL_H_

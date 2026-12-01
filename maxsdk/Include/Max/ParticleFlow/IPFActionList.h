@@ -15,10 +15,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPFACTIONLIST_H_
-#define _IPFACTIONLIST_H_
-
-#include "Max.h"
+#pragma once
 
 #include "PFExport.h"
 #include "IPFAction.h"
@@ -162,7 +159,8 @@ public:
       *  \brief 
       */
 	virtual void	GetPViewLocation(int& x, int& y) = 0;
-
+#pragma warning(push)
+#pragma warning(disable:4100)
       /*! \fn virtual void	SetPViewLocation(int x, int y) { ; }
       *  \brief 
       */
@@ -225,7 +223,7 @@ public:
       *  \brief See virtual int GetSelected().
       */
 	virtual void	SetSelected(int onOff) { ; }
-
+#pragma warning(pop)
       /*! \fn virtual bool	AcceptFertile() { return false; }
       *  \brief ActionList has some restrictions on whether it is able to add a "fertile" action.
 	   ActionList may have only single "fertile" action in the list of actions.
@@ -254,4 +252,3 @@ inline IPFActionList* PFActionListInterface(INode* node) {
 };
 
 
-#endif // _IPFACTIONLIST_H_

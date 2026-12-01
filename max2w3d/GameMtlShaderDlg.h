@@ -54,10 +54,10 @@ public:
 	GameMtlShaderDlg(HWND parent, IMtlParams * imp, GameMtl * m, int pass);
 	~GameMtlShaderDlg();
 
-	virtual BOOL		Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam);
+	virtual INT_PTR		Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam) override;
 
-	void					ActivateDlg(BOOL onOff);
-	void					ReloadDialog(void);
+	void					ActivateDlg(BOOL onOff) override;
+	void					ReloadDialog(void) override;
 
 private:
 

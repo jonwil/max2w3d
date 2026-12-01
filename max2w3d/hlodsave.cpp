@@ -132,7 +132,7 @@ HLodSaveClass::HLodSaveClass (MeshConnectionsClass **connections, int lod_count,
 
 		float screen_size = NO_MAX_SCREEN_SIZE;
 		if (origin)
-			origin->GetUserPropFloat("MaxScreenSize", screen_size);
+			origin->GetUserPropFloat(L"MaxScreenSize", screen_size);
 		lod_array[i].header.MaxScreenSize = screen_size;
 
 		/*

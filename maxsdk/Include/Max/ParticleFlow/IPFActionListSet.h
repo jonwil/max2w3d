@@ -13,12 +13,11 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPFACTIONLISTSET_H_
-#define _IPFACTIONLISTSET_H_
-
-#include "Max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
+#include "../object.h"
 
 PFExport Object* GetPFObject(Object* obj);
 // interface ID
@@ -102,4 +101,3 @@ inline IPFActionListSet* PFActionListSetInterface(INode* node) {
 };
 
 
-#endif // _IPFACTIONLISTSET_H_

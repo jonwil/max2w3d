@@ -321,7 +321,7 @@ MeshSaveClass::MeshSaveClass
 	//////////////////////////////////////////////////////////////////////
 	// process the materials
 	//////////////////////////////////////////////////////////////////////
-	DebugPrint("processing materials\n");
+	DebugPrint(L"processing materials\n");
 	scan_used_materials(mesh,nodemtl);
 	create_materials(nodemtl,wirecolor,materialColorTexture);
 
@@ -406,7 +406,8 @@ MeshSaveClass::MeshSaveClass
 	//////////////////////////////////////////////////////////////////////
 	TSTR usertext;
 	MaxINode->GetUserPropBuffer(usertext);
-	CStr usertext8 = usertext;
+	CStr usertext8;
+	usertext8 = WWStringClass(usertext);
 
 	if (usertext8.Length() > 0) {
 		UserText = new char[usertext8.Length() + 1];
@@ -951,7 +952,7 @@ void MeshSaveClass::CheckSpanCounts()
 		{
 			char spanCountMsg[256];
 			sprintf(spanCountMsg,"Please optimize %s skinning for better performance\nVertices do not share skinning very much", Header.MeshName);
-			::MessageBox(NULL,spanCountMsg,"Warning",MB_OK | MB_SETFOREGROUND);
+			::MessageBoxA(NULL,spanCountMsg,"Warning",MB_OK | MB_SETFOREGROUND);
 		}
 	}
 }
@@ -1113,7 +1114,7 @@ int MeshSaveClass::write_user_text(ChunkSaveClass & csave)
 	}
 	
 	// write the user text buffer (writing one extra byte to include the NULL)
-	if (csave.Write(UserText,strlen(UserText) + 1) != strlen(UserText) + 1) {
+	if (csave.Write(UserText,(int)strlen(UserText) + 1) != (int)strlen(UserText) + 1) {
 		return 1;
 	} 
 
@@ -1517,7 +1518,7 @@ int MeshSaveClass::write_vertex_materials(ChunkSaveClass & csave)
 		const char * name = MaterialDesc.Get_Vertex_Material_Name(i);
 		if (name != NULL) {
 			csave.Begin_Chunk(W3D_CHUNK_VERTEX_MATERIAL_NAME);
-			if (csave.Write(name,strlen(name) + 1) != strlen(name) + 1) {
+			if (csave.Write(name, (int)strlen(name) + 1) != (int)strlen(name) + 1) {
 				return 1;
 			}
 			csave.End_Chunk();
@@ -1535,7 +1536,7 @@ int MeshSaveClass::write_vertex_materials(ChunkSaveClass & csave)
 		const char * args = MaterialDesc.Get_Mapper_Args(i, 0);
 		if (args != NULL) {
 			csave.Begin_Chunk(W3D_CHUNK_VERTEX_MAPPER_ARGS0);
-			if (csave.Write(args,strlen(args) + 1) != strlen(args) + 1) {
+			if (csave.Write(args, (int)strlen(args) + 1) != (int)strlen(args) + 1) {
 				return 1;
 			}
 			csave.End_Chunk();
@@ -1543,7 +1544,7 @@ int MeshSaveClass::write_vertex_materials(ChunkSaveClass & csave)
 		args = MaterialDesc.Get_Mapper_Args(i, 1);
 		if (args != NULL) {
 			csave.Begin_Chunk(W3D_CHUNK_VERTEX_MAPPER_ARGS1);
-			if (csave.Write(args,strlen(args) + 1) != strlen(args) + 1) {
+			if (csave.Write(args, (int)strlen(args) + 1) != (int)strlen(args) + 1) {
 				return 1;
 			}
 			csave.End_Chunk();
@@ -1733,7 +1734,7 @@ int MeshSaveClass::write_textures(ChunkSaveClass & csave)
 		
 		// write the filename
 		csave.Begin_Chunk(W3D_CHUNK_TEXTURE_NAME);
-		if (csave.Write(map->Filename,strlen(map->Filename) + 1) != strlen(map->Filename) + 1) return 1;
+		if (csave.Write(map->Filename, (int)strlen(map->Filename) + 1) != (int)strlen(map->Filename) + 1) return 1;
 		csave.End_Chunk();
 
 		// optionally write an animation info chunk
@@ -2345,9 +2346,9 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor, char *materi
 			mat.Init(nodemtl,(char *)NULL);
 
 		W3dMaterialDescClass::ErrorType err;
-		err = MaterialDesc.Add_Material(mat,nodemtl->GetName());
+		err = MaterialDesc.Add_Material(mat,WWStringClass(nodemtl->GetName()));
 		if (err == W3dMaterialDescClass::MULTIPASS_TRANSPARENT) {
-			sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %s is multi-pass and transparent\nMulti-pass transparent materials are not allowed.\n",
+			sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %S is multi-pass and transparent\nMulti-pass transparent materials are not allowed.\n",
 					Header.MeshName,
 					nodemtl->GetName().data());
 			ExportLog::printf(_string1);
@@ -2373,11 +2374,11 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor, char *materi
 				char * name;
 				W3dMaterialDescClass::ErrorType err;
 
-				name = nodemtl->GetSubMtl(mi)->GetName();
+				name = WWStringClass(nodemtl->GetSubMtl(mi)->GetName()).Peek_Buffer();
 				err = MaterialDesc.Add_Material(mat,name);
 				
 				if (err == W3dMaterialDescClass::INCONSISTENT_PASSES) {
-					sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %s has %d passes.\nThe other materials have %d passes.\nAll Materials must have the same number of passes.\n",
+					sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %S has %d passes.\nThe other materials have %d passes.\nAll Materials must have the same number of passes.\n",
 							Header.MeshName,
 							nodemtl->GetSubMtl(mi)->GetName().data(),
 							mat.Get_Pass_Count(),
@@ -2386,13 +2387,13 @@ void MeshSaveClass::create_materials(Mtl * nodemtl,DWORD wirecolor, char *materi
 					throw ErrorClass(_string1);
 				}
 				if (err == W3dMaterialDescClass::MULTIPASS_TRANSPARENT) {
-					sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %s is multi-pass and transparent\nMulti-pass transparent materials are not allowed.\n",
+					sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %S is multi-pass and transparent\nMulti-pass transparent materials are not allowed.\n",
 							Header.MeshName,
 							nodemtl->GetSubMtl(mi)->GetName().data());
 					throw ErrorClass(_string1);
 				}
 				if (err == W3dMaterialDescClass::INCONSISTENT_SORT_LEVEL) {
-					sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %s does not have the same Static Sort Level as other materials used on the mesh.\nAll materials for a mesh must use the same Static Sort Level value.\n",
+					sprintf(_string1,"Exporting Materials for Mesh: %s\nMaterial %S does not have the same Static Sort Level as other materials used on the mesh.\nAll materials for a mesh must use the same Static Sort Level value.\n",
 							Header.MeshName,
 							nodemtl->GetSubMtl(mi)->GetName().data());
 					ExportLog::printf(_string1);

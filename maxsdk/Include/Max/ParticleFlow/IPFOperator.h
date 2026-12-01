@@ -11,13 +11,14 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPFOPERATOR_H_
-#define _IPFOPERATOR_H_
-
-#include "Max.h"
+#pragma once
 
 #include "PFExport.h"
-#include "IPFIntegrator.h"
+#include "PreciseTimeValue.h"
+#include "../ifnpub.h"
+#include "../object.h"
+// forward declarations
+class IPFIntegrator;
 
 PFExport Object* GetPFObject(Object* obj);
 // interface ID
@@ -45,11 +46,11 @@ public:
       *  @{
       */
 
-      /*! \fn Proceed(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd, Object* pSystem, INode* pNode, INode* actioNode, IPFIntegrator* integrator) = 0;
-      *  \brief Returns true if the operation has been proceeded successfully.
-	methods' signatures are presented in two forms: one is compact, and the other one
+      /*! \brief Returns true if the operation has been proceeded successfully.
+	Methods' signatures are presented in two forms: one is compact, and the other one
 	is for function-publishing where PreciseTimeValue is presented as a pair (int,float).
-	\param pCont: particleContainer timeStart: the time for particle to start from the simulation. Each particle
+	\param pCont: particleContainer 
+	\param timeStart: the time for particle to start from the simulation. Each particle
 					may have its own current valid time greater than timeStart. In this
 					case the operator should consider the current particle time and 
 					timeEnd parameter. Some operators (like Birth) may not consider
@@ -73,7 +74,7 @@ public:
 					the same operator may get calls from different particle systems; if the 
 					result varies according to the particle system that generates
 					particles, then this parameter is useful.
-	\param pNode:INode of the particle system that generates the particles.
+	\param pNode: INode of the particle system that generates the particles.
 	\param actionNode: INode of the operator (if any; can be NULL)
 	\param integrator: an operator to proceed particles according to "inertia" rules.
 					The operator updates time, speed, position, spin, orientation channels
@@ -88,15 +89,14 @@ public:
 					If the parameter is NULL then the particle system doesn't allow 
 					the operator to advance particles in the time channel.
       */
-	virtual bool	Proceed(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd, Object* pSystem, INode* pNode, INode* actioNode, IPFIntegrator* integrator) = 0;	
+	virtual bool	Proceed(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd, Object* pSystem, INode* pNode, INode* actionNode, IPFIntegrator* integrator) = 0;	
 
-      /*! \fn PFExport bool	Proceed(IObject* pCont, TimeValue timeStart, TimeValue& timeEnd, Object* pSystem, INode* pNode, INode* actionNode, FPInterface* integrator);
-      *  \brief "function publishing" alternative for the method above
+      /*! \brief "function publishing" alternative for the method above
 	  */
 	PFExport bool	Proceed(IObject* pCont, TimeValue timeStart, TimeValue& timeEnd, Object* pSystem, INode* pNode, INode* actionNode, FPInterface* integrator);
-
-      /*! \fn virtual bool	HasPreProceed(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd) { return false; }
-      *  \brief Three methods apply the Proceed method as a pre-procedure before the
+#pragma warning(push)
+#pragma warning(disable:4100)
+      /*! \brief Three methods apply the Proceed method as a pre-procedure before the
 	regular proceed for all operators starts. It is not recommended to modify particle container.
 	The call is mostly used to give an operator opportunity to snapshot the state of particle container
 	before any operator modifies it.
@@ -106,18 +106,15 @@ public:
       */
 	virtual bool	HasPreProceed(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd) { return false; }
 
-      /*! \fn virtual void	PreProceedBegin(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd) { ; }
-      *  \brief See virtual bool HasPreProceed(}
+      /*! \brief See virtual bool HasPreProceed(}
       */
 	virtual void	PreProceedBegin(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd) { ; }
 
-      /*! \fn virtual void	PreProceedEnd(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd) { ; }
-      *  \brief See virtual bool HasPreProceed(}
+      /*! \brief See virtual bool HasPreProceed(}
       */
 	virtual void	PreProceedEnd(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd) { ; }
 
-      /*! \fn virtual bool	HasPostProceed(IObject* pCont, PreciseTimeValue time) { return false; }
-      *  \brief Three methods apply the Proceed method as a post procedure when the
+      /*! \brief Three methods apply the Proceed method as a post procedure when the
 	amount of particles in all particle groups has been established and there won't be any
 	particle transfers from one particle group to another.
 	The Proceed method is called again in between PostProceedBegin and PostProceedEnd methods if 
@@ -128,18 +125,15 @@ public:
       */
 	virtual bool	HasPostProceed(IObject* pCont, PreciseTimeValue time) { return false; }
 
-      /*! \fn virtual void	PostProceedBegin(IObject* pCont, PreciseTimeValue time) { ; }
-      *  \brief See virtual bool HasPostProceed(}
+      /*! \brief See virtual bool HasPostProceed(}
       */
 	virtual void	PostProceedBegin(IObject* pCont, PreciseTimeValue time) { ; }
 
-      /*! \fn virtual void	PostProceedEnd(IObject* pCont, PreciseTimeValue time) { ; }
-      *  \brief See virtual bool HasPostProceed(}
+      /*! \brief See virtual bool HasPostProceed(}
       */
 	virtual void	PostProceedEnd(IObject* pCont, PreciseTimeValue time) { ; }
-
-      /*! \fn FPInterfaceDesc* GetDesc() { return GetDescByID(PFOPERATOR_INTERFACE); }
-      *  \brief 
+#pragma warning(pop)
+      /*! \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PFOPERATOR_INTERFACE); }
 
@@ -155,4 +149,3 @@ inline IPFOperator* PFOperatorInterface(INode* node) {
 	return ((node == NULL) ? NULL : PFOperatorInterface(node->GetObjectRef()));
 };
 
-#endif // _IPFOPERATOR_H_

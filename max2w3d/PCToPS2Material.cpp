@@ -54,9 +54,9 @@ class PCToPS2MaterialClass : public UtilityObj {
 
 	public:
 		
-		void BeginEditParams(Interface *ip,IUtil *iu);
-		void EndEditParams(Interface *ip,IUtil *iu) {}
-		void DeleteThis() {delete this;}
+		void BeginEditParams(Interface *ip,IUtil *iu) override;
+		void EndEditParams(Interface *ip,IUtil *iu) override {}
+		void DeleteThis() override {delete this;}
 
 };
 
@@ -132,15 +132,16 @@ void PCToPS2MaterialClass::BeginEditParams(Interface *ip,IUtil *iu)
 class PCToPS2MaterialClassDesc:public ClassDesc {
 
 public:
-	int				IsPublic()					{ return 1; }
-	void *			Create(BOOL loading)		
+	int				IsPublic() override { return 1; }
+	void *			Create(BOOL loading) override
 	{ 
 		return ((void*)new PCToPS2MaterialClass); 
 	}
-	const TCHAR *	ClassName()					{ return Get_String(IDS_PC_TO_PS2_MAT_CONVERTER); }
-	SClass_ID		SuperClassID()				{ return UTILITY_CLASS_ID; }
-	Class_ID 		ClassID()					{ return PCToPS2MaterialClassID; }
-	const TCHAR* 	Category()					{ return _T("");  }
+	const TCHAR *	ClassName() override { return Get_String(IDS_PC_TO_PS2_MAT_CONVERTER); }
+	const TCHAR *	NonLocalizedClassName() override { return Get_String(IDS_PC_TO_PS2_MAT_CONVERTER); }
+	SClass_ID		SuperClassID() override { return UTILITY_CLASS_ID; }
+	Class_ID 		ClassID() override { return PCToPS2MaterialClassID; }
+	const TCHAR* 	Category() override { return _T("");  }
 };
 
 static PCToPS2MaterialClassDesc _PCToPS2MaterialCD;

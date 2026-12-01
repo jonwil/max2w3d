@@ -10,10 +10,22 @@
  *>	Copyright (c) 2001, All Rights Reserved.
 **********************************************************************/
 
-#ifndef _PFMESSAGES_H_
-#define _PFMESSAGES_H_
-
+#pragma once
+#include "../maxheap.h"
+#include "../ref.h"
+#include "../hitdata.h"
 #include "PreciseTimeValue.h"
+// forward declarations
+class ModContext;
+class ViewExp;
+class Box3;
+class Mesh;
+class INode;
+class FPMixinInterface;
+class SubObjAxisCallback;
+class Point3;
+class Quat;
+class AngAxis;
 
 // PF notification messages
 enum {	kPFMSG_UpdateToTime = REFMSG_USER + 4878,		// x1130E
@@ -79,17 +91,21 @@ enum {	kPFMSG_UpdateToTime = REFMSG_USER + 4878,		// x1130E
 		kPFMSG_DynamicNameChange,
 		kPFMSG_ConfirmNotifyCatcherPresence,
 		kPFMSG_cacheUpdateStart,
-		kPFMSG_cacheUpdateFinish
+		kPFMSG_cacheUpdateFinish,
+		kPFMSG_MakeUniqueGetCurrentState,
+		kPFMSG_MakeUniqueInitAndSetCurrentState,
+		kPFMSG_MakeUniqueRelease,
+		kPFMSG_MakeUniqueResetInterface
 	};
 
-struct GetSubObjectRequestData {
+struct GetSubObjectRequestData: public MaxHeapOperators {
 	SubObjAxisCallback* cb;
 	TimeValue t;
 	INode* node;
 	ModContext* mc;
 };
 
-struct HitTestRequestData {
+struct HitTestRequestData: public MaxHeapOperators {
 	TimeValue t;
 	INode* inode;
 	int type;
@@ -101,14 +117,14 @@ struct HitTestRequestData {
 	int hitResult;
 };
 
-struct GetBoundBoxRequestData {
+struct GetBoundBoxRequestData: public MaxHeapOperators {
 	TimeValue t;
 	INode* inode;
 	ViewExp* vp;
 	Box3* box;
 };
 
-struct GetParticleDataRequest {
+struct GetParticleDataRequest: public MaxHeapOperators {
 	int index;
 	union {
 		int count;
@@ -129,14 +145,15 @@ struct GetParticleDataRequest {
 	};
 };
 
-struct GetTimeDataRequest {
+struct GetTimeDataRequest: public MaxHeapOperators {
 	TimeValue time;
 	TimeValue start;
 	TimeValue finish;
 };
 
-// the class is used to identify particle group
-// and action list the hit particle belongs to
+/** This class is used to identify the particle group
+	and action list the hit particle belongs to. Instances of this are logged to
+	the system, and therefore are owned and the memory is freed by the System. */
 class PFHitData : public HitData {
 public:
 	INode* particleGroupNode;
@@ -147,10 +164,9 @@ public:
 
 // the class is used to retrieve activity status
 // of an action item and its parent action list
-struct PFActiveActionDataRequest {
+struct PFActiveActionDataRequest: public MaxHeapOperators {
 	INode* actionNode;
 	int active;
 	FPMixinInterface* iActionList;
 };
 
-#endif // _PFMESSAGES_H_

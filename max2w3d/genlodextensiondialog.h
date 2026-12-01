@@ -84,7 +84,7 @@ private:
 	Interface *						MaxInterface;
 	ISpinnerControl *				LodIndexSpin;
 
-	friend BOOL CALLBACK			_gen_lod_ext_dialog_proc(HWND Hwnd,UINT message,WPARAM wParam,LPARAM lParam);
+	friend INT_PTR CALLBACK			_gen_lod_ext_dialog_proc(HWND Hwnd,UINT message,WPARAM wParam,LPARAM lParam);
 
 };
 

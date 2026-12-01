@@ -24,6 +24,5 @@
 
 #include <stdlib.h>
 #include <coreexp.h>
-#include "max_mem.h"
 
 #endif

@@ -10,45 +10,82 @@
 
  *>	Copyright (c) 2003, All Rights Reserved.
  **********************************************************************/
+#pragma once
 
-#ifndef __MARKETDEFAULTS_H__
-#define __MARKETDEFAULTS_H__
+#include "coreexp.h"
+#include "maxheap.h"
+#include "strclass.h"
+#include "maxtypes.h"
+#include "plugapi.h"
+#include "ParamDimension.h"
+#include <Geom/point3.h>
+#include <Geom/point4.h>
 
+// forward declarations
 class MarketDefaults;
+class MarketDefaults13;
+class Point3;
+class Point4;
+class ReferenceTarget;
+class Mtl;
+class Texmap;
 
 // Get the market default settings. We can handle multiple
 // files, so third parties can add there own market defaults.
 // Name should be the name, without and extension, for the
 // default to be retrieved. NULL will retrieve the defaults
 // for Autodesk/Discreet settings.
-CoreExport MarketDefaults* GetMarketDefaults(const TCHAR* name = NULL);
+CoreExport MarketDefaults* GetMarketDefaults(const MCHAR* name = NULL);
 
-// Get a filename that is in the current MarketDefaults set.
-// If the file doesn't exist in the MarketDefaults set and
-// does exits in the factoryDefaults for the MarketDefaults
-// set it is copied to the MarketDefault set.
-CoreExport TSTR GetMarketDefaultsFileName(const TCHAR* name = NULL);
+//!	Get a filename that is in the current MarketDefaults set.
+/*! If the file doesn't exist in the MarketDefaults set and
+	does exits in the factoryDefaults for the MarketDefaults
+	set it is copied to the MarketDefault set.
+	\param[in] name The filename (without) path of the file
+	whose read location is requested.
+	\see IPathConfigMgr::IsUsingProfileDirectories()
+	\see IPathConfigMgr::IsUsingRoamingProfiles()
+	\return The full path of the market defaults file requested.
+ */
+CoreExport MSTR GetMarketDefaultsFileName(const MCHAR* name = NULL);
 
-// This class is exported from the marketDefaults.dll
-class MarketDefaults {
+//! \brief Get the appropriate write location for a market defaults file
+/*! Get the appropriate write location for a market defaults file
+	This value will depend on whether the application is configured
+	to work with User Profile directories.
+	\see IPathConfigMgr::IsUsingProfileDirectories()
+	\see IPathConfigMgr::IsUsingRoamingProfiles()
+	\return The path to which market default files should be written.
+ */
+CoreExport MSTR GetMarketDefaultsWriteLocation();
+
+//! \brief This class manages the default settings of a range of 3ds Max features. 
+/*! \par Description:
+	A set of default settings can be saved under a certain name. 
+	The different sets are then presented by 3ds Max to users to 
+	choose from. 3rd party plug-ins can add their own defaults to 
+	the current set of settings, but cannot create their own sets.
+*/
+class MarketDefaults: public MaxHeapOperators {
 public:
 	typedef bool (*FloatValidator)(float&);
 	typedef bool (*IntValidator)(int&);
 	typedef bool (*Point3Validator)(Point3&);
 	typedef bool (*Point4Validator)(Point4&);
-	typedef bool (*StringValidator)(TSTR&);
+	typedef bool (*StringValidator)(MSTR&);
 	typedef bool (*AnimatableValidator)(Animatable*&);
 	typedef bool (*ClassIDValidator)(Class_ID&);
 
 	// This class generates range checkers for values. 
-	template<class T, int low, int high>
-	class Range;
+	template<class T, int low, int high> class Range;
+
+	CoreExport virtual ~MarketDefaults();
 
 	// This function rejects NULL animatable objects
 	CoreExport static bool CheckNULL(Animatable*& obj);
 
 	// This function rejects Null strings
-	CoreExport static bool CheckNULL(TSTR& str);
+	CoreExport static bool CheckNULL(MSTR& str);
 
 	// This function rejects Class_ID(0, 0) and
 	// Class_ID(STANDIN_CLASS_ID, 0)
@@ -67,7 +104,7 @@ public:
 	virtual int GetInt(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		int					defaultValue,
 		IntValidator		validator = NULL,
 		int					dimension = DIM_NONE
@@ -76,7 +113,7 @@ public:
 	int GetTime(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		int					defaultValue,
 		IntValidator		validator = NULL
 	)
@@ -87,7 +124,7 @@ public:
 	virtual float GetFloat(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		float				defaultValue,
 		FloatValidator		validator = NULL,
 		int					dimension = DIM_NONE
@@ -96,7 +133,7 @@ public:
 	float GetAngle(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		float				defaultValue,
 		FloatValidator		validator = NULL
 	)
@@ -107,7 +144,7 @@ public:
 	float GetPercentage(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		float				defaultValue,
 		FloatValidator		validator = NULL
 	)
@@ -118,7 +155,7 @@ public:
 	float GetWorld(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		float				defaultValue,
 		FloatValidator		validator = NULL
 	)
@@ -129,7 +166,7 @@ public:
 	float GetColorChannel(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		float				defaultValue,
 		FloatValidator		validator = NULL
 	)
@@ -140,7 +177,7 @@ public:
 	virtual Point3 GetPoint3(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		const Point3&		defaultValue,
 		Point3Validator		validator = NULL,
 		int					dimension = DIM_NONE
@@ -149,7 +186,7 @@ public:
 	Point3 GetRGBA(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		const Point3&		defaultValue,
 		Point3Validator		validator = NULL
 	)
@@ -160,7 +197,7 @@ public:
 	virtual Point4 GetPoint4(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		const Point4&		defaultValue,
 		Point4Validator		validator = NULL,
 		int					dimension = DIM_NONE
@@ -169,7 +206,7 @@ public:
 	Point4 GetFRGBA(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		const Point4&		defaultValue,
 		Point4Validator		validator = NULL
 		)
@@ -177,18 +214,18 @@ public:
 		return GetPoint4(objectSuperClass, objectClass, name, defaultValue, validator, DIM_COLOR);
 	}
 
-	virtual TSTR GetString(
+	virtual MSTR GetString(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
-		const TCHAR*		defaultValue,
+		const MCHAR*		name,
+		const MCHAR*		defaultValue,
 		StringValidator		validator = NULL
 	) = 0;
 
 	virtual Class_ID GetClassID(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		const Class_ID&		defaultID,
 		ClassIDValidator	validator = NULL
 	) = 0;
@@ -196,118 +233,125 @@ public:
 	virtual Animatable* CreateInstance(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		SClass_ID			superClass,
 		const Class_ID&		defaultInstance,
 		AnimatableValidator	validator = NULL
 	) = 0;
 	
-	ReferenceTarget* CreateRefTarget(
+	CoreExport ReferenceTarget* CreateRefTarget(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		SClass_ID			superClass,
 		const Class_ID&		defaultInstance,
 		AnimatableValidator	validator = NULL
-	)
-	{
-		return static_cast<ReferenceTarget*>(CreateInstance(objectSuperClass,
-			objectClass, name, superClass, defaultInstance, validator));
-	}
+	);
 
-	Mtl* CreateMtl(
+	CoreExport Mtl* CreateMtl(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		const Class_ID&		defaultInstance,
 		AnimatableValidator	validator = NULL
-	)
-	{
-		return static_cast<Mtl*>(CreateInstance(objectSuperClass, objectClass,
-			name, MATERIAL_CLASS_ID, defaultInstance, validator));
-	}
+	);
 
-	Texmap* CreateTexmap(
+	CoreExport Texmap* CreateTexmap(
 		SClass_ID			objectSuperClass,
 		const Class_ID&		objectClass,
-		const TCHAR*		name,
+		const MCHAR*		name,
 		const Class_ID&		defaultInstance,
 		AnimatableValidator	validator = NULL
-	)
-	{
-		return static_cast<Texmap*>(CreateInstance(objectSuperClass, objectClass,
-			name, TEXMAP_CLASS_ID, defaultInstance, validator));
-	}
+	);
 
 	// This is the low level interface into the defaults.
 	// This interface lets you retrive raw values directly from the
 	// defaults.
-	virtual bool SectionExists(const TCHAR* section) = 0;
+	virtual bool SectionExists(const MCHAR* section) = 0;
 	virtual bool SectionExists(SClass_ID sid, const Class_ID& id) = 0;
-	virtual void SetSectionName(const TCHAR* section) = 0;
+	virtual void SetSectionName(const MCHAR* section) = 0;
 	virtual void SetSectionName(SClass_ID sid, const Class_ID& id) = 0;
-	virtual const TCHAR* GetSectionName() = 0;
-	virtual void DeleteSection(const TCHAR* section) = 0;
+	virtual const MCHAR* GetSectionName() = 0;
+	virtual void DeleteSection(const MCHAR* section) = 0;
 	virtual void DeleteSection(SClass_ID sid, const Class_ID& id) = 0;
 
-	virtual bool KeyExists(const TCHAR* key) = 0;
-	virtual bool DeleteKey(const TCHAR* key) = 0;
+	virtual bool KeyExists(const MCHAR* key) = 0;
+	virtual bool DeleteKey(const MCHAR* key) = 0;
 
 	virtual bool PutInt(
-		const TCHAR*	key,
+		const MCHAR*	key,
 		int				val
 	) = 0;
 	virtual bool PutIntArray(
-		const TCHAR*	key,
+		const MCHAR*	key,
 		int				ct,
 		const int*		array
 	) = 0;
 	virtual bool PutFloat(
-		const TCHAR*	key,
+		const MCHAR*	key,
 		float val
 	) = 0;
 	virtual bool PutFloatArray(
-		const TCHAR*	key,
+		const MCHAR*	key,
 		int				ct,
 		const float*	array
 	) = 0; 
 	virtual bool PutString(
-		const TCHAR*	key,
-		const TCHAR*	str
+		const MCHAR*	key,
+		const MCHAR*	str
 	) = 0;
 
 	virtual bool GetInt(
-		const TCHAR*	key,
+		const MCHAR*	key,
 		int&			val
 	) = 0;
 	virtual bool GetIntArray(
-		const TCHAR*	key,
+		const MCHAR*	key,
 		int&			ct,
 		int*			array,
 		int				arrayCt
 	) = 0;
 	virtual bool GetFloat(
-		const TCHAR*	key,
+		const MCHAR*	key,
 		float&			val
 	) = 0;
 	virtual bool GetFloatArray(
-		const TCHAR*	key,
+		const MCHAR*	key,
 		int&			ct,
 		float*			array,
 		int				arrayCt
 	) = 0;
 	virtual bool GetString(
-		const TCHAR*	key,
-		TCHAR*			buf,
+		const MCHAR*	key,
+		MCHAR*			buf,
 		int				bufSize
 	) = 0;
+};
+
+// Get the market default settings for R13.
+CoreExport MarketDefaults13* GetMarketDefaults13(const MCHAR* name = NULL);
+
+// This class is the extension for R13 with new type.
+class MarketDefaults13 : public MarketDefaults
+{
+public:
+	typedef bool (*Point2Validator)(Point2&);
+
+	virtual Point2 GetPoint2(
+		SClass_ID			objectSuperClass,
+		const Class_ID&		objectClass,
+		const MCHAR*		name,
+		const Point2&		defaultValue,
+		Point2Validator		validator = NULL,
+		int					dimension = DIM_NONE
+		) = 0;
 };
 
 
 
 // This class generates range checkers for values. 
-template<class T, int low, int high>
-class MarketDefaults::Range {
+template<class T, int low, int high> class MarketDefaults::Range : public MaxHeapOperators
+{
 public:
 	// Return whether val is in the range including the endpoints
 	static bool CheckII(T& val);
@@ -331,32 +375,27 @@ public:
 	static bool CorrectLow(T& val);
 };
 
-template<class T, int low, int high>
-bool MarketDefaults::Range<T, low, high>::CheckII(T& val)
+template<class T, int low, int high> bool MarketDefaults::Range<T, low, high>::CheckII(T& val)
 {
 	return val >= T(low) && val <= T(high);
 }
 
-template<class T, int low, int high>
-bool MarketDefaults::Range<T, low, high>::CheckEI(T& val)
+template<class T, int low, int high> bool MarketDefaults::Range<T, low, high>::CheckEI(T& val)
 {
 	return val > T(low) && val <= T(high);
 }
 
-template<class T, int low, int high>
-bool MarketDefaults::Range<T, low, high>::CheckIE(T& val)
+template<class T, int low, int high> bool MarketDefaults::Range<T, low, high>::CheckIE(T& val)
 {
 	return val >= T(low) && val < T(high);
 }
 
-template<class T, int low, int high>
-bool MarketDefaults::Range<T, low, high>::CheckEE(T& val)
+template<class T, int low, int high> bool MarketDefaults::Range<T, low, high>::CheckEE(T& val)
 {
 	return val > T(low) && val < T(high);
 }
 
-template<class T, int low, int high>
-bool MarketDefaults::Range<T, low, high>::Correct(T& val)
+template<class T, int low, int high> bool MarketDefaults::Range<T, low, high>::Correct(T& val)
 {
 	if (val < T(low))
 		val = T(low);
@@ -365,8 +404,7 @@ bool MarketDefaults::Range<T, low, high>::Correct(T& val)
 	return true;
 }
 
-template<class T, int low, int high>
-bool MarketDefaults::Range<T, low, high>::CorrectHigh(T& val)
+template<class T, int low, int high> bool MarketDefaults::Range<T, low, high>::CorrectHigh(T& val)
 {
 	if (val < T(low))
 		return false;
@@ -375,8 +413,7 @@ bool MarketDefaults::Range<T, low, high>::CorrectHigh(T& val)
 	return true;
 }
 
-template<class T, int low, int high>
-bool MarketDefaults::Range<T, low, high>::CorrectLow(T& val)
+template<class T, int low, int high> bool MarketDefaults::Range<T, low, high>::CorrectLow(T& val)
 {
 	if (val > T(high))
 		return false;
@@ -385,4 +422,3 @@ bool MarketDefaults::Range<T, low, high>::CorrectLow(T& val)
 	return true;
 }
 
-#endif

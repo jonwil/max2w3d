@@ -37,7 +37,7 @@
 
 #ifndef RCMENU_H
 #define RCMENU_H
-
+#if 0
 #include "Max.h"
 #include "dllmain.h"
 #include "resource.h"
@@ -60,8 +60,8 @@ public:
 
 	void Bind(Interface * ipi, W3DUtilityClass * eni) { InterfacePtr = ipi; UtilityPtr = eni; }
 
-	void Init(RightClickMenuManager* manager, HWND hWnd, IPoint2 m);
-	void Selected(UINT id);
+	void Init(RightClickMenuManager* manager, HWND hWnd, IPoint2 m) override;
+	void Selected(UINT id) override;
 	void Toggle_Hierarchy(INode * node);
 	void Toggle_Geometry(INode * node);
 
@@ -86,4 +86,5 @@ private:
 
 extern RCMenuClass TheRCMenu;
 
+#endif
 #endif

@@ -10,11 +10,9 @@
 
  *>	Copyright (c) 1995, All Rights Reserved.
  **********************************************************************/
-
-#ifndef __GENSHAPE__
-
-#define __GENSHAPE__
+#pragma once
+#include "coreexp.h"
+#include "maxtypes.h"
 
 extern CoreExport Class_ID  genericShapeClassID; 
 
-#endif // __GENSHAPE__

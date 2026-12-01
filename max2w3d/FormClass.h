@@ -54,7 +54,7 @@ class FormClass : public ParamDlg
 
 		HWND						Create_Form (HWND parent_wnd, UINT template_id);
 		void						Show (bool show_flag = true) { ::ShowWindow (m_hWnd, show_flag ? SW_SHOW : SW_HIDE); }
-		virtual BOOL			Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam) = 0;
+		virtual INT_PTR			Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam) = 0;
 		HWND						Get_Hwnd(void) { return m_hWnd; }
 		virtual void			Invalidate(void) { InvalidateRect(m_hWnd,NULL,0); }
 
@@ -63,7 +63,7 @@ class FormClass : public ParamDlg
 		BOOL						ExecuteDlgInit(LPVOID lpResource);
 		BOOL						ExecuteDlgInit(LPCTSTR lpszResourceName);
 
-		static BOOL	WINAPI	fnFormProc (HWND dlg_wnd, UINT message, WPARAM wparam,  LPARAM lparam);
+		static INT_PTR	WINAPI	fnFormProc (HWND dlg_wnd, UINT message, WPARAM wparam,  LPARAM lparam);
 
 		HWND						m_hWnd;
 		RECT						m_FormRect;

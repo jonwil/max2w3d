@@ -12,8 +12,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELORIENTATION_H_
-#define _IPARTICLECHANNELORIENTATION_H_
+#pragma once
 
 #include "IParticleChannelQuat.h"
 
@@ -26,4 +25,3 @@
 #define GetParticleChannelOrientationWInterface(obj) ((IParticleChannelQuatW*)obj->GetInterface(PARTICLECHANNELORIENTATIONW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELORIENTATION_H_

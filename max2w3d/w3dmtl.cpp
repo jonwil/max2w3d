@@ -51,7 +51,7 @@
 #include "exportlog.h"
 #include "errclass.h"
 
-static W3dRGBStruct Color_To_W3d(Color & c)
+static W3dRGBStruct Color_To_W3d(Color c)
 {
 	W3dRGBStruct wc;
 	wc.R = (c.r * 255.0f);
@@ -268,7 +268,7 @@ void W3dMaterialClass::Set_Mapper_Args(const char *args_buffer, int pass, int st
 		MapperArgs[pass][stage] = NULL;
 	}
 	if (args_buffer) {
-		int len = strlen(args_buffer);
+		int len = (int)strlen(args_buffer);
 		MapperArgs[pass][stage] = new char [len + 1];
 		strcpy(MapperArgs[pass][stage], args_buffer);
 	}
@@ -438,7 +438,7 @@ void W3dMaterialClass::Init(Mtl * mtl, char *materialColorTexture)
 	tmap = mtl->GetSubTexmap(ID_DI);
 	if (tmap && tmap->ClassID() == Class_ID(BMTEX_CLASS_ID,0)) {
 
-		char * tname = ((BitmapTex *)tmap)->GetMapName();
+		char * tname = WWStringClass(((BitmapTex *)tmap)->GetMapName()).Peek_Buffer();
 		if (tname) {
 			tex.Set_Filename(tname);
 			mat.Diffuse.R = mat.Diffuse.G = mat.Diffuse.B = 255;
@@ -502,7 +502,7 @@ void W3dMaterialClass::Init(Mtl * mtl, char *materialColorTexture)
 		tmap = mtl->GetSubTexmap(ID_RL);
 		if (tmap && tmap->ClassID() == Class_ID(BMTEX_CLASS_ID,0)) {
 
-			char * tname = ((BitmapTex *)tmap)->GetMapName();
+			char * tname = WWStringClass(((BitmapTex *)tmap)->GetMapName()).Peek_Buffer();
 			if (tname) {
 				tex.Set_Filename(tname);
 				Set_Texture(tex,1);
@@ -647,7 +647,7 @@ void W3dMaterialClass::Init(GameMtl * gamemtl, char *materialColorTexture)
 				// get the filename for the w3dmap texture
 				tex = (BitmapTex *)gamemtl->Get_Texture(pass,stage);
 				assert(tex->GetMapName());
-				w3dmap.Set_Filename(tex->GetMapName());
+				w3dmap.Set_Filename(WWStringClass(tex->GetMapName()));
 				
 				// get the animation and flags for the w3dmap texture 
 				W3dTextureInfoStruct texinfo;
@@ -721,7 +721,7 @@ static IDirect3DDevice9* GetD3DDevice()
 	ViewExp				*View;
 	LPDIRECT3DDEVICE9	Device;
 
-	View = GetCOREInterface()->GetActiveViewport();
+	View = GetCOREInterface()->GetActiveViewExp().ToPointer();
 
 	if(View)
 	{
@@ -763,7 +763,7 @@ static void DetermineFXShaderVertexRequirements(ID3DXEffect* effect, D3DXHANDLE 
 				UINT numSemantics = 0;
 				if (SUCCEEDED(D3DXGetShaderInputSemantics(desc.pVertexShaderFunction, semantics, &numSemantics)))
 				{
-					for (int i = 0; i < numSemantics; i++)
+					for (unsigned int i = 0; i < numSemantics; i++)
 					{
 						D3DXSEMANTIC& s = semantics[i];
 						if (s.Usage == D3DDECLUSAGE_POSITION)
@@ -802,7 +802,7 @@ static void DetermineFXShaderVertexRequirements(ID3DXEffect* effect, D3DXHANDLE 
 
 void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 {
-	TSTR fxFilePath = "";
+	CStr fxFilePath = "";
 	for (int b = 1; b < mtl->NumParamBlocks(); b++)
 	{
 		IParamBlock2* pb = mtl->GetParamBlock(b);
@@ -812,11 +812,11 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 			ParamType2 type = pb->GetParameterType(pid);
 			TSTR name = pb->GetLocalName(pid);
 
-			if (type == TYPE_FILENAME && name == TSTR("EffectFile"))
+			if (type == TYPE_FILENAME && name == TSTR(L"EffectFile"))
 			{
-				fxFilePath = pb->GetStr(pid);
+				fxFilePath = WWStringClass(pb->GetStr(pid));
 
-				TSTR fxFilename = fxFilePath;
+				CStr fxFilename = fxFilePath;
 				int a = fxFilename.last('/');
 				int b = fxFilename.last('\\');
 				a = (a > b ? a : b);
@@ -826,7 +826,7 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 				strncpy(FXShader.ShaderFileName, fxFilename, sizeof(FXShader.ShaderFileName));
 				FXShader.ShaderFileName[sizeof(FXShader.ShaderFileName) - 1] = '\0';
 			}
-			else if (type == TYPE_INT && name == TSTR("Technique"))
+			else if (type == TYPE_INT && name == TSTR(L"Technique"))
 			{
 				FXShader.TechniqueIndex = pb->GetInt(pid);
 			}
@@ -858,7 +858,7 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 	fileExist = NULL;
 
 	ID3DXBuffer* errors = 0;
-	HRESULT rc = D3DXCreateEffectFromFile(GetD3DDevice(), fxFilePath, defines, NULL, 0, NULL, &effect, &errors);
+	HRESULT rc = D3DXCreateEffectFromFileA(GetD3DDevice(), fxFilePath, defines, NULL, 0, NULL, &effect, &errors);
 	if (FAILED(rc) || !effect)
 	{
 		ExportLog::printf("Could not compile FX shader material \"%s\".\n", (const char*)fxFilePath);
@@ -906,8 +906,8 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 		ParamID pid = pb->IndextoID(i);
 		const ParamDef& def = pb->GetParamDef(pid);
 		ParamType2 type = pb->GetParameterType(pid);
-		TSTR name = pb->GetLocalName(pid);
-		TSTR internalName = def.int_name ? def.int_name : "";
+		CStr name = WWStringClass(pb->GetLocalName(pid).data()).Peek_Buffer();
+		CStr internalName = WWStringClass(def.int_name ? def.int_name : L"").Peek_Buffer();
 
 		D3DXHANDLE fxParam = NULL;
 		D3DXPARAMETER_DESC fxParamDesc;
@@ -930,12 +930,12 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 			c.Reset();
 			c.SetName(internalName);
 			c.SetType(W3dFXShaderConstantInfo::CT_TEXTURE);
-			c.SetTextureValue(b->bi.Name());
+			c.SetTextureValue(WWStringClass(b->bi.Name()));
 			FXShaderConstants[numConstants++] = c;
 		}
 		else if (type == TYPE_INT && internalName.Length() > sizeof("mapChannel") - 1
 			&& internalName.Substr(internalName.Length() - sizeof("mapChannel") + 1, sizeof("mapChannel") - 1)
-				== TSTR("mapChannel"))
+				== CStr("mapChannel"))
 		{
 			assert (numTexcoords < MAX_FX_SHADER_TEXCOORDS);
 			FXShaderMapChannels[numTexcoords++] = pb->GetInt(pid);
@@ -962,10 +962,10 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 		else if (type == TYPE_FLOAT)
 		{
 			static const char suffixes[4][4] = { "__X", "__Y", "__Z", "__W" };
-			if (name.Substr(name.Length() - 3, 3) == TSTR(suffixes[0]))
+			if (name.Substr(name.Length() - 3, 3) == CStr(suffixes[0]))
 			{
 				c.Reset();
-				c.SetName(name.Substr(0, name.Length() - 3));
+				c.SetName(name.Substr(0, name.Length() - 3).data());
 
 				int j;
 				for (j = 0; j < 4; j++)
@@ -973,7 +973,7 @@ void W3dMaterialClass::Init(Mtl* mtl, IDxMaterial2* dxMtl)
 					if (i + j < pb->NumParams())
 					{
 						ParamID jid = pb->IndextoID(i + j);
-						if (pb->GetParameterType(jid) == TYPE_FLOAT && pb->GetLocalName(jid) == TSTR(c.Name) + suffixes[j])
+						if (pb->GetParameterType(jid) == TYPE_FLOAT && WWStringClass(pb->GetLocalName(jid).data()) == c.Name + suffixes[j])
 						{
 							c.FloatValue[j] = pb->GetFloat(jid);
 						}
@@ -1127,7 +1127,7 @@ void W3dMaterialDescClass::VertMatClass::Set_Mapper_Args(const char * args, int 
 	}
 	
 	if (args) {
-		int len = strlen(args);
+		int len = (int)strlen(args);
 		MapperArgs[stage] = new char [len + 1];
 		strcpy(MapperArgs[stage], args);
 	} else { 
@@ -1243,7 +1243,7 @@ W3dMaterialDescClass::ErrorType W3dMaterialDescClass::Add_Material(const W3dMate
 		char msg[100];
 		sprintf(msg,"Enable Multipass-Transparency?");
 		HWND window=GetForegroundWindow();
-		if (IDYES!=MessageBox(window,msg,"Confirmation",MB_YESNO|MB_ICONINFORMATION|MB_TASKMODAL))
+		if (IDYES!=MessageBoxA(window,msg,"Confirmation",MB_YESNO|MB_ICONINFORMATION|MB_TASKMODAL))
 			return MULTIPASS_TRANSPARENT;
 	}
 
@@ -1718,7 +1718,7 @@ unsigned long W3dMaterialDescClass::Add_String_To_Crc(const char *str, unsigned 
 {
 	unsigned long out_crc = in_crc;
 	if (str) {
-		int len = strlen(str);
+		int len = (int)strlen(str);
 		char *temp = new char[len + 1];
 		const char *p_in = str;
 

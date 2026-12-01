@@ -50,7 +50,6 @@
  *   RawFileClass::Size -- Determines size of file (in bytes).                                 *
  *   RawFileClass::Write -- Writes the specified data to the buffer specified.                 *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
 #include    <windows.h>
 #include    <utillib.h>
 #include	"always.h"

@@ -12,8 +12,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELTIME_H_
-#define _IPARTICLECHANNELTIME_H_
+#pragma once
 
 #include "IParticleChannelPTV.h"
 
@@ -26,4 +25,3 @@
 #define GetParticleChannelTimeWInterface(obj) ((IParticleChannelPTVW*)obj->GetInterface(PARTICLECHANNELTIMEW_INTERFACE)) 
 
 
-#endif // _IPARTICLECHANNELTIME_H_

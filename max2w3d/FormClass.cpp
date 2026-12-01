@@ -102,7 +102,7 @@ FormClass::Create_Form
  * HISTORY:                                                                                    *
  *   11/6/98    GTH : Created.                                                                 *
  *=============================================================================================*/
-BOOL WINAPI
+INT_PTR WINAPI
 FormClass::fnFormProc
 (
 	HWND dlg_wnd,
@@ -111,16 +111,16 @@ FormClass::fnFormProc
 	LPARAM lparam
 ) 
 {
-	FormClass *pform = (FormClass *)::GetProp (dlg_wnd, "FORMCLASS");
+	FormClass *pform = (FormClass *)::GetProp (dlg_wnd, L"FORMCLASS");
 
 	if (message == WM_INITDIALOG) {	
 		pform = (FormClass *)lparam;
-		::SetProp (dlg_wnd, "FORMCLASS", (HANDLE)pform);
+		::SetProp (dlg_wnd, L"FORMCLASS", (HANDLE)pform);
 	} else if (message == WM_DESTROY) {
-		::RemoveProp (dlg_wnd, "FORMCLASS");
+		::RemoveProp (dlg_wnd, L"FORMCLASS");
 	}
 
-	BOOL retval = FALSE;
+	INT_PTR retval = FALSE;
 	if (pform) {
 		retval = pform->Dialog_Proc (dlg_wnd, message, wparam, lparam);
 	}
@@ -221,7 +221,7 @@ BOOL FormClass::ExecuteDlgInit(LPVOID lpResource)
 			if (nMsg == LB_ADDSTRING || nMsg == CB_ADDSTRING)
 			{
 				// List/Combobox returns -1 for error
-				if (::SendDlgItemMessageA(m_hWnd, nIDC, nMsg, 0, (LONG)lpnRes) == -1)
+				if (::SendDlgItemMessageA(m_hWnd, nIDC, nMsg, 0, (LPARAM)lpnRes) == -1)
 					bSuccess = FALSE;
 			}
 

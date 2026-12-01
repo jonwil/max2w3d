@@ -105,9 +105,6 @@
     <ClCompile Include="logdlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="mallocreplacement.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="maxworldinfo.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -306,9 +303,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="logdlg.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="MAX_Mem.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="maxworldinfo.h">

@@ -11,17 +11,22 @@
  *>	Copyright (c) 1999-2003 All Rights Reserved.
  **********************************************************************/
 
-#ifndef __IMOFLOW__
-#define __IMOFLOW__
+#pragma once
 
+#include "../maxheap.h"
 #include "BipExp.h"
 #include "keytrack.h"
+#include "CSConstants.h"
+#include "../assetmanagement/AssetUser.h"
+#include <Geom/point2.h>
+#include <Geom/ipoint2.h>
+
 /*
 	Using the Motion Flow classes.
 	1. You need to make sure you are linking with the biped.lib import library. This is only currently necessary
 	for linking with these motion flow clases. If you are just using the interface in BipedApi.h,there is no
 	need to link with this import library.
-	2. Get the IMoFlow Interface from a corresponding BipMaster.
+	2. Get the IMoFlow Interface from a corresponding BipDriver.
 	3. The general MotionFlow class hierarcy.
 		A.  Each Motion Flow consists of a collection of Snippets(stored animation clips) and Scripts(instances
 		of the Snippets strung together.).
@@ -37,20 +42,20 @@
 	internally, they aren't interfaces.
 	
 	Example of creating a motion flow.
-		IBipMaster *bipMaster = GetCurrentBipMaster(); //see
+		IBipDriver *bipDriver = GetCurrentBipDriver(); //see
 		POINT graphLocation;
-		char str[32];
+		MSTR str;
 		//begin motion flow mode.
-		bipMaster->BeginModes(BMODE_MOTIONFLOW);
+		bipDriver->BeginModes(BMODE_MOTIONFLOW);
 		//get the motion flow
-		IMoFlow *moFlow = bipMaster->GetMoFlow();
+		IMoFlow *moFlow = bipDriver->GetMoFlow();
 		//create a walk snippet
-		sprintf(str,"c:\\Sumo\\walk.bip"); //the file for the snippert
+		str = _T("c:\\Sumo\\walk.bip"); //the file for the snippet
 		graphLocation.x = 20;
 		graphLocation.y = 10;
 		Snippet *walk =  moFlow->NewSnippet(str, graphLocation,true,true);
 		//create a run snippet
-		sprintf(str,"c:\\Sumo\\run.bip"); //the file for the snippert
+		str = _T("c:\\Sumo\\run.bip"); //the file for the snippet
 		graphLocation.x = 50;
 		graphLocation.y = 10;
 		Snippet *run =  moFlow->NewSnippet(str, graphLocation,true,true);
@@ -60,7 +65,7 @@
 		//call this global function to make sure all graphs and moflows are updated.
 		UpdateMotionFlowGraph();
 		//create a script and set it to be active
-		sprintf(str,"SDK Script");
+		str = _T("SDK Script");
 		moFlow->AddScript(str,true);
 		//get the script
 		Script *script	= moFlow->GetActiveScript();
@@ -68,7 +73,7 @@
 		Point3 startPos(0,0,0);
 		script->SetStartPos(startPos);
 		script->SetStartRot(0); //set a 0 heading degree
-		//create the snipped
+		//create the snippet
 		script->AddSnippet(run);
 		moFlow->CurscriptToActiveLinks(); //set the transistions in the script 
 		script->AddSnippet(walk);
@@ -79,40 +84,28 @@
 		moFlow->ComputeAnimation(TRUE);
 		//end the motion flow mode
 		//unify the motion(convert the motion to free form)
-		bipMaster->UnifyMotion()
-		bipMaster->EndModes(BMODE_MOTIONFLOW);
+		bipDriver->UnifyMotion()
+		bipDriver->EndModes(BMODE_MOTIONFLOW);
 		return;
 
 */
 
 
-// Forward Declarations--note that there are certain classes here (class BipMaster, class animal, etc..)
+// Forward Declarations--note that there are certain classes here (class animal, etc..)
 // which are internal classes.
 class Snippet;    
 class MoFlow;
 //Internal classes
-class BipMaster;
 class Transition;
 class MFL_IOProcessor;
 class animal;
 class Layer;
 class path_properties;
 class crowd_script;
-
-//string length defines
-#define MAXNAME	280
-#define MAXSCRIPTNAME 64 
-#define MAXTRANNOTE 256
-
-// transition focus types
-#define FOCUS_AUTO	0
-#define FOCUS_COM	1
-#define FOCUS_LFOOT	2
-#define FOCUS_RFOOT	3
-#define FOCUS_BFEET	4
+class IBipDriver;
 
 //The Transistion Info. Each transistion contains an array of traninfos.
-class TranInfo {
+class TranInfo: public MaxHeapOperators {
 
   public:
 	//data
@@ -122,15 +115,15 @@ class TranInfo {
     float angle,easein,easeout,cost;
 	float flow_angle;
 	path_properties prop;
-    TCHAR note[MAXTRANNOTE];
+    MCHAR note[MAXTRANNOTE];
 
     BIPExport		TranInfo();
 	BIPExport		TranInfo& operator=(const TranInfo& TI);
-	BIPExport		int operator==(const TranInfo& TI);
+	BIPExport		bool operator==(const TranInfo& TI) const;
     
 	//internal I/O functions
-	void			Output(MFL_IOProcessor *IOProc);
-    void			Input(MFL_IOProcessor *IOProc);
+	void			Output(MFL_IOProcessor *IOProc, bool asWChar);
+    void			Input(MFL_IOProcessor *IOProc, bool asWChar);
 
 	inline int		GetSourceStart() const	{ return start1; }
 	inline void		SetSourceStart(int s)	{ start1 = s; }
@@ -145,7 +138,7 @@ class TranInfo {
 	inline float	GetAngle()  const		{ return angle; }
 	inline void		SetAngle(float a)		{ angle = a; }
 	inline int		GetRandPercent() const	{ return randpct; }
-	inline void		SetRandPercent(float r)	{ randpct = r; }
+	inline void		SetRandPercent(float r)	{ randpct = (int)r; }
 	inline float	GetCost() const			{ return cost; }
 	inline void		SetCost(float c)		{ cost = c; }
 	inline float	GetEaseIn()	 const		{ return easein; }
@@ -154,11 +147,11 @@ class TranInfo {
 	inline void		SetEaseOut(float out)	{ easeout = out; }
 	inline int		GetTransFocus()	 const	{ return transFocus; }
 	inline void		SetTransFocus(int t)	{ transFocus = t; }
-	inline const	TCHAR* GetNote() const	{ return note; }
-	inline void		SetNote(const TCHAR* n) { _tcscpy(note, n); }
+	inline const	MCHAR* GetNote() const	{ return note; }
+	inline void		SetNote(const MCHAR* n) { _tcsncpy_s(note, MAXTRANNOTE, n, MAXTRANNOTE-1); }
 };
 
-class Transition {
+class Transition: public MaxHeapOperators {
   public:
 	Snippet *from;
     Snippet *to;
@@ -177,7 +170,7 @@ class Transition {
     int nTransInfo;
 	int maxTransInfo;
     TranInfo *TranList;
-    TCHAR note[MAXTRANNOTE];
+    MCHAR note[MAXTRANNOTE];
 	HWND hwnd;
 
     BIPExport		Transition();
@@ -189,11 +182,11 @@ class Transition {
     BIPExport int	NewTranInfo(); // returns the index of the inserted item
     BIPExport void	ShiftTranInfo(int TIindex, int storecurrent);
     BIPExport void	DeleteTranInfo(int TIindex);
-    void			Output(MFL_IOProcessor *IOProc);
-    void			Input(MFL_IOProcessor *IOProc);
+    void			Output(MFL_IOProcessor *IOProc, bool asWChar);
+    void			Input(MFL_IOProcessor *IOProc, bool asWChar);
 
 	inline int		GetRandPercent() const	{ return randpct; }
-	inline void		SetRandPercent(float r)	{ randpct = r; }
+	inline void		SetRandPercent(float r)	{ randpct = (int)r; }
 	inline float	GetCost() const			{ return cost; }
 	inline void		SetCost(float c)		{ cost = c; }
 	
@@ -223,16 +216,16 @@ class Transition {
 
 class Script;
 
-class Snippet {
+class Snippet: public MaxHeapOperators {
   public:
 	int visited; //used for depth first tranversal
 	float distance_to_stop;
 	float distance_to_loop;
     int start;
     int end;
-    TCHAR sname[MAXNAME];
-    TCHAR fname[MAXNAME];
-	int posx;
+    MCHAR sname[MAXNAME];
+    MaxSDK::AssetManagement::AssetUser file;
+    int posx;
     int posy;
     int width;
     int nTrans;
@@ -251,7 +244,7 @@ class Snippet {
     animal *A;
   
 	BIPExport		Snippet(); 
-	BIPExport		~Snippet();
+	BIPExport		virtual ~Snippet();
     BIPExport void	ClearActiveTransitions();
     BIPExport void	ClearSelectedTransitions();
     BIPExport int	ActivateTransitionTo(Snippet *toSN);
@@ -273,14 +266,14 @@ class Snippet {
 	BIPExport Snippet& operator=(const Snippet& SN);    
     Transition*		TranHitTest(POINT &mp);
     void			TranRegionSelect(POINT &min, POINT &max, int set, int active);    
-    void			Output(MFL_IOProcessor *IOProc);
-    void			Input(MFL_IOProcessor *IOProc);
+    void			Output(MFL_IOProcessor *IOProc, bool asWChar);
+    void			Input(MFL_IOProcessor *IOProc, bool asWChar);
     BIPExport int	LoadFile(bool UpdateTheUI = true, int ErrorType = 3); // 3 => shows errors in dialog box
     Snippet         *GetNextRandScriptSnippet(int *transindex);
 		
 	
 	         ///MG added for new MF based forward simulatiom
-	Snippet *	NextRealTime(BipMaster *mc, Script *scr, animal *A, int frame, path_properties *desired_properties, int global_frame, int global_last_clip_start, int currentScript_index,  int *transindex, int *found);
+	Snippet* NextRealTime(IBipDriver *mc, Script *scr, animal *A, int frame, path_properties *desired_properties, int global_frame, int global_last_clip_start, int currentScript_index, int *transindex, int *found);
 
 	
 
@@ -289,10 +282,11 @@ class Snippet {
 	inline int		GetEnd() const				{ return end; }
 	inline void		SetEnd(int e)				{ end = e; }
 	
-	inline const	TCHAR* GetClipName() const	{ return sname; }
-	inline void		SetClipName(const TCHAR* n) { _tcscpy(sname, n); }
-	inline const	TCHAR* GetFileName() const	{ return fname; }
-	inline void		SetFileName(const TCHAR* n) { _tcscpy(fname, n); }
+	inline const	MCHAR* GetClipName() const	{ return sname; }
+	inline void		SetClipName(const MCHAR* n) { _tcsncpy_s(sname, MAXNAME, n, MAXNAME-1); }
+
+	inline const	MaxSDK::AssetManagement::AssetUser&  GetFile() const	{ return file; }
+	inline void		SetFile(const MaxSDK::AssetManagement::AssetUser& assetUser) { file = assetUser; }
 	
 	inline virtual	IPoint2	GetPosition() const { return IPoint2(posx, posy); }
 	inline virtual	void	SetPosition(IPoint2 p){ posx = p.x; posy = p.y; }
@@ -312,7 +306,7 @@ class Snippet {
 };
 		 
 
-class ScriptItem { 
+class ScriptItem: public MaxHeapOperators { 
   public:
     Snippet     *snip;
     int         transindex;
@@ -320,7 +314,7 @@ class ScriptItem {
 	vector2D	flow_pivot;
     float       flow_yaw;
     int         glob_snipstart;
-	TCHAR       *tempSnipName; // for global moflow i/o
+	const MCHAR       *tempSnipName; // for global moflow i/o
 
 	//MG added for CS4
 	int foothold_frame[2];
@@ -344,9 +338,9 @@ class ScriptItem {
 	BIPExport	ScriptItem& operator=(const ScriptItem& SI);
 };
 
-class Script {
+class Script: public MaxHeapOperators {
   public:
-    TCHAR name[MAXSCRIPTNAME];
+    MCHAR name[MAXSCRIPTNAME];
     Point3 startpos;
     float startrot;
     int startframe;
@@ -374,8 +368,8 @@ class Script {
 						{ assert (ind < nitems); return &items[ind]; }
     BIPExport int	IncludesSnippet(Snippet *SN);
     BIPExport int	IncludesTransition(Transition *TR);
-			  void	Output(MFL_IOProcessor *IOProc);
-			  void	Input(MFL_IOProcessor *IOProc, MoFlow *MF);	
+			  void	Output(MFL_IOProcessor *IOProc, bool asWChar);
+			  void	Input(MFL_IOProcessor *IOProc, MoFlow *MF,  bool asWChar);	
 	inline	  int	GetStartFrame() { return startframe; }
 	inline	  void	SetStartFrame(int f) { startframe = f; }
 	BIPExport void	Set_crowd_script(crowd_script *CS);
@@ -383,8 +377,8 @@ class Script {
 	inline	  void	SetStartPos(Point3 p) { startpos = p;}
 	inline	  float	GetStartRot() { return startrot; }
 	inline	  void	SetStartRot(float r) { startrot = r;}
-	inline    const	TCHAR* GetName() const	{ return name; }
-	inline    void	SetName(const TCHAR* n) { _tcscpy(name, n); }
+	inline    const	MCHAR* GetName() const	{ return name; }
+	inline    void	SetName(const MCHAR* n) { _tcsncpy_s(name, MAXSCRIPTNAME, n, MAXSCRIPTNAME-1); }
 
     // The following functions are obsolete
 	inline	  int	NumLayers() { return nlayers; }
@@ -399,17 +393,17 @@ class Script {
     BIPExport void	DeleteAllLayers();
 };
 
-class IBipMaster;
-class IMoFlow
+class IMoFlow: public MaxHeapOperators
 {
   public:
+	virtual ~IMoFlow() {;}
 	virtual	int		NumScripts() const=0;
 	virtual	int		NumSelected() const=0;			
 	virtual	Script*	GetScript(int index)=0;
 	virtual	Script*	GetActiveScript()=0;
 	virtual void	SetActiveScript(Script* scr)=0;
 	virtual	int		GetScriptIndex(Script *theSCR) const=0;
-	virtual	int		AddScript(TCHAR *newscriptname, bool activate=true)=0;
+	virtual	int		AddScript(const MCHAR *newscriptname, bool activate=true)=0;
 	virtual	void	DeleteScript(Script *delSCR)=0;
 	virtual	void	DeleteScript(int ind)=0;
 	virtual	void	DeleteAllScripts()=0;
@@ -418,15 +412,17 @@ class IMoFlow
 	virtual	const	BitArray& GetSelected() const=0;
 	virtual	void	SetSelected(const BitArray& sel)=0;
 	virtual	Snippet* GetSnip(int index)=0;
-	virtual	Snippet* GetSnip(TCHAR *str)=0;		
+	virtual	Snippet* GetSnip(const MCHAR *str)=0;		
 	virtual	int		GetIndex(Snippet *theSN) const=0;
 	virtual	int 	LoadSnippetFiles(bool UpdateTheUI = true, int ErrorType = 3, bool UpdateSNLengths=false)=0;
 	
 	virtual	int		GetActiveStartFrame() const=0;
 	virtual	int		GetActiveEndFrame() const=0;
-	virtual	int		Save(TCHAR *fname)=0;
-	virtual	int		Load(TCHAR *fname, bool Append=false, bool UpdateTheUI = true, int ErrorType = 3)=0;
-	virtual	IBipMaster* GetMaster()=0;
+	virtual	int		Save(const MCHAR *fname)=0;
+	virtual	int		Load(const MCHAR *fname, bool Append=false, bool UpdateTheUI = true, int ErrorType = 3)=0;
+
+	virtual IBipDriver* GetBipDriver() = 0;
+	virtual const IBipDriver* GetBipDriver() const = 0;
 	virtual void	ComputeAnimation(int redraw, int globalsToo = FALSE)=0; //main function that computes the moflow
 
 	//NOTE if you add a snippet to the script this function must be called to make sure that
@@ -434,7 +430,7 @@ class IMoFlow
 	virtual void CurscriptToActiveLinks() = 0;
 	// Adds a new snippet(clip) to the motion flow network, if load==true it's immediately loaded(if not need to call LoadSnipetFiles,
 	//if redraw is true then the moflow graph is redraw
-	virtual	Snippet* NewSnippet(TCHAR *fname, POINT &mp, bool load=false, bool redraw=false)=0;
+	virtual	Snippet* NewSnippet(const MCHAR *fname, POINT &mp, bool load=false, bool redraw=false)=0;
 	virtual	void	DeleteSnip(Snippet *DelSnip)=0;
 
 	virtual void	RedrawGraphWnd()=0; // update just motion flow editor
@@ -446,4 +442,3 @@ class IMoFlow
 BIPExport void UpdateMotionFlowGraph(); // updates the motionflow graph should be called after mf functions
 										// that manipulate transistions
 
-#endif // __IMOFLOW__

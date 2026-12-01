@@ -10,12 +10,10 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELINT_H_
-#define _IPARTICLECHANNELINT_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
 
 // generic particle channel "Int"
 // interface ID
@@ -52,17 +50,18 @@ public:
       */
 
       /*! \fn virtual int		GetValue(int index) const = 0;
-      *  \brief get property for particle with index
+      *  \brief Gets a property for the particle by index.
       */
 	virtual int		GetValue(int index) const = 0;
 
       /*! \fn virtual bool	IsGlobal() const = 0;
-      *  \brief verify if the channel is global
+      *  \brief Verifies that the channel is global.
       */
 	virtual bool	IsGlobal() const = 0;
 
       /*! \fn virtual int		GetValue() const = 0;
-      *  \brief if channel is global returns the global value. if channel is not global returns value of the first particle
+      *  \brief If the channel is global, returns the global value. If the channel is not global, 
+      *   returns the value of the first particle.
       */
 	virtual int		GetValue() const = 0;
 
@@ -70,6 +69,7 @@ public:
       *  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELINTR_INTERFACE); }
+	//!@}
 };
 
 class IParticleChannelIntW : public FPMixinInterface
@@ -90,17 +90,17 @@ public:
 
 	END_FUNCTION_MAP
 
-      /** @defgroup IParticleChannelInt IParticleChannelInt.h
+      /** @addtogroup IParticleChannelInt 
       *  @{
       */
 
       /*! \fn virtual void	SetValue(int index, int value) = 0;
-      *  \brief set property for particle with index
+      *  \brief Sets a property for particle by index.
       */
 	virtual void	SetValue(int index, int value) = 0;
 
       /*! \fn virtual void	SetValue(int value) = 0;
-      *  \brief set property for all particles at once thus making the channel global
+      *  \brief Sets a property for all particles at once, thus making the channel global.
       */
 	virtual void	SetValue(int value) = 0;
 
@@ -108,6 +108,6 @@ public:
       *  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELINTW_INTERFACE); }
+	// @}
 };
 
-#endif // _IPARTICLECHANNELINT_H_

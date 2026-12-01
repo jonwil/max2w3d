@@ -26,8 +26,9 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELID_H_
-#define _IPARTICLECHANNELID_H_
+#pragma once
+#include "../maxheap.h"
+#include "../ifnpub.h"
 
 
 // standard particle channel "particleID"
@@ -48,7 +49,9 @@ enum {	particleChannelID_getID,
 enum {	particleChannelID_setID
 }; 
 
-struct ParticleID {
+struct ParticleID: public MaxHeapOperators {
+	// Warning - instances of this class are saved as a binary blob to scene file
+	// Adding/removing members will break file i/o
 	int index;
 	int born;
 };
@@ -94,6 +97,7 @@ public:
     *  \brief 
     */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELIDR_INTERFACE); }
+	//!@}
 };
 
 class IParticleChannelIDW : public FPMixinInterface
@@ -107,7 +111,7 @@ END_FUNCTION_MAP
 
 public:
 
-    /** @defgroup IParticleChannelID IParticleChannelID.h
+    /** @addtogroup IParticleChannelID
     *  @{
     */
 
@@ -125,8 +129,8 @@ public:
     *  \brief 
     */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELIDW_INTERFACE); }
+	// @}
 };
 
-/*@}*/
 
-#endif // _IPARTICLECHANNELID_H_
+

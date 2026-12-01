@@ -87,7 +87,6 @@ BOOL WINAPI DllMain(HINSTANCE	hinstDLL,ULONG /*fdwReason*/,LPVOID /*lpvReserved*
 	if ( !ControlsInit )
 	{
 		ControlsInit = TRUE;
-		InitCustomControls(AppInstance);
 		InitCommonControls();
 
 		INITCOMMONCONTROLSEX icc;
@@ -112,7 +111,7 @@ BOOL WINAPI DllMain(HINSTANCE	hinstDLL,ULONG /*fdwReason*/,LPVOID /*lpvReserved*
  * HISTORY:                                                                                    * 
  *   06/09/1997 GH  : Created.                                                                 * 
  *=============================================================================================*/
-DLLEXPORT const TCHAR * LibDescription()
+DLLEXPORT const MCHAR * LibDescription()
 {
 	return  Get_String(IDS_LIB_DESCRIPTION);
 }
@@ -130,11 +129,7 @@ DLLEXPORT const TCHAR * LibDescription()
  *=============================================================================================*/
 DLLEXPORT int LibNumberClasses()
 {
-#ifdef W3D_GMAXDEV
-	return 7;
-#else
 	return 10; 
-#endif
 }
 
 
@@ -162,11 +157,9 @@ DLLEXPORT ClassDesc * LibClassDesc(int i)
 		case 5:	return Get_Game_Maps_Desc(); break;
 		case 6:	return Get_Alpha_Desc(); break;
 
-#ifndef W3D_GMAXDEV
 #ifdef INCLUDE_PS2_MATERIAL
 		case 7:	return Get_PS2_Game_Material_Desc(); break;
 		case 8:	return Get_PS2_Material_Conversion(); break;
-#endif
 #endif
 
 		default: return NULL; break;
@@ -204,9 +197,9 @@ DLLEXPORT ULONG LibVersion()
  * HISTORY:                                                                                    * 
  *   06/09/1997 GH  : Created.                                                                 * 
  *=============================================================================================*/
-TCHAR * Get_String( int id )
+MCHAR * Get_String( int id )
 {
-	static TCHAR buf[256];
+	static MCHAR buf[256];
 	if (AppInstance)
 		return LoadString(AppInstance, id, buf, sizeof(buf)) ? buf : NULL;
 	return NULL;

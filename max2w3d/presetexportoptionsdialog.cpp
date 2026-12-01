@@ -99,7 +99,7 @@ PresetExportOptionsDialogClass::Do_Modal (void)
 //	Real_Message_Proc
 //
 ////////////////////////////////////////////////////////////////////////////////////////
-BOOL CALLBACK
+INT_PTR CALLBACK
 PresetExportOptionsDialogClass::Real_Message_Proc
 (
 	HWND		wnd,
@@ -117,15 +117,15 @@ PresetExportOptionsDialogClass::Real_Message_Proc
 	if (message == WM_INITDIALOG) {
 		dialog_obj			= (PresetExportOptionsDialogClass *)lparam;
 		dialog_obj->Wnd	= wnd;
-		::SetProp (wnd, "DIALOG_OBJ", (HANDLE)dialog_obj);
+		::SetProp (wnd, L"DIALOG_OBJ", (HANDLE)dialog_obj);
 	} else {
-		dialog_obj = (PresetExportOptionsDialogClass *)::GetProp (wnd, "DIALOG_OBJ");
+		dialog_obj = (PresetExportOptionsDialogClass *)::GetProp (wnd, L"DIALOG_OBJ");
 	}
 
 	//
 	//	Allow the instance to handle the call
 	//
-	BOOL retval = FALSE;
+	INT_PTR retval = FALSE;
 	if (dialog_obj != NULL) {
 		retval = dialog_obj->Message_Proc (message, wparam, lparam);
 	}
@@ -134,7 +134,7 @@ PresetExportOptionsDialogClass::Real_Message_Proc
 	//	Cleanup the framework
 	//
 	if (message == WM_DESTROY) {
-		::RemoveProp (wnd, "DIALOG_OBJ");
+		::RemoveProp (wnd, L"DIALOG_OBJ");
 	}
 
 	return retval;
@@ -146,7 +146,7 @@ PresetExportOptionsDialogClass::Real_Message_Proc
 //	Settings_Pane_Message_Proc
 //
 ////////////////////////////////////////////////////////////////////////////////////////
-BOOL CALLBACK
+INT_PTR CALLBACK
 PresetExportOptionsDialogClass::Settings_Pane_Message_Proc
 (
 	HWND		wnd,
@@ -163,15 +163,15 @@ PresetExportOptionsDialogClass::Settings_Pane_Message_Proc
 	//
 	if (message == WM_INITDIALOG) {
 		dialog_obj = (PresetExportOptionsDialogClass *)lparam;
-		::SetProp (wnd, "DIALOG_OBJ", (HANDLE)dialog_obj);
+		::SetProp (wnd, L"DIALOG_OBJ", (HANDLE)dialog_obj);
 	} else {
-		dialog_obj = (PresetExportOptionsDialogClass *)::GetProp (wnd, "DIALOG_OBJ");
+		dialog_obj = (PresetExportOptionsDialogClass *)::GetProp (wnd, L"DIALOG_OBJ");
 	}
 
 	//
 	//	Allow the instance to handle the call
 	//
-	BOOL retval = FALSE;
+	INT_PTR retval = FALSE;
 	if (dialog_obj != NULL) {
 		retval = dialog_obj->Pane_Message_Proc (message, wparam, lparam);
 	}
@@ -180,7 +180,7 @@ PresetExportOptionsDialogClass::Settings_Pane_Message_Proc
 	//	Cleanup the framework
 	//
 	if (message == WM_DESTROY) {
-		::RemoveProp (wnd, "DIALOG_OBJ");
+		::RemoveProp (wnd, L"DIALOG_OBJ");
 	}
 
 	return retval;
@@ -192,7 +192,7 @@ PresetExportOptionsDialogClass::Settings_Pane_Message_Proc
 //	Pane_Message_Proc
 //
 ////////////////////////////////////////////////////////////////////////////////////////
-BOOL
+INT_PTR
 PresetExportOptionsDialogClass::Pane_Message_Proc
 (
 	UINT		message,
@@ -200,7 +200,7 @@ PresetExportOptionsDialogClass::Pane_Message_Proc
 	LPARAM	lparam
 )
 {
-	BOOL retval = FALSE;
+	INT_PTR retval = FALSE;
 
 	switch (message)
 	{
@@ -326,7 +326,7 @@ PresetExportOptionsDialogClass::Pane_Message_Proc
 
 				case IDC_WHT_BROWSE_BUTTON:
 				{					
-					OPENFILENAME ofn		= { sizeof (OPENFILENAME), 0 };
+					OPENFILENAMEA ofn		= { sizeof (OPENFILENAMEA), 0 };
 					ofn.lpstrFilter		= BROWSE_FILTER;
 					ofn.nMaxFile			= _MAX_PATH;
 					ofn.nMaxFileTitle		= _MAX_FNAME + _MAX_EXT;
@@ -335,7 +335,7 @@ PresetExportOptionsDialogClass::Pane_Message_Proc
 					ofn.hwndOwner			= Wnd;
 					ofn.lpstrFile			= Options->HierarchyFilename;
 
-					if (::GetOpenFileName (&ofn)) {
+					if (::GetOpenFileNameA (&ofn)) {
 
 						//
 						// Get the relative path between the current export path
@@ -384,7 +384,7 @@ PresetExportOptionsDialogClass::Pane_Message_Proc
 //	Message_Proc
 //
 ////////////////////////////////////////////////////////////////////////////////////////
-BOOL
+INT_PTR
 PresetExportOptionsDialogClass::Message_Proc
 (
 	UINT		message,
@@ -392,7 +392,7 @@ PresetExportOptionsDialogClass::Message_Proc
 	LPARAM	lparam
 )
 {
-	BOOL retval = FALSE;
+	INT_PTR retval = FALSE;
 
 	switch (message)
 	{
@@ -437,10 +437,10 @@ PresetExportOptionsDialogClass::Message_Proc
 //	On_Command
 //
 ////////////////////////////////////////////////////////////////////////////////////////
-BOOL
+INT_PTR
 PresetExportOptionsDialogClass::On_Command (WPARAM wparam, LPARAM lparam)
 {
-	BOOL retval = FALSE;
+	INT_PTR retval = FALSE;
 
 	switch (LOWORD (wparam))
 	{
@@ -708,8 +708,8 @@ PresetExportOptionsDialogClass::Initialize_Controls (void)
 			high_spin = ::SetupIntSpinner (pane_wnd, IDC_RANGE_HIGH_SPIN, IDC_RANGE_HIGH_EDIT,
 															startframe, endframe, 0);
 
-			::SetProp (::GetDlgItem (pane_wnd, IDC_RANGE_LOW_SPIN), "ISpinnerControl", (HANDLE)low_spin);
-			::SetProp (::GetDlgItem (pane_wnd, IDC_RANGE_HIGH_SPIN), "ISpinnerControl", (HANDLE)high_spin);
+			::SetProp (::GetDlgItem (pane_wnd, IDC_RANGE_LOW_SPIN), L"ISpinnerControl", (HANDLE)low_spin);
+			::SetProp (::GetDlgItem (pane_wnd, IDC_RANGE_HIGH_SPIN), L"ISpinnerControl", (HANDLE)high_spin);
 		}
 	}
 
@@ -761,13 +761,13 @@ PresetExportOptionsDialogClass::Update_Controls (void)
 			// Honor the relative path if it is present
 			//
 			if (Options->RelativeHierarchyFilename[0] != 0) {			
-				SetWindowText (skeleten_browse_btn, Options->RelativeHierarchyFilename);
+				SetWindowTextA (skeleten_browse_btn, Options->RelativeHierarchyFilename);
 				::Create_Full_Path (Options->HierarchyFilename,
 											W3dExportClass::CurrentExportPath,
 											Options->RelativeHierarchyFilename);
 
 			} else if (Options->HierarchyFilename[0] != 0) {
-				SetWindowText (skeleten_browse_btn, Options->HierarchyFilename);
+				SetWindowTextA (skeleten_browse_btn, Options->HierarchyFilename);
 				::Create_Relative_Path (Options->RelativeHierarchyFilename,
 													W3dExportClass::CurrentExportPath,
 													Options->HierarchyFilename);
@@ -791,8 +791,8 @@ PresetExportOptionsDialogClass::Update_Controls (void)
 			//
 			ISpinnerControl *low_spin	= NULL;
 			ISpinnerControl *high_spin	= NULL;
-			low_spin		= (ISpinnerControl *)::GetProp (low_spin_wnd, "ISpinnerControl");
-			high_spin	= (ISpinnerControl *)::GetProp (high_spin_wnd, "ISpinnerControl");
+			low_spin		= (ISpinnerControl *)::GetProp (low_spin_wnd, L"ISpinnerControl");
+			high_spin	= (ISpinnerControl *)::GetProp (high_spin_wnd, L"ISpinnerControl");
 
 			//
 			//	Update the spin controls

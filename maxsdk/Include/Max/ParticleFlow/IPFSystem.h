@@ -15,12 +15,11 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPFSYSTEM_H_
-#define _IPFSYSTEM_H_
+#pragma once
 
-#include "Max.h"
 #include "PFExport.h"
 #include "IPViewManager.h"
+#include "../object.h"
 
 // interface ID
 #define PFSYSTEM_INTERFACE Interface_ID(0x74f93d00, 0x1eb34700) 
@@ -116,7 +115,8 @@ public:
 			kEmitterType_sphere,
 			kEmitterType_mesh
 	};
-
+#pragma warning(push)
+#pragma warning(disable:4100)
     /*! \fn virtual int GetEmitterType(TimeValue time) { return kEmitterType_none; }
     *  \brief
 	*/
@@ -199,7 +199,7 @@ public:
     *  \brief Verifies if an action list is selected or not
     */
 	virtual bool IsActionListSelected(INode* inode) const { return false; }
-
+#pragma warning(pop)
     /*! \fn virtual bool IsRunningScript() const { return false; }
     *  \brief Returns true if the particle system is in the process of runnint Every Step or Final Step scripts
     */
@@ -232,4 +232,3 @@ inline IPFSystem* PFSystemInterface(INode* node) {
 	return ((node == NULL) ? NULL : PFSystemInterface(node->GetObjectRef()));
 };
 
-#endif // _IPFSYSTEM_H_

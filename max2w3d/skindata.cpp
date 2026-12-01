@@ -94,7 +94,7 @@ IOResult SkinDataClass::Save(ISave *isave)
 	*/
 	if (VertData.Count() > 0) {
 		isave->BeginChunk(INFLUENCE_DATA_CHUNK);
-		isave->Write(VertData.Addr(0),VertData.Count() * sizeof(InfluenceStruct), &nb);
+		isave->WriteVoid(VertData.Addr(0),VertData.Count() * sizeof(InfluenceStruct), &nb);
 		isave->EndChunk();
 	}
 
@@ -140,9 +140,9 @@ IOResult SkinDataClass::Load(ILoad *iload)
 				break;
 
 			case INFLUENCE_DATA_CHUNK:
-				n = iload->CurChunkLength() / sizeof(InfluenceStruct);
+				n = (int)iload->CurChunkLength() / sizeof(InfluenceStruct);
 				VertData.SetCount(n);
-				res = iload->Read(VertData.Addr(0),n*sizeof(InfluenceStruct),&nb);
+				res = iload->ReadVoid(VertData.Addr(0),n*sizeof(InfluenceStruct),&nb);
 				break;
 		}
 		

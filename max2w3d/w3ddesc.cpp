@@ -100,7 +100,27 @@ const TCHAR * W3dClassDesc::ClassName()
 	return Get_String(IDS_W3D_SHORT_DESCRIPTION);
 }
 
-/*********************************************************************************************** 
+/***********************************************************************************************
+ * W3dClassDesc::NonLocalizedClassName -- returns the name of the class                                    *
+ *                                                                                             *
+ * This method returns the name of the class.  This name appears in the button for the			  *
+ * plug-in in the MAX user interface.																			  *
+ *                                                                                             *
+ * INPUT: none																											  *
+ * 																														  *
+ * OUTPUT: Name of the class																						  *
+ * 																														  *
+ * WARNINGS:                                                                                   *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   06/09/1997 GH  : Created.                                                                 *
+ *=============================================================================================*/
+const TCHAR* W3dClassDesc::NonLocalizedClassName()
+{
+	return Get_String(IDS_W3D_SHORT_DESCRIPTION);
+}
+
+/***********************************************************************************************
  * W3dClassDesc::SuperClassID -- returns the SuperClassID of the plug-in.                      * 
  *                                                                                             * 
  * INPUT: none																											  * 

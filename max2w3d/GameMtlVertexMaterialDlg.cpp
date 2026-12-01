@@ -157,7 +157,7 @@ GameMtlVertexMaterialDlg::~GameMtlVertexMaterialDlg()
  * HISTORY:                                                                                    *
  *   11/23/98   GTH : Created.                                                                 *
  *=============================================================================================*/
-BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam)
+INT_PTR GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam)
 { 
 	int val;
 	int id = LOWORD(wparam);
@@ -201,7 +201,7 @@ BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wp
 						val = SendDlgItemMessage(dlg_wnd,IDC_MAPPING0_COMBO,CB_GETCURSEL,0,0);
 						TheMtl->Set_Mapping_Type(PassIndex,0,val);
 						char *buffer = TheMtl->Get_Mapping_Arg_Buffer(PassIndex, 0);
-						SetWindowText(GetDlgItem(dlg_wnd, IDC_MAPPING0_ARGS_EDIT), buffer);
+						SetWindowTextA(GetDlgItem(dlg_wnd, IDC_MAPPING0_ARGS_EDIT), buffer);
 					}
 					break;
 
@@ -210,7 +210,7 @@ BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wp
 						val = SendDlgItemMessage(dlg_wnd,IDC_MAPPING1_COMBO,CB_GETCURSEL,0,0);
 						TheMtl->Set_Mapping_Type(PassIndex,1,val);
 						char *buffer = TheMtl->Get_Mapping_Arg_Buffer(PassIndex, 1);
-						SetWindowText(GetDlgItem(dlg_wnd, IDC_MAPPING1_ARGS_EDIT), buffer);
+						SetWindowTextA(GetDlgItem(dlg_wnd, IDC_MAPPING1_ARGS_EDIT), buffer);
 					}
 					break;
 
@@ -225,7 +225,7 @@ BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wp
 						case EN_CHANGE:
 							int len = GetWindowTextLength(GetDlgItem(dlg_wnd, IDC_MAPPING0_ARGS_EDIT));
 							char *buffer = TheMtl->Get_Mapping_Arg_Buffer(PassIndex, 0, len);
-							GetWindowText(GetDlgItem(dlg_wnd, IDC_MAPPING0_ARGS_EDIT), buffer, len + 1);
+							GetWindowTextA(GetDlgItem(dlg_wnd, IDC_MAPPING0_ARGS_EDIT), buffer, len + 1);
 							break;
 					}
 					break;
@@ -241,7 +241,7 @@ BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wp
 						case EN_CHANGE:
 							int len = GetWindowTextLength(GetDlgItem(dlg_wnd, IDC_MAPPING1_ARGS_EDIT));
 							char *buffer = TheMtl->Get_Mapping_Arg_Buffer(PassIndex, 1, len);
-							GetWindowText(GetDlgItem(dlg_wnd, IDC_MAPPING1_ARGS_EDIT), buffer, len + 1);
+							GetWindowTextA(GetDlgItem(dlg_wnd, IDC_MAPPING1_ARGS_EDIT), buffer, len + 1);
 							break;
 					}
 					break;
@@ -276,10 +276,10 @@ BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wp
 		case CC_COLOR_CHANGE:
 		{			
 			// just update all of the colors
-			TheMtl->Set_Ambient(PassIndex,IParams->GetTime(),Color(AmbientSwatch->GetColor()));
-			TheMtl->Set_Diffuse(PassIndex,IParams->GetTime(),Color(DiffuseSwatch->GetColor()));
-			TheMtl->Set_Specular(PassIndex,IParams->GetTime(),Color(SpecularSwatch->GetColor()));
-			TheMtl->Set_Emissive(PassIndex,IParams->GetTime(),Color(EmissiveSwatch->GetColor()));
+			TheMtl->Set_Ambient(PassIndex,IParams->GetTime(),Color(AmbientSwatch->GetAColor()));
+			TheMtl->Set_Diffuse(PassIndex,IParams->GetTime(),Color(DiffuseSwatch->GetAColor()));
+			TheMtl->Set_Specular(PassIndex,IParams->GetTime(),Color(SpecularSwatch->GetAColor()));
+			TheMtl->Set_Emissive(PassIndex,IParams->GetTime(),Color(EmissiveSwatch->GetAColor()));
 			TheMtl->Notify_Changed();
 			break;
 		}			
@@ -314,40 +314,40 @@ BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wp
 				switch (idCtrl)
 				{
 					case IDC_AMBIENT_COLOR:
-						lpttt->lpszText = "Used for tinting the Ambient. Usually same color as Diffuse.";
+						lpttt->lpszText = (wchar_t *)L"Used for tinting the Ambient. Usually same color as Diffuse.";
 						break;
 					case IDC_DIFFUSE_COLOR:
-						lpttt->lpszText = "Used for tinting the Diffuse. Usually same color as Ambient.";
+						lpttt->lpszText = (wchar_t*)L"Used for tinting the Diffuse. Usually same color as Ambient.";
 						break;
 					case IDC_SPECULAR_COLOR:
-						lpttt->lpszText = "Used for tinting the Specular.";
+						lpttt->lpszText = (wchar_t*)L"Used for tinting the Specular.";
 						break;
 					case IDC_EMISSIVE_COLOR:
-						lpttt->lpszText = "Used for bright materials such as lights.";
+						lpttt->lpszText = (wchar_t*)L"Used for bright materials such as lights.";
 						break;
 					case IDC_OPACITY_EDIT:
 					case IDC_OPACITY_SPIN:
-						lpttt->lpszText = "Used with Alpha Material only.";
+						lpttt->lpszText = (wchar_t*)L"Used with Alpha Material only.";
 						break;
 					case IDC_MAPPING0_ARGS_EDIT:
 					case IDC_MAPPING0_COMBO:
-						lpttt->lpszText = "Used for unique texture movement in Stage 0 Texture.";
+						lpttt->lpszText = (wchar_t*)L"Used for unique texture movement in Stage 0 Texture.";
 						break;
 					case IDC_MAPPING1_ARGS_EDIT:
 					case IDC_MAPPING1_COMBO:
-						lpttt->lpszText = "Used for unique texture movement in Stage 1 Texture.";
+						lpttt->lpszText = (wchar_t*)L"Used for unique texture movement in Stage 1 Texture.";
 						break;
 					case IDC_STAGE0UVCHAN_SPIN:
 					case IDC_STAGE0UVCHAN_EDIT:
-						lpttt->lpszText = "Used if there are multiple UV maps per polygon.";
+						lpttt->lpszText = (wchar_t*)L"Used if there are multiple UV maps per polygon.";
 						break;
 					case IDC_STAGE1UVCHAN_SPIN:
 					case IDC_STAGE1UVCHAN_EDIT:
-						lpttt->lpszText = "Used if there are multiple UV maps per polygon.";
+						lpttt->lpszText = (wchar_t*)L"Used if there are multiple UV maps per polygon.";
 						break;
 					case IDC_SHININESS_SPIN:
 					case IDC_SHININESS_EDIT:
-						lpttt->lpszText = "Used with Specular only.";
+						lpttt->lpszText = (wchar_t*)L"Used with Specular only.";
 						break;
 				}
 			}
@@ -373,7 +373,7 @@ BOOL GameMtlVertexMaterialDlg::Dialog_Proc(HWND dlg_wnd, UINT message, WPARAM wp
 void GameMtlVertexMaterialDlg::ReloadDialog(void)
 {
 	// Vertex Material Controls
-	DebugPrint("GameMtlVertexMaterialDlg::ReloadDialog\n");
+	DebugPrint(L"GameMtlVertexMaterialDlg::ReloadDialog\n");
 	assert(AmbientSwatch && DiffuseSwatch && SpecularSwatch && EmissiveSwatch);
 	assert(ShininessSpin && OpacitySpin && TranslucencySpin);
 
@@ -431,9 +431,9 @@ void GameMtlVertexMaterialDlg::ReloadDialog(void)
 
 	// Reload contents of mapper args edit box:
 	char *buffer = TheMtl->Get_Mapping_Arg_Buffer(PassIndex, 0);
-	SetWindowText(GetDlgItem(m_hWnd, IDC_MAPPING0_ARGS_EDIT), buffer);
+	SetWindowTextA(GetDlgItem(m_hWnd, IDC_MAPPING0_ARGS_EDIT), buffer);
 	buffer = TheMtl->Get_Mapping_Arg_Buffer(PassIndex, 1);
-	SetWindowText(GetDlgItem(m_hWnd, IDC_MAPPING1_ARGS_EDIT), buffer);
+	SetWindowTextA(GetDlgItem(m_hWnd, IDC_MAPPING1_ARGS_EDIT), buffer);
 }
 
 

@@ -12,11 +12,11 @@
 
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
+#pragma once
 
-#ifndef _IPARTICLEGROUP_H_
-#define _IPARTICLEGROUP_H_
-
-#include "Max.h"
+#include "PFExport.h"
+#include "../ifnpub.h"
+#include "../object.h"
 
 PFExport Object* GetPFObject(Object* obj);
 // interface ID
@@ -32,23 +32,23 @@ public:
     */
 
 	/*! \fn virtual INode* GetParticleSystem() const = 0;
-      \brief get a master particle system for the particle group
+      \brief get a primary particle system for the particle group
       */
 	virtual INode* GetParticleSystem() const = 0;
 
 
 	/*! \fn virtual void SetParticleSystem(INode* pSystem) = 0;
-      \brief set a reference on a master particle system
+      \brief set a reference on a primary particle system
       */
 	virtual void SetParticleSystem(INode* pSystem) = 0;
 
 	/*! \fn virtualINode* GetActionList() const = 0;
-      \brief get a master action list for the particle group
+      \brief get a primary action list for the particle group
       */
 	virtual INode* GetActionList() const = 0;
 
 	/*! \fn virtual void SetActionList(INode* aList) = 0;
-      \brief set a reference on a master action list
+      \brief set a reference on a primary action list
       */
 	virtual void SetActionList(INode* aList) = 0;
 
@@ -65,9 +65,9 @@ public:
 
 	/*! \fn virtual int UpdateActiveStatus() = 0;
       \brief updates activity status of the group taking into consideration
-	schematics of the master particle system and master action list
-	if the group is "fertile" but the master particle system does not
-	have direct association with the master action list then the group
+	schematics of the primary particle system and primary action list
+	if the group is "fertile" but the primary particle system does not
+	have direct association with the primary action list then the group
 	is put into "idle" mode
 	returns activity status to be set
       */
@@ -75,8 +75,8 @@ public:
 
 	/*! \fn virtual void UpdateActionSet() = 0;
       \brief updates set of actions in the particle group
-	the set is composed from global actions from the master particle system and
-	local actions from the associated master actionList
+	the set is composed from global actions from the primary particle system and
+	local actions from the associated primary actionList
       */
 	virtual void UpdateActionSet() = 0;
 
@@ -105,7 +105,7 @@ public:
 	/*! \fn virtual void SetValidityInterval(Interval& validInterval) = 0;
       \brief set validity interval for the particle group
       */
-	virtual void SetValidityInterval(Interval& validInterval) = 0;
+	virtual void SetValidityInterval(const Interval& validInterval) = 0;
 
 	/*! \fn virtual void Init(TimeValue time) = 0;
       \brief set initial state for the particle group with time
@@ -230,4 +230,3 @@ inline IParticleGroup* ParticleGroupInterface(INode* node) {
 };
 
 
-#endif // _IPARTICLEGROUP_H_

@@ -10,12 +10,12 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELPOINT3_H_
-#define _IPARTICLECHANNELPOINT3_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
+// forward declarations
+class Box3;
 
 // generic particle channel "Point3"
 // interface ID
@@ -102,4 +102,3 @@ public:
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELPOINT3W_INTERFACE); }
 };
 
-#endif // _IPARTICLECHANNELPOINT3_H_

@@ -55,9 +55,9 @@ static GenSubObjType _SubObjectTypeVertex(1);
 /*
 ** Static functions
 */
-static BOOL CALLBACK _sot_dialog_proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
-static BOOL CALLBACK _skeleton_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
-static BOOL CALLBACK _bone_influence_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
+static INT_PTR CALLBACK _sot_dialog_proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
+static INT_PTR CALLBACK _skeleton_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
+static INT_PTR CALLBACK _bone_influence_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
 static TriObject * Get_Tri_Object(TimeValue t,ObjectState & os,Interval & valid,BOOL & needsdel);
 static float Bone_Distance(INode * bone,TimeValue time,const Point3 & vertex);
 
@@ -82,12 +82,13 @@ class SkinWSMObjectClassDesc:public ClassDesc
 {
 public:
 
-	int 				IsPublic()								{ return 1; }
-	void *			Create(BOOL loading = FALSE)		{ return new SkinWSMObjectClass; }
-	const TCHAR *	ClassName()								{ return _T("WWSkin"); }
-	SClass_ID		SuperClassID()							{ return WSM_OBJECT_CLASS_ID; }
-	Class_ID			ClassID()								{ return SKIN_OBJ_CLASS_ID; }
-	const TCHAR* 	Category()								{ return _T("Westwood Space Warps");  }
+	int 				IsPublic() override { return 1; }
+	void *			Create(BOOL loading = FALSE) override { return new SkinWSMObjectClass; }
+	const TCHAR *	ClassName() override { return _T("WWSkin"); }
+	const TCHAR *	NonLocalizedClassName() override { return _T("WWSkin"); }
+	SClass_ID		SuperClassID() override { return WSM_OBJECT_CLASS_ID; }
+	Class_ID			ClassID() override { return SKIN_OBJ_CLASS_ID; }
+	const TCHAR* 	Category() override { return _T("Westwood Space Warps");  }
 };
 
 static SkinWSMObjectClassDesc _SkinWSMObjectDesc;
@@ -103,12 +104,13 @@ class SkinModClassDesc:public ClassDesc
 {
 public:
 
-	int 				IsPublic()								{ return 0; }
-	void *			Create(BOOL loading = FALSE)		{ return new SkinModifierClass; }
-	const TCHAR *	ClassName()								{ return _T("WWSkin"); }
-	SClass_ID		SuperClassID()							{ return WSM_CLASS_ID; }
-	Class_ID			ClassID()								{ return SKIN_MOD_CLASS_ID; }
-	const TCHAR * 	Category()								{ return _T("Westwood Space Warps");  }
+	int 				IsPublic() override { return 0; }
+	void *			Create(BOOL loading = FALSE) override { return new SkinModifierClass; }
+	const TCHAR *	ClassName() override { return _T("WWSkin"); }
+	const TCHAR *	NonLocalizedClassName() override { return _T("WWSkin"); }
+	SClass_ID		SuperClassID() override { return WSM_CLASS_ID; }
+	Class_ID			ClassID() override { return SKIN_MOD_CLASS_ID; }
+	const TCHAR * 	Category() override { return _T("Westwood Space Warps");  }
 };
 
 static SkinModClassDesc _SkinModDesc;
@@ -126,7 +128,7 @@ ClassDesc * Get_Skin_Mod_Desc() { return &_SkinModDesc; }
 class SkinWSMObjectCreateCallBack : public CreateMouseCallBack 
 {	
 public:
-	int proc( ViewExp * vpt,int msg, int point, int flags, IPoint2 m, Matrix3 & mat)
+	int proc( ViewExp * vpt,int msg, int point, int flags, IPoint2 m, Matrix3 & mat) override
 	{
 		if (msg == MOUSE_POINT) {
 			Point3 pos = vpt->GetPointOnCP(m);
@@ -160,7 +162,7 @@ SkinWSMObjectClass::SkinWSMObjectClass()
 
 SkinWSMObjectClass::~SkinWSMObjectClass(void) 
 {
-		OutputDebugString("DeletingSkinWSMObjectClass\n");
+		OutputDebugString(L"DeletingSkinWSMObjectClass\n");
 	assert(!((InterfacePtr == NULL) && (SotHWND != NULL)));
 	if (SotHWND != NULL) {
 		InterfacePtr->UnRegisterDlgWnd(SotHWND);		
@@ -178,7 +180,7 @@ SkinWSMObjectClass::~SkinWSMObjectClass(void)
 
 void SkinWSMObjectClass::BeginEditParams(IObjParam  *ip, ULONG flags,Animatable *prev)
 {
-	OutputDebugString("BeginEditParams\n");
+	OutputDebugString(L"BeginEditParams\n");
 	SimpleWSMObject::BeginEditParams(ip,flags,prev);
 	/*
 	** save off a copy of the interface pointer
@@ -197,7 +199,7 @@ void SkinWSMObjectClass::BeginEditParams(IObjParam  *ip, ULONG flags,Animatable 
 					(LPARAM)InterfacePtr,
 					APPENDROLL_CLOSED);
 	} else {
-		SetWindowLong(SotHWND,GWL_USERDATA,(LPARAM)ip);
+		SetWindowLongPtr(SotHWND, GWLP_USERDATA,(LPARAM)ip);
 	}
 
 	/*
@@ -212,7 +214,7 @@ void SkinWSMObjectClass::BeginEditParams(IObjParam  *ip, ULONG flags,Animatable 
 					(LPARAM)this,
 					0);
 	} else {
-		SetWindowLong(SkeletonHWND,GWL_USERDATA,(LPARAM)this);
+		SetWindowLongPtr(SkeletonHWND, GWLP_USERDATA,(LPARAM)this);
 	}
 
 	Update_Bone_List();
@@ -220,7 +222,7 @@ void SkinWSMObjectClass::BeginEditParams(IObjParam  *ip, ULONG flags,Animatable 
 
 void SkinWSMObjectClass::EndEditParams(IObjParam *ip, ULONG flags,Animatable *next)
 {
-	OutputDebugString("SkinWSMObjectClass::EndEditParams");
+	OutputDebugString(L"SkinWSMObjectClass::EndEditParams");
 	SimpleWSMObject::EndEditParams(ip,flags,next);
 
 	if (flags & END_EDIT_REMOVEUI) {
@@ -287,7 +289,7 @@ void SkinWSMObjectClass::SetReference(int i, RefTargetHandle rtarg)
 	}
 }		
 
-RefResult SkinWSMObjectClass::NotifyRefChanged(Interval changeInt,RefTargetHandle hTarget,PartID& partID, RefMessage message)
+RefResult SkinWSMObjectClass::NotifyRefChanged(const Interval &changeInt,RefTargetHandle hTarget,PartID& partID, RefMessage message, BOOL propagate)
 {
 	int i;
 	switch (message) {
@@ -372,7 +374,7 @@ void SkinWSMObjectClass::Build_Tri(Face * f, int a,  int b, int c)
 
 void SkinWSMObjectClass::User_Picked_Bone(INode * node, bool issecondary)
 {
-	OutputDebugString("SkinWSMObjectClass::User_Picked_Bone\n");
+	OutputDebugString(L"SkinWSMObjectClass::User_Picked_Bone\n");
 	// TODO: Undo/Redo!
 	switch (BoneSelectionMode) {
 		case BONE_SEL_MODE_ADD:
@@ -393,7 +395,7 @@ void SkinWSMObjectClass::User_Picked_Bone(INode * node, bool issecondary)
 
 void SkinWSMObjectClass::User_Picked_Bones(INodeTab & nodetab, bool issecondary)
 {
-	OutputDebugString("SkinWSMObjectClass::User_Picked_Bones\n");
+	OutputDebugString(L"SkinWSMObjectClass::User_Picked_Bones\n");
 	// TODO: Undo/Redo!
 	switch (BoneSelectionMode) {
 		case BONE_SEL_MODE_ADD_MANY:
@@ -431,7 +433,7 @@ void SkinWSMObjectClass::Set_Bone_Selection_Mode(int mode)
 
 int SkinWSMObjectClass::Add_Bone(INode * node)
 {	
-	OutputDebugString("Adding a bone\n");
+	OutputDebugString(L"Adding a bone\n");
 	int refidx;
 	int boneidx;
 
@@ -451,7 +453,7 @@ int SkinWSMObjectClass::Add_Bone(INode * node)
 	boneidx = Find_Bone(NULL);
 	if (boneidx != -1) {
 		refidx = To_Ref_Index(boneidx);
-		MakeRefByID(FOREVER,refidx,node);
+		ReplaceReference(refidx,node);
 		return boneidx;
 	}
 	
@@ -462,12 +464,12 @@ int SkinWSMObjectClass::Add_Bone(INode * node)
 	BoneTab.Append(1,&node);		
 	boneidx = BoneTab.Count() - 1;
 	refidx = To_Ref_Index(boneidx);
-	MakeRefByID(FOREVER,refidx,node);
+	ReplaceReference(refidx,node);
 	return boneidx;
 }
 
 void SkinWSMObjectClass::Add_Bones(INodeTab & nodetab)
-{	OutputDebugString("Adding bones\n");
+{	OutputDebugString(L"Adding bones\n");
 
 	/*
 	** Add each bone individually
@@ -488,7 +490,7 @@ void SkinWSMObjectClass::Remove_Bone(INode * node)
 
 void SkinWSMObjectClass::Remove_Bones(INodeTab & nodetab)
 {
-	OutputDebugString("Remove_Bones\n");
+	OutputDebugString(L"Remove_Bones\n");
 /*
 	** remove each bone
 	*/
@@ -499,7 +501,7 @@ void SkinWSMObjectClass::Remove_Bones(INodeTab & nodetab)
 
 void SkinWSMObjectClass::Update_Bone_List(void)
 {
-	OutputDebugString("SkinWSMObjectClass: Update_Bone_List\n");
+	OutputDebugString(L"SkinWSMObjectClass: Update_Bone_List\n");
 	assert(BoneListHWND != NULL);
 
 	/*
@@ -615,12 +617,12 @@ SkinModifierClass::SkinModifierClass(INode * node,SkinWSMObjectClass * skin_obj)
 	/*
 	** Make the reference to the space warp node.
 	*/
-	MakeRefByID(FOREVER,NODE_REF,node);	
+	ReplaceReference(NODE_REF,node);	
 
 	/*
 	** Make reference to the WSMObject
 	*/
-	MakeRefByID(FOREVER,OBJ_REF,skin_obj);
+	ReplaceReference(OBJ_REF,skin_obj);
 
 }
 
@@ -656,7 +658,7 @@ RefTargetHandle SkinModifierClass::Clone(RemapDir & remap)
 
 void SkinModifierClass::BeginEditParams(IObjParam * ip, ULONG flags,Animatable * prev)
 {
-	OutputDebugString("SkinModifierClass::BeginEditParams\n");
+	OutputDebugString(L"SkinModifierClass::BeginEditParams\n");
 	static int i=0;
 
 	i++;
@@ -681,7 +683,7 @@ void SkinModifierClass::BeginEditParams(IObjParam * ip, ULONG flags,Animatable *
 
 void SkinModifierClass::EndEditParams(IObjParam *ip, ULONG flags,Animatable *next)
 {
-	OutputDebugString("SkinModifierClass::EndEditParams");
+	OutputDebugString(L"SkinModifierClass::EndEditParams");
 	/*
 	** just checking...
 	*/
@@ -750,7 +752,7 @@ void SkinModifierClass::SetReference(int i, RefTargetHandle rtarg)
 	}
 }
 
-RefResult SkinModifierClass::NotifyRefChanged(Interval changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message) 
+RefResult SkinModifierClass::NotifyRefChanged(const Interval &changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message, BOOL propagate)
 {
 	switch (message) {
 
@@ -800,7 +802,7 @@ void SkinModifierClass::ModifyObject(TimeValue t, ModContext & mc, ObjectState *
 	** make sure vertex tick marks are off.
 	*/
 	if (SubObjSelLevel == VERTEX_SEL_LEVEL) {
-		triobj->mesh.vertSel = skindata->VertSel;
+		triobj->mesh.VertSel() = skindata->VertSel;
 		triobj->mesh.SetDispFlag(DISP_VERTTICKS|DISP_SELVERTS);
 
 		if (triobj->mesh.selLevel != MESH_VERTEX) {	
@@ -1069,7 +1071,6 @@ int SkinModifierClass::HitTest
 	** Do the hit test!
 	*/
 	SubObjHitList hitlist;
-	MeshSubHitRec * rec;	
 	
 	ObjectState os = inode->EvalWorldState(InterfacePtr->GetTime());
 	TriObject * tobj = Get_Tri_Object(InterfacePtr->GetTime(),os,valid,needsdel);
@@ -1078,16 +1079,14 @@ int SkinModifierClass::HitTest
 	/*
 	** Record all of the hits
 	*/
-	rec = hitlist.First();
-	while (rec) 
+	for (MeshSubHitRec &rec : hitlist)
 	{
 		/*
 		** rec->index is the index of vertex which was hit!
 		** Remember that we are always turning on vertex hit testing;
 		** if we were testing for edges, index would be the edge index.
 		*/
-		vpt->LogHit(inode,mc,rec->dist,rec->index,NULL);
-		rec = rec->Next();
+		vpt->LogHit(inode,mc,rec.dist,rec.index,NULL);
 	}
 
 	/*
@@ -1203,7 +1202,7 @@ void SkinModifierClass::ClearSelection(int selLevel)
 					theHold.Put(new VertexSelRestore(meshData,this));
 				}
 #endif
-				tobj->mesh.vertSel.ClearAll();
+				tobj->mesh.VertSel().ClearAll();
 				skindata->VertSel.ClearAll();
 				break;
 		}
@@ -1258,7 +1257,7 @@ void SkinModifierClass::SelectAll(int selLevel)
 					theHold.Put(new VertexSelRestore(meshData,this));
 				}
 #endif
-				tobj->mesh.vertSel.SetAll();
+				tobj->mesh.VertSel().SetAll();
 				skindata->VertSel.SetAll();
 				break;
 		}
@@ -1312,11 +1311,11 @@ void SkinModifierClass::InvertSelection(int selLevel)
 					theHold.Put(new VertexSelRestore(meshData,this));
 				}
 #endif
-				for (int j=0; j<tobj->mesh.vertSel.GetSize(); j++) {
-					if (tobj->mesh.vertSel[j]) tobj->mesh.vertSel.Clear(j);
-					else tobj->mesh.vertSel.Set(j);
+				for (int j=0; j<tobj->mesh.VertSel().GetSize(); j++) {
+					if (tobj->mesh.VertSel()[j]) tobj->mesh.VertSel().Clear(j);
+					else tobj->mesh.VertSel().Set(j);
 				}				
-				skindata->VertSel = tobj->mesh.vertSel;
+				skindata->VertSel = tobj->mesh.VertSel();
 				break;
 		}
 
@@ -1401,7 +1400,7 @@ void SkinModifierClass::User_Picked_Bones(INodeTab & nodetab, bool issecondary)
 }
 
 void SkinModifierClass::ActivateSubSelSet(TSTR & setname)
-{OutputDebugString("SkinModifierClass::ActivateSubSelSet\n");
+{OutputDebugString(L"SkinModifierClass::ActivateSubSelSet\n");
 
 	ModContextList mclist;
 	INodeTab nodes;
@@ -1434,8 +1433,8 @@ void SkinModifierClass::ActivateSubSelSet(TSTR & setname)
 		if (skindata->VertSelSets[index].GetSize() != mesh->getNumVerts()) {
 			skindata->VertSelSets[index].SetSize(mesh->getNumVerts(),TRUE);
 		}
-		mesh->vertSel  = skindata->VertSelSets[index];
-		skindata->VertSel = mesh->vertSel;
+		mesh->VertSel()  = skindata->VertSelSets[index];
+		skindata->VertSel = mesh->VertSel();
 	
 		if (needsdel) {
 			tobj->DeleteThis();
@@ -1730,13 +1729,13 @@ void SkinModifierClass::Remove_Bone_Influence_Dialog(void)
 * _sot_dialog_proc
 *
 *********************************************************************************/
-static BOOL CALLBACK _sot_dialog_proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
+static INT_PTR CALLBACK _sot_dialog_proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
-	IObjParam *ip = (IObjParam*)GetWindowLong(hWnd,GWL_USERDATA);
+	IObjParam *ip = (IObjParam*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 
 	switch (message) {
 		case WM_INITDIALOG:
-			SetWindowLong(hWnd,GWL_USERDATA,lParam);
+			SetWindowLongPtr(hWnd, GWLP_USERDATA,lParam);
 			break;
 
 		case WM_LBUTTONDOWN:
@@ -1757,20 +1756,20 @@ static BOOL CALLBACK _sot_dialog_proc(HWND hWnd,UINT message,WPARAM wParam,LPARA
 * _skeleton_dialog_proc
 *
 *********************************************************************************/
-static BOOL CALLBACK _skeleton_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
+static INT_PTR CALLBACK _skeleton_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
-	SkinWSMObjectClass * skinobj = (SkinWSMObjectClass *)GetWindowLong(hWnd,GWL_USERDATA);
+	SkinWSMObjectClass * skinobj = (SkinWSMObjectClass *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 	if (!skinobj && message != WM_INITDIALOG) return FALSE;
 	
 	if (message == WM_INITDIALOG) {
 		skinobj = (SkinWSMObjectClass *)lParam;
-		SetWindowLong(hWnd,GWL_USERDATA,(LONG)skinobj);			
+		SetWindowLongPtr(hWnd, GWLP_USERDATA,(LONG_PTR)skinobj);
 	}
 
 	return skinobj->Skeleton_Dialog_Proc(hWnd,message,wParam,lParam);
 }
 
-BOOL SkinWSMObjectClass::Skeleton_Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
+INT_PTR SkinWSMObjectClass::Skeleton_Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
 	switch (message) {
 
@@ -1866,21 +1865,21 @@ BOOL SkinWSMObjectClass::Skeleton_Dialog_Proc(HWND hWnd,UINT message,WPARAM wPar
 * Bone_Influence_Dialog_Proc
 *
 *********************************************************************************/
-static BOOL CALLBACK _bone_influence_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
+static INT_PTR CALLBACK _bone_influence_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
-	SkinModifierClass * skinmod = (SkinModifierClass *)GetWindowLong(hWnd,GWL_USERDATA);
+	SkinModifierClass * skinmod = (SkinModifierClass *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 	if (!skinmod && message != WM_INITDIALOG) return FALSE;
 	
 	if (message == WM_INITDIALOG) {
 			skinmod = (SkinModifierClass *)lParam;
-			SetWindowLong(hWnd,GWL_USERDATA,(LONG)skinmod);			
+			SetWindowLongPtr(hWnd, GWLP_USERDATA,(LONG_PTR)skinmod);
 	}
 
 	return skinmod->Bone_Influence_Dialog_Proc(hWnd,message,wParam,lParam);
 }
 
 
-BOOL SkinModifierClass::Bone_Influence_Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
+INT_PTR SkinModifierClass::Bone_Influence_Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
 	switch (message) {
 
@@ -2079,7 +2078,7 @@ ISubObjType *SkinModifierClass::GetSubObjType(int i)
 	static bool _initialized = false;
 	if(!_initialized){
 		_initialized = true;
-		_SubObjectTypeVertex.SetName("Vertices");
+		_SubObjectTypeVertex.SetName(L"Vertices");
 	}
 	if(i == -1){
 		if(GetSubObjectLevel() > 0){

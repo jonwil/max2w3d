@@ -55,6 +55,7 @@
 **
 **********************************************************************************************/
 
+static INT_PTR CALLBACK _gen_lod_ext_dialog_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam);
 
 /***********************************************************************************************
  * GenLodExtensionDialogClass::GenLodExtensionDialogClass -- Constructor                       *
@@ -111,7 +112,7 @@ bool GenLodExtensionDialogClass::Get_Options(OptionsStruct * options)
 	Options = options;
 
 	// Put up the options dialog box.
-	BOOL result = DialogBoxParam
+	INT_PTR result = DialogBoxParam
 						(
 							AppInstance,
 							MAKEINTRESOURCE (IDD_GENERATE_LOD_EXTENSION_DIALOG),
@@ -188,7 +189,7 @@ bool GenLodExtensionDialogClass::Dialog_Proc(HWND hWnd,UINT message,WPARAM wPara
  * HISTORY:                                                                                    *
  *   10/10/2000 gth : Created.                                                                 *
  *=============================================================================================*/
-static BOOL CALLBACK _gen_lod_ext_dialog_proc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam)
+static INT_PTR CALLBACK _gen_lod_ext_dialog_proc(HWND hwnd,UINT message,WPARAM wparam,LPARAM lparam)
 {
 	static GenLodExtensionDialogClass * dialog = NULL;
 

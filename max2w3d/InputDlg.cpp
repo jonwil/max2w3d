@@ -45,7 +45,7 @@
 #include "InputDlg.h"
 
 
-static BOOL CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+static INT_PTR CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -69,7 +69,7 @@ InputDlg::InputDlg (HWND hWndParent)
 int InputDlg::DoModal (void)
 {
 	// Put up the dialog box.
-	BOOL result = DialogBoxParam(AppInstance, MAKEINTRESOURCE(IDD),
+	INT_PTR result = DialogBoxParam(AppInstance, MAKEINTRESOURCE(IDD),
 							m_hWndParent, (DLGPROC)_thunk_dialog_proc,
 							(LPARAM)this);
 
@@ -114,7 +114,7 @@ void InputDlg::SetValue (const char *value)
 /////////////////////////////////////////////////////////////////////////////
 // InputDlg DialogProc
 
-BOOL CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	static InputDlg *dialog = NULL;
 
@@ -130,7 +130,7 @@ BOOL CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lP
 		return 0;
 }
 
-BOOL CALLBACK InputDlg::DialogProc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK InputDlg::DialogProc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	int code = HIWORD(wParam);
 
@@ -184,17 +184,17 @@ LRESULT InputDlg::OnInitDialog (WPARAM wParam, LPARAM lParam)
 	SetCursor(LoadCursor(NULL, IDC_ARROW));
 
 	// Set the dialog box caption.
-	SetWindowText(m_hWnd, m_Caption);
+	SetWindowTextA(m_hWnd, m_Caption);
 
 	// Set the label text.
 	HWND hLabel = GetDlgItem(m_hWnd, IDC_LABEL);
 	assert(hLabel != NULL);
-	SetWindowText(hLabel, m_Label);
+	SetWindowTextA(hLabel, m_Label);
 
 	// Set the default value.
 	HWND hEdit = GetDlgItem(m_hWnd, IDC_VALUE);
 	assert(hEdit != NULL);
-	SetWindowText(hEdit, m_Value);
+	SetWindowTextA(hEdit, m_Value);
 
 	// Select all of the text in the edit box.
 	SendMessage(hEdit, EM_SETSEL, 0, -1);
@@ -207,7 +207,7 @@ BOOL InputDlg::OnOK (void)
 	// Update our copy of what the user typed.
 	HWND hEdit = GetDlgItem(m_hWnd, IDC_VALUE);
 	assert(hEdit != NULL);
-	GetWindowText(hEdit, m_Value, sizeof(m_Value));
+	GetWindowTextA(hEdit, m_Value, sizeof(m_Value));
 
 	// The dialog can be dismissed.
 	return TRUE;

@@ -1,5 +1,6 @@
-#ifndef __ISKINWRAPPATCH__H
-#define __ISKINWRAPPATCH__H
+#pragma once
+
+#include "ifnpub.h"
 
 #define PATCHDEFORMPW_CLASS_ID	Class_ID(0x22b7bd09, 0x673ac5be)
 #define PATCHDEFORMPW_INTERFACE Interface_ID(0xDE21A34f, 0x8A43E3E3)
@@ -59,5 +60,4 @@ public:
 
 };
 
-#endif
 

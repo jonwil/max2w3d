@@ -10,8 +10,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECONTAINER_H_
-#define _IPARTICLECONTAINER_H_
+#pragma once
 
 #include "PFExport.h"
 #include "IParticleChannelAmount.h"
@@ -24,14 +23,15 @@ class IParticleContainer:	public IObject,
 {
 public:
 
+/// @cond DOXYGEN_IGNORE
       /** @defgroup IParticleContainer IParticleContainer.h
       *  @{
       */
 
-      /*! \fn  TCHAR* GetIObjectName();
+      /*! \fn  MCHAR* GetIObjectName();
       *  \brief Implemented in ParticleContainer as the corresponding interface from IObject interface
       */
-//	TCHAR* GetIObjectName();
+//	const MCHAR* GetIObjectName();
 
       /*! \fn  int NumInterfaces();
       *  \brief Implemented in ParticleContainer as the corresponding interface from IObject interface
@@ -132,6 +132,6 @@ public:
       *  \brief to make "Delete" interface similar to Animatable
       */
 //	void DeleteThis() { DeleteIObject(); }
+/// @endcond
 };
 
-#endif // _IPARTICLECONTAINER_H_

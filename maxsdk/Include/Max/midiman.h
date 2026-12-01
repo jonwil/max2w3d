@@ -11,9 +11,9 @@
  *>	Copyright (c) 1997, All Rights Reserved.
  **********************************************************************/
 
-#ifndef __MIDIMAN__
-#define __MIDIMAN__
-
+#pragma once
+#include "coreexp.h"
+#include <WTypes.h>
 #include <mmsystem.h>
 #include <mmreg.h>
 
@@ -58,5 +58,4 @@ CoreExport void MIDIMan_Resume();
 #define MIDI_CONTROLCHANGE	0xb0
 
 
-#endif // __MIDIMAN__
 

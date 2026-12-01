@@ -12,16 +12,41 @@
 
  *>	Copyright (c) 1994, All Rights Reserved.
  **********************************************************************/
-#ifndef __IKHierarchy__H
-#define __IKHierarchy__H
+#pragma once
 
+#include "maxheap.h"
+#include "coreexp.h"
+#include <Geom/point2.h>
+#include <Geom/point3.h>
+#include "maxtypes.h"
+#include <Geom/matrix3.h>
+#include "assert1.h"
+#include "baseinterface.h"
+#include "inode.h"
+
+// forward declarations
 class IIKChainControl;
 
-namespace IKSys {
+namespace IKSys
+{
 //--------------
-  class ZeroPlaneMap {
+/*! \sa  Class Point3, ~{ Inverse Kinematics }~\n\n
+\par Description:
+This class is defined in <b>IKHierarchy.h</b> and provides the functionality
+that, given a unit axis, which is to be substituted by the end effector (EE)
+Axis, produces a unit vector, which will be interpreted as the normal to a
+plane. For more details see the section on Inverse Kinematics.  */
+  class ZeroPlaneMap : public MaxHeapOperators {
   public:
+	/*! \remarks The ZeroPlaneMap call operator.
+	\par Parameters:
+	<b>const Point3\& EEAxis</b>\n\n
+	The end effector axis.
+	\return  The unit vector described above. */
 	virtual Point3 operator()(const Point3& EEAxis) const =0;
+	/*! \remarks Destructor.
+	\par Default Implementation:
+	<b>{ }</b> */
 	virtual ~ZeroPlaneMap() {}
   };
 
@@ -29,9 +54,13 @@ const Interface_ID kGoalID(0x53937e2, 0x2be92941);
 const Interface_ID kHIIKGoalID(0x2497c0e, 0x376f602a);
 const Interface_ID kSplineIKGoalID(0x4ee7cd9, 0x68a54886);
 
+//! Id for ISplineIKGoal2 interface
+const Interface_ID IID_SPLINE_IKGOAL2(0x163a2f78, 0xb3027de);
+
 enum SAParentSpace {
 	kSAInGoal,
-	kSAInStartJoint
+	kSAInStartJoint,
+	kSANotApplicable = 1000
 };
 
 // A LinkChain consists of a RootLink and a number of Links.
@@ -65,25 +94,131 @@ enum SAParentSpace {
 //		false)
 //  should equal to LinkMatrix(true).
 //
-  class RootLink {
+/*! \sa  <a href="class_i_k_sys_1_1_link_chain.html">Class LinkChain</a>,
+<a href="class_i_k_sys_1_1_link.html">Class Link</a>,
+Class Matrix3, Class Point3, ~{ Inverse Kinematics }~\n\n
+\par Description:
+A RootLink consists of a rotation plus a rigidExtend. It transforms like
+this:\n\n
+<b>To_Coordinate_Frame = rigidExtend * rotXYZ * From_Coordinate_Frame</b>\n\n
+where <b>rotXYZ = Rot_x(rotXYZ[0]) * Rot_y(rotXYZ[1]) *
+Rot_z(rotXYZ[2])</b>.\n\n
+Note that not all the x, y, and z, are degrees of freedom. Only Active() ones
+are. We put the whole rotation here so that some solver may choose to use it as
+a full rotation and then clamp the result to the permissible range.
+\par Data Members:
+<b>Point3 rotXYZ;</b>\n\n
+The xyz rotation.\n\n
+<b>Point3 initXYZ;</b>\n\n
+Corresponds to the <b>PrefRotation()</b> of the Start Joint.\n\n
+<b>Point3 llimits;</b>\n\n
+The lower limits.\n\n
+<b>Point3 ulimits;</b>\n\n
+The upper limits.\n\n
+<b>Matrix3 rigidExtend;</b>\n\n
+The rigid extents.\n\n
+private:\n\n
+<b>unsigned flags;</b>\n\n
+The root link flags.  */
+  class RootLink : public MaxHeapOperators {
   public:
+	  /*! \remarks Constructor.
+	  \par Default Implementation:
+	  <b>{ }</b> */
 	RootLink():flags(7){} // x,y,z, are all active. No joint limits.
 	Point3		rotXYZ;
 	Point3		initXYZ;
 	Point3		llimits;
 	Point3		ulimits;
 	Matrix3		rigidExtend;
+	/*! \remarks This method informs the Solver whether a particular component
+	is active.
+	\par Parameters:
+	<b>unsigned i</b>\n\n
+	The component, 0 through 3 for x, y, and z, respectively.
+	\return  TRUE if the specified component is active, otherwise FALSE.
+	\par Default Implementation:
+	<b>{ return flags\&(1\<\<i)?true:false; }</b> */
 	bool		GetActive(unsigned i) const { return flags&(1<<i)?true:false;}
+	/*! \remarks This method informs the Solver whether a particular component
+	has its lower limits active.
+	\par Parameters:
+	<b>unsigned i</b>\n\n
+	The component, 0 through 3 for x, y, and z, respectively.
+	\return  TRUE if the specified component is active, otherwise FALSE.
+	\par Default Implementation:
+	<b>{ return flags\&(1\<\<(i+3))?true:false; }</b> */
 	bool		GetLLimited(unsigned i) const { return flags&(1<<(i+3))?true:false;}
+	/*! \remarks This method informs the Solver whether a particular component
+	has its upper limits active.
+	\par Parameters:
+	<b>unsigned i</b>\n\n
+	The component, 0 through 3 for x, y, and z, respectively.
+	\return  TRUE if the specified component is active, otherwise FALSE.
+	\par Default Implementation:
+	<b>{ return flags\&(1\<\<(i+6))?true:false; }</b> */
 	bool		GetULimited(unsigned i) const { return flags&(1<<(i+6))?true:false;}
-	Matrix3&	RotateByAxis(Matrix3& mat, unsigned i) const;
-	Matrix3		LinkMatrix(bool include_rot) const;
-	Matrix3&	ApplyLinkMatrix(Matrix3& mat, bool include_rot) const;
+	
+	/*! \remarks This method will pre-apply the rotation about the x, y, or z
+	axis. Therefore, starting with the identity matrix <b>mat</b>,\n\n
+	<b>ApplyLinkMatrix(</b>\n\n
+	<b>RotateByAxis(</b>\n\n
+	<b>RotateByAxis(</b>\n\n
+	<b>RotateByAxis(mat, 2),</b>\n\n
+	<b>1),</b>\n\n
+	<b>0),</b>\n\n
+	<b>false)</b>\n\n
+	should equal to <b>LinkMatrix(true)</b>.
+	\par Parameters:
+	<b>unsigned i</b>\n\n
+	The component, 0 through 3 for x, y, and z, respectively. */
+	CoreExport Matrix3&	RotateByAxis(Matrix3& mat, unsigned i) const;
+	/*! \remarks This method returns the link matrix just defined if the
+	argument is TRUE.
+	\par Parameters:
+	<b>bool include_rot</b>\n\n
+	TRUE to return the link matrix, FALSE to return <b>RigidExtend</b>.
+	\return  The link matrix, otherwise it simply returns <b>RigidExtend</b>.
+	*/
+	CoreExport Matrix3	LinkMatrix(bool include_rot) const;
+	/*! \remarks This methods applies the LinkMatrix() to the input matrix, or
+	<b>mat = mat * LinkMatrix(include_rot)</b>
+	\par Parameters:
+	<b>Matrix3\& mat</b>\n\n
+	The input matrix.\n\n
+	<b>bool include_rot</b>\n\n
+	When applying the DOF part, or rotation part, to a matrix, this will take
+	place one at a time by calling <b>RootLink::RotateByAxis()</b>. If you want
+	to apply the whole link, while already having applied the rotation part,
+	you would need to set this flag to FALSE.
+	\return  The reference to the input matrix, <b>mat</b>. */
+	CoreExport Matrix3&	ApplyLinkMatrix(Matrix3& mat, bool include_rot) const;
 	// Set methods:
 	//
-	void		SetActive(unsigned i, bool s);
-	void		SetLLimited(unsigned i, bool s);
-	void		SetULimited(unsigned i, bool s);
+	/*! \remarks This method allows you to activate or deactivate a particular
+	component.
+	\par Parameters:
+	<b>unsigned i</b>\n\n
+	The component, 0 through 3 for x, y, and z, respectively.\n\n
+	<b>bool s</b>\n\n
+	TRUE to activate, FALSE to deactivate. */
+	CoreExport void	SetActive(unsigned i, bool s);
+	/*! \remarks This method allows you to activate or deactivate a particular
+	component's lower limits.
+	\par Parameters:
+	<b>unsigned i</b>\n\n
+	The component, 0 through 3 for x, y, and z, respectively.\n\n
+	<b>bool s</b>\n\n
+	TRUE to activate, FALSE to deactivate. */
+	CoreExport void	SetLLimited(unsigned i, bool s);
+	/*! \remarks This method allows you to activate or deactivate a particular
+	component's upper limits.
+	\par Parameters:
+	<b>unsigned i</b>\n\n
+	The component, 0 through 3 for x, y, and z, respectively.\n\n
+	<b>bool s</b>\n\n
+	TRUE to activate, FALSE to deactivate. */
+	CoreExport void	SetULimited(unsigned i, bool s);
   private:
 	unsigned	flags;
   };
@@ -114,10 +249,42 @@ enum SAParentSpace {
 // In this case, the z-link is not NullLink(). But its length is
 // zero. It is called ZeroLengh() link.
 //
-  class Link {
+/*! \sa  <a href="class_i_k_sys_1_1_link_chain.html">Class LinkChain</a>,
+<a href="class_i_k_sys_1_1_root_link.html">Class RootLink</a>,
+Class Matrix3, Class Point3, ~{ Inverse Kinematics }~\n\n
+\par Description:
+This class represents a single link in the link chain. A Link is a single
+degree of freedom rotation followed by a rigidExtend. The DOF axis is specified
+by dofAxis. It is always active.
+\par Data Members:
+<b>DofAxis dofAxis;</b>\n\n
+The variable part of a Link is of one degree of freedom. It can be
+translational or rotational. One of the following; <b>TransX, TransY, TransZ,
+RotX, RotY</b>, or <b>RotZ</b>.\n\n
+<b>float dofValue;</b>\n\n
+The current value with regard to the degree of freedom.\n\n
+<b>float initValue;</b>\n\n
+The initial value.\n\n
+<b>Point2 limits;</b>\n\n
+The constrained lower and upper limits. [0] for the lower limit and [1] for the
+upper limit.\n\n
+private:\n\n
+<b>Matrix3 rigidExtend;</b>\n\n
+The rigid extents.\n\n
+<b>byte llimited : 1;</b>\n\n
+Lower limit flag.\n\n
+<b>byte ulimited : 1;</b>\n\n
+Upper limit flag.  */
+  class Link : public MaxHeapOperators {
   public:
+	  /*! \remarks Constructor.
+	  \par Default Implementation:
+	  <b>{ }</b> */
 	Link():rigidExtend(0),dofAxis(RotZ){}
-	~Link(){if (rigidExtend) delete rigidExtend; rigidExtend = 0;}
+	/*! \remarks Destructor.
+	\par Default Implementation:
+	<b>{ if (rigidExtend) delete rigidExtend; rigidExtend = 0; }</b> */
+	CoreExport ~Link();
 	enum DofAxis {
 	  TransX,
 	  TransY,
@@ -130,21 +297,80 @@ enum SAParentSpace {
 	float		dofValue;
 	float		initValue;
 	Point2		limits;
+	/*! \remarks This method checks whether the link is a null-link. When
+	TRUE, the rigid extend is logically an identity matrix.
+	\par Default Implementation:
+	<b>{ return rigidExtend?false:true; }</b> */
 	bool		NullLink() const {return rigidExtend?false:true;}
+	/*! \remarks This method checks whether the link has no length. When TRUE,
+	it is a pure rotation matrix. */
 	bool		ZeroLength() const {
 	  return NullLink() ? true :
 		(rigidExtend->GetIdentFlags() & POS_IDENT) ? true : false; }
+	/*! \remarks This method checks whether the degree of freedom is further
+	constrained by lower limits. TRUE if constrained, otherwise FALSE.
+	\par Default Implementation:
+	<b>{ return llimited?true:false; }</b> */
 	bool		LLimited() const { return llimited?true:false; }
+	/*! \remarks This method checks whether the degree of freedom is further
+	constrained by upper limits. TRUE if constrained, otherwise FALSE.
+	\par Default Implementation:
+	<b>{ return ulimited?true:false; }</b> */
 	bool		ULimited() const { return ulimited?true:false; }
-	Matrix3		DofMatrix() const;
-	Matrix3&	DofMatrix(Matrix3& mat) const;	
-	Matrix3		LinkMatrix(bool include_dof =true) const;
-	Matrix3&	ApplyLinkMatrix(Matrix3& mat, bool include_dof =true) const;
+	
+	/*! \remarks This mehod returns the matrix contribution by the degrees of
+	freedom. Either it is a pure rotation or a pure translation, of one axis.
+	The following identity holds;\n\n
+	<b>LinkMatrix(true)</b> == <b>LinkMatrix(false) * DofMatrix()</b> */
+	CoreExport	Matrix3		DofMatrix() const;
+	/*! \remarks This method allows you to apply a matrix, <b>mat</b>, by the
+	<b>DofMatrix()</b> so that <b>mat = mat * DofMatrix().</b>
+	\par Parameters:
+	<b>Matrix3\& mat</b>\n\n
+	The matrix to multiply by the DOF matrix.
+	\return  A reference to the matrix argument. */
+	CoreExport	Matrix3&	DofMatrix(Matrix3& mat) const;	
+	/*! \remarks This method returns the link matrix just defined if the
+	argument is TRUE.
+	\par Parameters:
+	<b>bool include_dof = true</b>\n\n
+	TRUE to return the link matrix, FALSE to return <b>RigidExtend</b>.
+	\return  The link matrix, otherwise it simply returns <b>RigidExtend</b>.
+	*/
+	CoreExport	Matrix3		LinkMatrix(bool include_dof =true) const;
+	/*! \remarks This methods applies the LinkMatrix() to the input matrix.
+	\par Parameters:
+	<b>Matrix3\& mat</b>\n\n
+	The input matrix.\n\n
+	<b>bool include_dof = true</b>\n\n
+	When applying the DOF part, or rotation part, to a matrix, this will take
+	place one at a time by calling <b>RootLink::RotateByAxis()</b>. If you want
+	to apply the whole link, while already having applied the rotation part,
+	you would need to set this flag to FALSE.
+	\return  The reference to the input matrix, <b>mat</b>. */
+	CoreExport	Matrix3&	ApplyLinkMatrix(Matrix3& mat, bool include_dof =true) const;
+	
 	// Set methods:
 	//
+	/*! \remarks This method allows you to activate or deactivate the lower
+	limits.
+	\par Parameters:
+	<b>bool s</b>\n\n
+	TRUE to activate, FALSE to deactivate. */
 	void		SetLLimited(bool s) { llimited = s?1:0; }
+	/*! \remarks This method allows you to activate or deactivate the upper
+	limits.
+	\par Parameters:
+	<b>bool s</b>\n\n
+	TRUE to activate, FALSE to deactivate. */
 	void		SetULimited(bool s) { ulimited = s?1:0; }
-	void		SetRigidExtend(const Matrix3& mat);
+	
+	/*! \remarks This method allows you to set the RigidEtend matrix.
+	\par Parameters:
+	<b>const Matrix3\& mat</b>\n\n
+	The rigid extend matrix you wish to set. */
+	CoreExport	void		SetRigidExtend(const Matrix3& mat);
+
   private:
 	Matrix3*	rigidExtend;
 	byte		llimited : 1;
@@ -206,29 +432,78 @@ enum SAParentSpace {
 // (B)	chainNormal * root_joint_rotation
 //		== zeroMap(EEA) * RotationAboutEEA(swivelAngle)
 // By definition, zeroMap(EEA) is always perpendicular to EEA. At the
-// initial pose, chainNormal is also guarranteed to be perpendicular 
+// initial pose, chainNormal is also guarranteed to be perpendicular
 // to zeroMap(EEA). When it is not, root_joint_rotation has to
 // maintain (A) absolutely and satisfy (B) as good as it is possible.
 //
-  class LinkChain {
+/*!  
+\par Description:
+<b>This class is only available in release 5 or later.</b>\n\n
+This class abstracts the data structure that the IK system pass to the plugin
+solver. With it, an IK problem becomes a pure mathematical one to the plugin
+solver.\n\n
+A <b>LinkChain</b> starts with a <b>rootLink</b>, followed by a number of 1D
+link. The rootLink has a whole rotation (c.f. class <b>RootLink</b> in
+ikHierarch.h), as represented by Euler angles of order XYZ, rotXYZ. These
+angles may be marked as active or not. The <b>RootLink</b> exposes the whole
+rotation to allow the solver to handle the start joint specially.\n\n
+The next 1D link is to be pivoted and aligned at the reference frame that is
+offset from the rotation of the RootLink by <b>"rigidExtend"</b>.
+*/
+  class LinkChain : public MaxHeapOperators {
   public:
 	LinkChain():links(0),linkCount(0) {}
-	LinkChain(unsigned lc):linkCount(lc) {links = new Link[lc];}
-	virtual		~LinkChain(){delete[] links; links = NULL;}
-	virtual void* GetInterface(ULONG i) const { return NULL; }
+	CoreExport  LinkChain(unsigned lc);
+	CoreExport  virtual		~LinkChain();
+	virtual void* GetInterface(ULONG i) const { UNUSED_PARAM(i); return NULL; }
+	/*! \remarks This <b>LinkChain</b> is originally cut off from a transformation
+	space quantified by this matrix. Specifically, it is the matrix that
+	accumulates all transformations from the root of the world to the position
+	component of the start joint.\n\n
+	  */
 	Matrix3		parentMatrix;
 	RootLink	rootLink;
+	/*! \remarks The i-th 1D link. The next link is pivoted and aligned at\n\n
+	<b> LinkOf(i).LinkMatrix(true) * LinkOf(i-1).LinkMatrix(true) ... *
+	LinkOf(0).LinkMatrix(true) * rootLink.LinkMatrix(true)</b>\n\n
+	This is the extremity after the i-th link. The position of the end
+	effector, in particular, is the extremity of the last link. */
 	const Link&	LinkOf(unsigned i) const {return links[i];}
+	/*! \remarks Please refer to the above entry for full explanation.\n\n
+	  */
 	Link&		LinkOf(unsigned i) {return links[i];}
+	/*! \remarks The number of 1D links following the rootLink.\n\n
+	  */
 	unsigned	LinkCount() const { return linkCount; }
-	int			PreBone(unsigned i) const;
-	unsigned	Bone(unsigned i) const;
+	/*! \remarks A 1D link comprises a degree of freedom, which can be
+	rotational or prismatic (sliding), and an offset transfromation,
+	"rigidExtend". If the length of "rigidExtend" is zero, the next 1D link
+	comes from same joint of this link. PreBone(i) returns the first link that
+	precedes the i-th link that has non-zero "rigidExtend." In other words,
+	LinkOf(PreBone(i) + 1) starts a new joint that includes i-th link as one of
+	its degrees of freedom. PreBone(i) is always less then i.\n\n
+	  */
+	CoreExport	int			PreBone(unsigned i) const;
+	/*! \remarks <b>Bone(i)</b> returns the first index, j, such that <b>j \>=
+	i and LinkOf(j).ZeroLength()</b> false. This is the last link of the bone
+	that includes i-th link as a degree of freedom.\n\n
+	  */
+	CoreExport	unsigned	Bone(unsigned i) const;
 
+	/*! \remarks Returns an interface pointer to the goal. The actual type of
+	goal can be queried from the interface. (They are documented
+	separately.)\n\n
+	  */
 	BaseInterface* GetIKGoal() { return ikGoal; }
+	/*! \remarks They are used to set and release the goal. The plugin solver
+	should not worried about it. The IK system will use them to the set and release
+	the goal.\n\n
+	  */
 	void SetIKGoal(BaseInterface* ikgoal) { ikGoal = ikgoal; }
-	void ReleaseIKGoal();
+	/*! \remarks Please refer to <b>SetIKGoal()</b> for full explanation. */
+	CoreExport	void ReleaseIKGoal();
   protected:
-	void SetLinkCount(unsigned lc);
+	CoreExport	void SetLinkCount(unsigned lc);
   private:
 	Link*		links;
 	unsigned	linkCount;
@@ -272,41 +547,114 @@ enum SAParentSpace {
 // * iter.Next(); -- This brings to the next joint, if returns true. It is
 //		the last joint if returns false.
 // 
-class IterJoint {
+/*!  
+\par Description:
+<b>This class is only available in release 5 or later.</b>\n\n
+<b>LinkChain</b> breaks joints, except for the root joint, of several degrees
+of freedom into 1 degree of freedom link. Sometimes, joints are more
+convenient. This is a helper class that helps to iterate over a
+<b>LinkChain</b> on the basis of joints. Suppose <b>linkChain</b> is a
+<b>LinkChain</b>, following code demonstrates how to iterate over
+joints.\n\n
+\code
+IterJoint iter(linkChain);
+iter.Begin(false);	// The first pivot starts at (0,0,0). To start from linkChain.parentMatrix, use iter.Begin(true).
+do
+{
+	Point3 pivot_of_this_joint = iter.Pivot();
+	Point3 pivot_of_next_joint = iter.DistalEnd();
+	...
+} while (iter.Next());
+\endcode  */
+class IterJoint : public MaxHeapOperators
+{
 public:
-	struct JointAxes {
+	struct JointAxes : public MaxHeapOperators {
 		char& operator[](int i) { return mAxes[i]; }
 		char mAxes[3];
 	};
-	enum JointType {
+	enum JointType
+	{
 		SlidingJoint,
 		RotationalJoint
 	};
 
 	IterJoint(LinkChain& lc)
-		: mLinkChain(lc)
-		, mSkipSlide(false)
-	{}
-	void		InitJointAngles();
-	void		SetSkipSliding(bool skip) { mSkipSlide = skip; }
-	void		Begin(bool in_world);
+		: mLinkChain(lc) , mSkipSlide(false)
+	{
+		// Empty ctor
+	}
+	
+	/*! \brief Set all joint angles to the respective initial values. */
+	CoreExport	void			InitJointAngles();
+	
+	/*! \remarks If a solver overrides "<b>bool
+	IKSolver::UseSlidingJoint()</b>" to return false, the IK system
+	will not include sliding joints in the <b>LinkChain</b> passed
+	to the solver. If the <b>LinkChain</b> may include sliding
+	joint, this method informs the iterator to skip, or not to
+	skip, the sliding joint. It should be called before
+	<b>Begin().</b> */
+	void			SetSkipSliding(bool skip) { mSkipSlide = skip; }
+	
+	/*! \remarks Use <b>Begin()</b> to begin the iteration. The argument tells
+	whether the pivot of the first joint starts at (0,0,0), if "in_world" is
+	false, or at <b>LinkChain::parentMatrix</b> of the <b>LinkChain</b> that
+	iterator works on. */
+	CoreExport	void			Begin(bool in_world);
 
-	JointType	GetJointType() const;
-	int			DofCount() const { return mBegin==-1 ? 3: mEnd-mBegin; }
-	JointAxes	GetJointAxes() const;
-	const Matrix3& ProximalFrame() const { return mMat0; }
-	const Matrix3& DistalFrame() const { return mMat; }
-	Point3		Pivot() const { return mMat0.GetTrans(); }
-	Point3		DistalEnd() const { return mMat.GetTrans(); }
-	void		SetJointAngles(const Point3&);
-    Point3		GetJointAngles() const;
+	/*! \remarks Whether this joint is rotational or sliding. */
+	CoreExport	JointType		GetJointType() const;
 
-	bool		Next();
+	/*! \remarks The degrees of freedom of this joint and the axes
+	of each degrees of freedom. JointAxes is string of chars. For
+	3-dof joint of order XYZ, for example, the JointAxes would be
+	"xyz". For 2-dof XZ joint, it would be "_xz". Leading
+	underscores are used to fill up the string to 3 chars long. */
+	int				DofCount() const { return mBegin == -1 ? 3: mEnd - mBegin; }
+
+	/*! \remarks Please refer to <b>DofCount()</b> for full explanation. */
+	CoreExport	JointAxes		GetJointAxes() const;
+
+	/*! \remarks The proximal frame is the starting reference
+	frame that this joint is aligned with. The distal frame is to
+	be aligned with the proximal frame of the next joint.\n\n
+	<b>Pivot()</b> is the position of the proximal frame, and
+	<b>DistalEnd()</b> is the position of the distal frame. The
+	distance between is the length of the bone. */
+	const Matrix3&	ProximalFrame() const { return mMat0; }
+
+	/*! \remarks Please refer to <b>ProximalFrame()</b> for full
+	explanation. */
+	const Matrix3&	DistalFrame() const { return mMat; }
+
+	/*! \remarks Please refer to <b>ProximalFrame()</b> for full
+	explanation. */
+	Point3			Pivot() const { return mMat0.GetTrans(); }
+	
+	/*! \remarks Please refer to <b>ProximalFrame()</b> for full
+	explanation. */
+	Point3			DistalEnd() const { return mMat.GetTrans(); }
+
+	/*! \remarks Set and get joint angles. angles.x, angles.y, angles.z,
+	correspond to the joint angles with regard to x-, y-, and z-axis. If the
+	joint does not contain y-axis, for example, angles.y is not significant. */
+	CoreExport	void			SetJointAngles(const Point3&);
+
+    /*! \remarks Please refer to <b>SetJointAngles()</b> for full explanation. */
+    CoreExport	Point3			GetJointAngles() const;
+
+	/*! \remarks Use Next() to move to the next joint, until it returns
+	false.\n\n
+	  */
+	CoreExport	bool			Next();
 
 protected:
-	void		SkipSliding();
-
+	CoreExport	void			SkipSliding();
+	
 private:
+	// Unimplemented assignment operator
+	IterJoint& operator=(const IterJoint& );
 	Matrix3		mMat0;
 	Matrix3		mMat;
 	LinkChain&	mLinkChain;
@@ -318,364 +666,157 @@ private:
 
 // IK Goals:
 //
+/*! \sa  : Class BaseInterface\n\n
+class IIKGoal : public BaseInterface\n\n
+
+\par Description:
+<b>This class is only available in release 5 or later.</b>  This is the
+interface class that various types of IK goal will derive from. The unique
+interface id will specify what type of goal this interface provides.\n\n
+ */
 class IIKGoal : public BaseInterface {
 public:
+	/*! \remarks Returns a pointer of type BaseInterface for the interface
+	IIKGoal
+	\param id - Input id = kGoalID(<b>0x53937e2, 0x2be92941) 
+    \returns Interface_ID kGoalID(0x53937e2, 0x2be92941)\n\n
+	  */
 	BaseInterface* GetInterface(Interface_ID id) { if (id == kGoalID) return this; else return BaseInterface::GetInterface(id); }
+	/*! \remarks Returns, Interface_ID kGoalID(0x53937e2, 0x2be92941)\n\n
+	  */
 	Interface_ID	GetID() { return kGoalID; }
+	/*! \remarks Indicates to the function-published system that this
+	interface wants to be released automatically upon disuse.\n\n
+	  */
 	LifetimeType	LifetimeControl() { return wantsRelease; }
-	void			ReleaseInterface() { delete this; }
+	/*! \remarks Manually release this interface. */
+	CoreExport void	ReleaseInterface();
+	/*! \remarks Delete the interface. However, <b>IT IS HEAVILY ADVISED</b>
+	that one must <b>FIRST RELEASE</b> the interface <b>BEFORE</b> delete is
+	called. */
 	virtual			~IIKGoal() {}
 };
 
+/*! \sa  : <a href="class_i_k_sys_1_1_i_i_k_goal.html">Class IIKGoal</a>\n\n
+class IHIIKGoal: public IIKGoal\n\n
+
+\par Description:
+<b>This class is only available in release 5 or later.</b>  This is an
+interface to a specific type of IK goal, the HI IK goal. The interface id is
+given the constant <b>kHIIKGoalID</b>.\n\n
+The plugin solver that declares its goal type, with
+<b>IKSolver::ExpectGoal()</b>, as <b>kHIIKGoalID</b> should expect this type of
+goal from <b>LinkChain::GetIKGoal()</b>. To get the interface pointer, one
+can\n\n
+<b>IHIIKGoal *ikgoal =
+(IHIIKGoal*)linkChain-\>GetIKGoal()-\>GetInterface(kHIIKGoalID);</b>\n\n
+    */
 class IHIIKGoal: public IIKGoal {
 public:
 	// Due to BaseInterface
 	BaseInterface* GetInterface(Interface_ID id) { if (id == kHIIKGoalID) return this; else return IIKGoal::GetInterface(id); }
 	Interface_ID GetID() { return kHIIKGoalID; }
 
+	/*! \remarks UseVHTarget() tells whether the swivel angle is determined
+	(or computed) by a point in space to that the solver plane is supposed to
+	pass, or is simply provided by a number literally. If it is true, the point
+	is obtained from VHTarget(). Otherwise, the angle is obtained from
+	SwivelAngle(). */
 	virtual bool		UseVHTarget() const =0;
+	/*! \remarks See explanation in UseVHTarget. */
 	virtual float	 	SwivelAngle() const =0;
+	/*! \remarks See explanation in UseVHTarget. */
 	virtual const Point3& VHTarget() const =0;
+	/*! \remarks Whether the swivel angle is interpreted in the space in which
+	the start joint lies, or in the space of the goal. */
 	virtual SAParentSpace SwivelAngleParent() const =0;
+	/*! \remarks The normal of the solver plane at the preferred pose,
+	represented in the parent space of the root joint. It serves as the zero
+	reference for the swivel angle. */
 	virtual const Point3& ChainNormal() const =0;
+	/*! \remarks Returns the (IK) system provided default for the Zero Plane
+	Map. */
 	virtual const ZeroPlaneMap* DefaultZeroMap() const =0;
+	/*! \remarks The goal for the end effector. */
 	virtual Matrix3& Goal() =0;
 };
 
 
+/*! \sa  : <a href="class_i_k_sys_1_1_i_i_k_goal.html">Class IIKGoal</a>\n\n
+class ISplineIKGoal: public IIKGoal\n\n
+<b>This class is only available in release 5 or later.</b>  This is an
+interface to a specific type of IK goal, the spline IK goal. The interface id
+is given the constant <b>kSplineIKGoalID</b>.\n\n
+ */
 class ISplineIKGoal: public IIKGoal {
 public:
 	// Due to BaseInterface
 	BaseInterface* GetInterface(Interface_ID id) { if (id == kSplineIKGoalID) return this; else return IIKGoal::GetInterface(id); }
 	Interface_ID GetID() { return kSplineIKGoalID; }
 
+	/*!  */
 	virtual float				StartParam()					const = 0;
 	virtual float				EndParam()						const = 0;
 	//watje
+	/*! \remarks Returns the position of a point on a spline or NURBS curve given
+	its global u-value. The point can be computed in the local or the world space
+	of the curve, represented by the second BOOL argument. The third BOOL argument
+	determines if we should really recompute the curve or use the cached data.\n\n
+	  */
 	virtual Point3				SplinePosAt(float, BOOL, BOOL = FALSE)		const = 0;
+	/*! \remarks Similar to the above: returns the tangent at a point on a spline
+	or NURBS curve given its global u-value. The point can be computed in the local
+	or the world space of the curve, represented by the second BOOL argument.\n\n
+	  */
 	virtual Point3				SplineTangentAt(float, BOOL)	const = 0;
+	/*! \remarks Obtained from IHIIKGoal. I don't think we are currently using
+	it for the SPlineIK.\n\n
+	  */
 	virtual const Matrix3&		Goal()							const = 0;
+	/*! \remarks Grabs the Goal node.\n\n
+	  */
 	virtual INode*				GetGoalNode()					const = 0;
+	/*! \remarks Returns a pointer IIKChainControl.\n\n
+	  */
 	virtual IIKChainControl*	GetChainControl()					  = 0;
+	/*! \remarks Compute the length of the spline which the IKchain conforms
+	to.\n\n
+	  */
 	virtual float				GetSplineLength()				const = 0;
+	/*! \remarks Get the angle of the Start Twist Manipulator\n\n
+	  */
 	virtual float				TwistHStartAngle()				const = 0;
+	/*! \remarks Get the angle of the End Twist Manipulator\n\n
+	  */
 	virtual float				TwistHEndAngle()				const = 0;
+	/*! \remarks Get the Start Joint node of the IK Chain\n\n
+	  */
 	virtual INode*				StartJoint()					const =	0;
+	/*! \remarks Get the End Joint node of the IK Chain\n\n
+	  */
 	virtual INode*				EndJoint()						const =	0;
+	/*! \remarks Returns a ZeroPlaneMap.\n\n
+	  */
 	virtual const ZeroPlaneMap* DefaultZeroMap()				const =	0;
+	/*! \remarks Returns TRUE/FALSE as to whether curve is open or closed. */
 	virtual BOOL				IsClosed()						const = 0;
 	virtual const Matrix3&		TwistParent()					const = 0;
 };
 
-  // Inlines:
-  // ------------------------------------------------
-  inline void RootLink::SetActive(unsigned i, bool s)
-  {
-	unsigned mask = 1 << i;
-	if (s) flags |= mask;
-	else flags &= ~mask;
-  }
+//! \brief Extension to ISplineIKGoal, the interface of a spline IK goal object.
 
-  inline void RootLink::SetLLimited(unsigned i, bool s)
-  {
-	unsigned mask = 1 << (3 + i);
-	if (s) flags |= mask;
-	else flags &= ~mask;
-  }
-	
-  inline void RootLink::SetULimited(unsigned i, bool s)
-  {
-	unsigned mask = 1 << (6 + i);
-	if (s) flags |= mask;
-	else flags &= ~mask;
-  }
+//! Interface ISplineIKGoal2 allows access to the data of a spline IK goal for 
+//! one solve.  It extends interface ISplineIKGoal
+// Supported by class SplineIKGoal
+class ISplineIKGoal2: public ISplineIKGoal {
+public:
+	Interface_ID GetID() { return IID_SPLINE_IKGOAL2; }
 
-  inline Matrix3& RootLink::RotateByAxis(Matrix3& mat, unsigned i) const
-  {
-	switch (i) {
-	case 0: mat.PreRotateX(rotXYZ[0]); return mat;
-	case 1: mat.PreRotateY(rotXYZ[1]); return mat;
-	case 2: mat.PreRotateZ(rotXYZ[2]); return mat;
-	default: return mat;
-	}
-  }
+	//! \brief Get the solve time of the IK goal 
+	//! \return - the time at which the IK is being solved
+	virtual const TimeValue&	GetSolveTime()	const = 0;
+};
 
-  inline Matrix3& RootLink::ApplyLinkMatrix(Matrix3& mat, bool include_rot) const
-  {
-	if (include_rot) {
-	  RotateByAxis(mat, 2);
-	  RotateByAxis(mat, 1);
-	  RotateByAxis(mat, 0);
-	}
-	mat = rigidExtend * mat;
-	return mat;
-  }
-
-  inline Matrix3 RootLink::LinkMatrix(bool include_rot) const
-  {
-	Matrix3 mat(TRUE);
-	return ApplyLinkMatrix(mat, include_rot);
-  }
-
-  inline void Link::SetRigidExtend(const Matrix3& mat)
-  {
-	if (mat.IsIdentity()) {
-	  if (rigidExtend) {
-		delete rigidExtend;
-		rigidExtend = NULL;
-	  }
-	} else {
-	  if (rigidExtend) *rigidExtend = mat;
-	  else rigidExtend = new Matrix3(mat);
-	}
-  }
-
-  inline Matrix3 Link::DofMatrix() const
-  {
-	switch (dofAxis) {
-	case TransX:
-	case TransY:
-	case TransZ:
-	  {
-		Point3 p(0.0f,0.0f,0.0f);
-		p[dofAxis] = dofValue;
-		return TransMatrix(p);
-	  }
-	case RotX:
-	  return RotateXMatrix(dofValue);
-	case RotY:
-	  return RotateYMatrix(dofValue);
-	case RotZ:
-	  return RotateZMatrix(dofValue);
-	default:
-	  return Matrix3(1);
-	}
-  }
-
-  inline Matrix3& Link::DofMatrix(Matrix3& mat) const
-  {
-	switch (dofAxis) {
-	case TransX:
-	case TransY:
-	case TransZ:
-	  {
-		Point3 p(0.0f,0.0f,0.0f);
-		p[dofAxis] = dofValue;
-		mat.PreTranslate(p);
-	  }
-	  return mat;
-	case RotX:
-	  mat.PreRotateX(dofValue);	return mat;
-	case RotY:
-	  mat.PreRotateY(dofValue);	return mat;
-	case RotZ:
-	  mat.PreRotateZ(dofValue);	return mat;
-	default:
-	  return mat;
-	}
-  }
-
-  inline Matrix3 Link::LinkMatrix(bool include_dof) const
-  {
-	Matrix3 ret;
-	if (include_dof) {
-	  ret = DofMatrix();
-	  ApplyLinkMatrix(ret, false);
-	} else {
-	  ret = rigidExtend ? *rigidExtend : Matrix3(1);
-	}
-	return ret;
-  }
-
-  inline Matrix3& Link::ApplyLinkMatrix(Matrix3& mat, bool include_dof) const
-  // premultiply mat
-  {
-	if (include_dof) DofMatrix(mat);
-	if (rigidExtend) mat = *rigidExtend * mat;
-	return mat;
-  }
-
-  inline int LinkChain::PreBone(unsigned i) const
-  // return number < i. Returning -1 means that the previous bone is the root
-  // link.
-  {
-	for (int j = i - 1; j >= 0; --j)
-	  if (!links[j].ZeroLength()) break;
-	return j;
-  }
-
-  inline unsigned LinkChain::Bone(unsigned i) const
-  // return number >= i.
-  {
-	for (size_t j = i; j < linkCount; ++j)
-	  if (!links[j].ZeroLength()) break;
-	return j;
-  }
-
-  inline void LinkChain::SetLinkCount(unsigned lc)
-  {
-	delete links;
-	linkCount = lc;
-	links = new Link[linkCount];
-  }
-
-  inline void LinkChain::ReleaseIKGoal() {
-	  if (ikGoal) {
-		  ikGoal->ReleaseInterface();
-		  ikGoal = NULL;
-	  }
-  }
-
-inline IterJoint::JointType DofType(Link::DofAxis axis)
-{
-	return axis < Link::RotX ? IterJoint::SlidingJoint : IterJoint::RotationalJoint;
-}
-
-inline void IterJoint::InitJointAngles()
-{
-	mLinkChain.rootLink.rotXYZ = mLinkChain.rootLink.initXYZ;
-	for (size_t i = 0, n = mLinkChain.LinkCount(); i < n; ++i) {
-		Link& link = mLinkChain.LinkOf(i);
-		link.dofValue = link.initValue;
-	}
-}
-
-inline void IterJoint::SkipSliding()
-//
-// Pre-condition: mNext == mEnd
-//
-{
-	DbgAssert(mNext >= 0);
-	while ((unsigned)mNext < mLinkChain.LinkCount()) {
-		Link& link = mLinkChain.LinkOf(mNext);
-		if (DofType(link.dofAxis) == RotationalJoint) {
-			break;
-		} else {
-			link.ApplyLinkMatrix(mMat, true);
-			++mNext;
-		}
-	}	
-}
-
-inline void IterJoint::Begin(bool in_world)
-{
-	if (in_world) {
-		mMat0 = mLinkChain.parentMatrix;
-	} else {
-		mMat0.IdentityMatrix();
-	}
-
-	mMat = mMat0;
-	mLinkChain.rootLink.ApplyLinkMatrix(mMat, true);
-	mBegin = -1;
-	mNext = mEnd = 0;
-	if (mSkipSlide) SkipSliding();
-}
-
-inline IterJoint::JointType IterJoint::GetJointType() const
-{
-	return mBegin == -1
-		? RotationalJoint
-		: DofType(mLinkChain.LinkOf(mBegin).dofAxis);
-}
-
-inline IterJoint::JointAxes IterJoint::GetJointAxes() const
-{
-	JointAxes ret;
-	if (mBegin == -1) {
-		ret[0] = 'x';
-		ret[1] = 'y';
-		ret[2] = 'z';
-	} else {
-		for (int i = 2, j = mBegin; j < mEnd; ++j, --i) {
-			int axis = mLinkChain.LinkOf(j).dofAxis;
-			if (axis >= 3) axis -= 3;
-			ret[i] = 'x' + axis;
-		}
-		while (i >= 0) {
-			ret[i] = '_';
-			--i;
-		}
-	}
-	return ret;
-}
-
-inline Point3 IterJoint::GetJointAngles() const
-{
-	if (mBegin == -1) {
-		// The root joint.
-		return mLinkChain.rootLink.rotXYZ;
-	} else {
-		DbgAssert(mBegin >= 0);
-		Point3 ret(0.0f, 0.0f, 0.0f);	
-		for (int i = mBegin; i < mEnd; ++i) {
-			Link& link = mLinkChain.LinkOf(i);
-			unsigned axis = link.dofAxis < 3 ? link.dofAxis : link.dofAxis - 3;
-			ret[(int)axis] = link.dofValue;
-		}
-		return ret;
-	}
-}
-
-inline void IterJoint::SetJointAngles(const Point3& a)
-{
-	if (mBegin == -1) {
-		// The root joint.
-		//
-		mLinkChain.rootLink.rotXYZ = a;
-		mMat = mMat0;
-		mLinkChain.rootLink.ApplyLinkMatrix(mMat, true);
-	} else {
-		DbgAssert(mBegin >= 0);
-		for (int i = mBegin; i < mEnd; ++i) {
-			Link& link = mLinkChain.LinkOf(i);
-			unsigned axis = link.dofAxis < 3 ? link.dofAxis : link.dofAxis - 3;
-			link.dofValue = a[axis];
-			if (i < mEnd - 1) {
-				link.DofMatrix(mMat);
-			} else {
-				link.ApplyLinkMatrix(mMat, true);
-			}
-		}
-	}
-	for (int i = mEnd; i < mNext; ++i) {
-		Link& link = mLinkChain.LinkOf(i);
-		link.ApplyLinkMatrix(mMat, true);
-	}
-}
-
-inline bool IterJoint::Next()
-{
-	mBegin = mNext;
-	DbgAssert(mBegin >= 0);
-	if ((unsigned)mBegin >= mLinkChain.LinkCount()) {
-		mEnd = mNext;
-		return false;
-	}
-
-	mMat0 = mMat;
-	JointType jt = DofType(mLinkChain.LinkOf(mBegin).dofAxis);
-	mEnd = mBegin;
-	DbgAssert(mEnd >= 0);
-	while ((unsigned)mEnd < mLinkChain.LinkCount()) {
-		Link& link = mLinkChain.LinkOf(mEnd);
-		if (DofType(link.dofAxis) != jt)
-			break;
-		link.DofMatrix(mMat);
-		++mEnd;
-		if (!link.NullLink()) {
-			link.ApplyLinkMatrix(mMat, false);
-			break;
-		}
-	}
-	DbgAssert(mEnd - mBegin <= 3);
-	mNext = mEnd;
-	if (mSkipSlide) {
-		DbgAssert(jt == RotationalJoint);
-		SkipSliding();
-	}
-	return true;
-}
+CoreExport IterJoint::JointType DofType(Link::DofAxis axis); 
 
 }; // namespace IKSys
-#endif __IKHierarchy__H

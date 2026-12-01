@@ -11,12 +11,10 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPVIEWITEM_H_
-#define _IPVIEWITEM_H_
-
-#include "Max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../object.h"
 
 PFExport Object* GetPFObject(Object* obj);
 // interface ID
@@ -29,6 +27,8 @@ enum {  kActionImageWidth=22, kActionImageHeight=22 }; // in pixels
 class IPViewItem : public FPMixinInterface
 {
 public:
+	// the AppData sub-chunk id where the comment string is stored
+	static const DWORD PViewItemCommentsChunk = 0x354b7085;
 
 	// function IDs
 	enum {	kNumPViewParamBlocks,
@@ -92,6 +92,14 @@ public:
     */
 	virtual bool HasCustomPViewIcons() { return false; }
 
+    /*! \fn bool HasTransparentPViewIcons() const { return false; }
+    *  \brief Defines whether the custom icons in Particle View have alpha channels. It is not possible
+	    for any specific PFlow action/operator/test to have some icons with alpha, and some without.
+		If the method returns true, then the PFlow action/operator/test has to implement all PViewIcon
+		related methods below and return a 32-bit HBITMAP with alpha channel.
+    */
+	virtual bool HasTransparentPViewIcons() const { return false; }
+
     /*! \fn HBITMAP GetActivePViewIcon() { return NULL; }  
     *  \brief Implement if you want your operator/test to be shown with a custom icon in ParticleView. For operator/test when in active state. 
     */
@@ -111,6 +119,14 @@ public:
     *  \brief Implement if you want your operator/test to be shown with a custom icon in ParticleView. For test when in "always false" state. 
     */
 	virtual HBITMAP GetFalsePViewIcon() { return NULL; } 
+
+    /*! \fn bool ShowColorSwatch() const { return false; } 
+    *  \brief An operator may have a color swatch UI (color circle on the right side) if it can be used to display particles in viewport.
+	    The method is used for the case when the color swatch is variable: visibility of the swatch depends on the parameters of
+		the operator. The typical case is 'mP Shape' operator where the particle collision shape is used for debugging purposes only. 
+	    The operators Display, Display Script, Display Data don't implement this method since they always show their color swatch.
+    */
+	virtual bool ShowColorSwatch() const { return false; }
 
     /*! \fn PFExport int GetNumInstances() const;
     *  \brief Used to track instanced actions. An action may have several instances, which PView shows in italic font.
@@ -133,15 +149,15 @@ public:
     */
 	PFExport bool HasComments(INode* itemNode) const;
 
-    /*! \fn PFExport TSTR GetComments(INode* itemNode) const;
+    /*! \fn PFExport MSTR GetComments(INode* itemNode) const;
     *  \brief See HasComments().
     */
-	PFExport TSTR GetComments(INode* itemNode) const;
+	PFExport const MCHAR* GetComments(INode* itemNode) const;
 
-    /*! \fn PFExport void SetComments(INode* itemNode, TSTR comments);
+    /*! \fn PFExport void SetComments(INode* itemNode, const MCHAR* comments);
     *  \brief See HasComments().
     */
-	PFExport void SetComments(INode* itemNode, TSTR comments);
+	PFExport void SetComments(INode* itemNode, const MCHAR* comments);
 
     /*! \fn PFExport void EditComments(INode* itemNode, HWND parentWnd, long x, long y);
     *  \brief See HasComments().
@@ -153,10 +169,10 @@ public:
     */
 	PFExport LRESULT CALLBACK commentsProc( HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam );
 
-    /*! \fn virtual bool HasDynamicName(TSTR& nameSuffix) { return false; }
+    /*! \fn virtual bool HasDynamicName(MSTR& nameSuffix) { return false; }
     *  \brief For dynamic names support; if the action has a dynamic name then it supplies the name suffix
 	*/
-	virtual bool HasDynamicName(TSTR& nameSuffix) { return false; }
+	virtual bool HasDynamicName(MSTR& nameSuffix) { UNUSED_PARAM(nameSuffix); return false; }
 	
     /*! \fn PFExport static int GetWireExtension(INode* node, int& wireHeight);
     *  \brief To read/modify the length/height of the wire nub extended from an emitter, or an action list, or a test.
@@ -182,6 +198,10 @@ private:
 	HWND hWnd(INode* itemNode);
 	void erase(HWND hWnd);
 
+private:
+	static void UpdateAppDataLoadProc(Animatable *anim, const Class_ID& cid, SClass_ID sid, ILoad* iload, Tab<DWORD> &subIDs);
+	static bool bAppDataLoadCallbackRegistered;
+
 protected:
 	Tab<IParamMap2*> m_paramMaps;
 	int m_numInstances;
@@ -198,4 +218,3 @@ inline IPViewItem* PViewItemInterface(INode* node) {
 };
 
 
-#endif // _IPVIEWITEM_H_

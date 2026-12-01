@@ -13,12 +13,13 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _PARTICLECHANNELMASK_H_
-#define _PARTICLECHANNELMASK_H_
-
-#include "Max.h"
+#pragma once
 
 #include "PFExport.h"
+#include <WTypes.h>
+#include "../MaxHeap.h"
+// forward declarations
+class Interface_ID;
 
 // all generic particle channel listed (implemented by max)
 enum PCU_genericChannelIndex {
@@ -82,7 +83,7 @@ enum PCU_channelIndex {
 	PCU_Lifespan=		1<<25	// lifespan of a particle
 };
 
-class ParticleChannelMask 
+class ParticleChannelMask: public MaxHeapOperators 
 {
 public:
 
@@ -163,12 +164,12 @@ public:
       /*! \fn  PFExport bool AddChannel(Interface_ID& channel);
       *  \brief See PFExport void SetReadChannels()
       */
-	PFExport bool AddChannel(Interface_ID& channel);
+	PFExport bool AddChannel(const Interface_ID& channel);
 
       /*! \fn  PFExport bool RemoveChannel(Interface_ID& channel);
       *  \brief See PFExport void SetReadChannels()
       */
-	PFExport bool RemoveChannel(Interface_ID& channel);
+	PFExport bool RemoveChannel(const Interface_ID& channel);
 
       /*! \fn  PFExport const int GetNumChannels() const; // standard read/write and custom together 
       *  \brief get channels methods
@@ -183,7 +184,7 @@ public:
       /*! \fn  PFExport const bool HasChannel(Interface_ID& channel) const;
       *  \brief has channels methods. Returns true if the channel is present
       */
-	PFExport const bool HasChannel(Interface_ID& channel) const;
+	PFExport const bool HasChannel(const Interface_ID& channel) const;
 
       /*! \fn  PFExport const bool HasReadChannels(DWORD channelsFlag) const;
       *  \brief returns true if all readChannels are present
@@ -208,8 +209,8 @@ public:
 private:
 	// conversion between channel index and standard channel Class_ID
 		// returns PCU_Undefined if the channel isn't standard particle channel
-	PFExport static const PCU_channelIndex InterfaceID2readIndex(Interface_ID& id);
-	PFExport static const PCU_channelIndex InterfaceID2writeIndex(Interface_ID& id);
+	PFExport static const PCU_channelIndex InterfaceID2readIndex(const Interface_ID& id);
+	PFExport static const PCU_channelIndex InterfaceID2writeIndex(const Interface_ID& id);
 		// returns false if not a valid index
 	PFExport static const Interface_ID readIndex2InterfaceID(PCU_channelIndex index);
 	PFExport static const Interface_ID writeIndex2InterfaceID(PCU_channelIndex index);
@@ -250,4 +251,3 @@ protected:
 	const static ParticleChannelMask kNull; // empty mask
 };
 
-#endif // _PARTICLECHANNELMASK_H_

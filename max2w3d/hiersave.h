@@ -93,7 +93,7 @@ public:
 					INode *						root,
 					TimeValue					time,
 					Progress_Meter_Class &	treemeter,
-					char *						hname,
+					const char *						hname,
 					int							fixup_type = MATRIX_FIXUP_NONE,
 					HierarchySaveClass *		fixuptree = NULL);
 
@@ -101,7 +101,7 @@ public:
 					INodeListClass *			rootlist,
 					TimeValue					time,
 					Progress_Meter_Class &	treemeter,
-					char *						hname,
+					const char *						hname,
 					int							fixup_type = MATRIX_FIXUP_NONE,
 					HierarchySaveClass *		fixuptree = NULL,
 					const Matrix3 &			origin_offset = Matrix3(1));

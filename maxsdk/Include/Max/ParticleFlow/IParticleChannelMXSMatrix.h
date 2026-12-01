@@ -12,8 +12,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELMXSMATRIX_H_
-#define _IPARTICLECHANNELMXSMATRIX_H_
+#pragma once
 
 #include "IParticleChannelMatrix3.h"
 
@@ -26,4 +25,3 @@
 #define GetParticleChannelMXSMatrixWInterface(obj) ((IParticleChannelMatrix3W*)obj->GetInterface(PARTICLECHANNELMXSMATRIXW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELMXSMATRIX_H_

@@ -14,14 +14,12 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPFACTIONLISTPOOL_H_
-#define _IPFACTIONLISTPOOL_H_
-
-#include "Max.h"
-#include "notify.h"
-
+#pragma once
 
 #include "PFExport.h"
+#include "../notify.h"
+#include "../ifnpub.h"
+
 
 // interface ID
 #define PFACTIONLISTPOOL_INTERFACE Interface_ID(0x74f93d09, 0x1eb34500)
@@ -116,4 +114,3 @@ PFExport IPFActionListPool* GetPFActionListPool();
 
 /*@}*/
 
-#endif // _IPFACTIONLISTPOOL_H_

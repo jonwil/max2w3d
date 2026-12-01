@@ -141,62 +141,58 @@ public:
 		};
 
 		GameMtl(BOOL loading = FALSE);
-		~GameMtl(void);
+		~GameMtl(void) override;
 		
-		Class_ID				ClassID();
-		SClass_ID			SuperClassID();
+		Class_ID				ClassID() override;
+		SClass_ID			SuperClassID() override;
 
 		// From Animatable
-		void					GetClassName(TSTR& s);  
-		void					DeleteThis()													{ delete this; }
-		int					NumSubs();
-		Animatable *		SubAnim(int i);
-		TSTR					SubAnimName(int i);
+		void					GetClassName(MSTR& s, bool localized = true) const override;
+		void					DeleteThis() override { delete this; }
+		int					NumSubs() override;
+		Animatable *		SubAnim(int i) override;
+		MSTR					SubAnimName(int i, bool localized) override;
 
 		// References
-		int					NumRefs()														{ return REF_COUNT; }
-		RefTargetHandle	Clone(RemapDir &remap = NoRemap());
-		RefResult			NotifyRefChanged(Interval changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message);
-		void					SetReference(int i, RefTargetHandle rtarg);	
-		RefTargetHandle	GetReference(int i);
+		int					NumRefs() override { return REF_COUNT; }
+		RefTargetHandle	Clone(RemapDir &remap) override;
+		RefResult			NotifyRefChanged(const Interval& changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message, BOOL propagate) override;
+		void					SetReference(int i, RefTargetHandle rtarg) override;
+		RefTargetHandle	GetReference(int i) override;
 
 		// From MtlBase and Mtl
-		void					SetAmbient(Color c, TimeValue t)							{ Set_Ambient(0,t,c); }		
-		void					SetDiffuse(Color c, TimeValue t)							{ Set_Diffuse(0,t,c); }		
-		void					SetSpecular(Color c, TimeValue t)						{ Set_Specular(0,t,c); }
-		void					SetShininess(float v, TimeValue t)						{ Set_Shininess(0,t,v); }				
-		Color					GetAmbient(int mtlNum=0, BOOL backFace=FALSE)		{ return Get_Ambient(0,0); }
-		Color					GetDiffuse(int mtlNum=0, BOOL backFace=FALSE)		{ return Get_Diffuse(0,0); }
-		Color					GetSpecular(int mtlNum=0, BOOL backFace=FALSE)		{ return Get_Specular(0,0); }
-		float					GetXParency(int mtlNum=0, BOOL backFace=FALSE)		{ return 0.0f; }
-		float					GetShininess(int mtlNum=0, BOOL backFace=FALSE)		{ return Get_Shininess(0,0); }
-		float					GetShinStr(int mtlNum=0, BOOL backFace=FALSE)		{ return 1.0f; }
-		void					Reset(void);
-		void					Update(TimeValue t, Interval& validr);
-		Interval				Validity(TimeValue t);
+		void					SetAmbient(Color c, TimeValue t) override { Set_Ambient(0,t,c); }
+		void					SetDiffuse(Color c, TimeValue t) override { Set_Diffuse(0,t,c); }
+		void					SetSpecular(Color c, TimeValue t) override { Set_Specular(0,t,c); }
+		void					SetShininess(float v, TimeValue t) override { Set_Shininess(0,t,v); }
+		Color					GetAmbient(int mtlNum=0, BOOL backFace=FALSE) override { return Get_Ambient(0,0); }
+		Color					GetDiffuse(int mtlNum=0, BOOL backFace=FALSE) override { return Get_Diffuse(0,0); }
+		Color					GetSpecular(int mtlNum=0, BOOL backFace=FALSE) override { return Get_Specular(0,0); }
+		float					GetXParency(int mtlNum=0, BOOL backFace=FALSE) override { return 0.0f; }
+		float					GetShininess(int mtlNum=0, BOOL backFace=FALSE) override { return Get_Shininess(0,0); }
+		float					GetShinStr(int mtlNum=0, BOOL backFace=FALSE) override { return 1.0f; }
+		void					Reset(void) override;
+		void					Update(TimeValue t, Interval& validr) override;
+		Interval				Validity(TimeValue t) override;
 		
-		int					NumSubTexmaps(void);
-		void					SetSubTexmap(int i, Texmap * m);
-		Texmap *				GetSubTexmap(int i);
+		int					NumSubTexmaps(void) override;
+		void					SetSubTexmap(int i, Texmap * m) override;
+		Texmap *				GetSubTexmap(int i) override;
 
-		float					EvalDisplacement(ShadeContext& sc);
-		Interval				DisplacementValidity(TimeValue t);
+		float					EvalDisplacement(ShadeContext& sc) override;
+		Interval				DisplacementValidity(TimeValue t) override;
 		
 		// Rendering
-		void					Shade(ShadeContext& sc);
-		ULONG					Requirements(int subMtlNum);
+		void					Shade(ShadeContext& sc) override;
+		ULONG					Requirements(int subMtlNum) override;
 		//ULONG					LocalRequirements(int subMtlNum);
 
 		// Material editor
-#if defined W3D_GMAXDEV
-		void					SetParamDlg(GMaxMtlDlg * pd)								{ MaterialDialog = pd; }
-#else
 		void					SetParamDlg(GameMtlDlg * pd)								{ MaterialDialog = pd; }
-#endif
 		ParamDlg*			CreateParamDlg(HWND hwMtlEdit, IMtlParams *imp);
 		// IO stuff
-		IOResult				Save(ISave* iSave);
-		IOResult				Load(ILoad* iLoad);
+		IOResult				Save(ISave* iSave) override;
+		IOResult				Load(ILoad* iLoad) override;
 
 		// Accessors...
 		void					Set_Flag(ULONG f, ULONG val)								{ if (val) Flags|=f;	else Flags &= ~f; }
@@ -345,11 +341,7 @@ private:
 		int					SortLevel;
 
 		Interval				Ivalid;				// Valid interval		
-#if defined W3D_GMAXDEV
-		GMaxMtlDlg *		MaterialDialog;	// Dialog
-#else
 		GameMtlDlg *		MaterialDialog;	// Dialog
-#endif
 		ULONG					Flags;				// Flags		
 		int					RollScroll;			// Rollup scroll position
 		int					CurPage[W3dMaterialClass::MAX_PASSES];		// which page was last open for each pass
@@ -379,20 +371,6 @@ private:
 		friend class GameMtlDlg;
 		friend class GameMtlPostLoad;
 };
-#if defined W3D_GMAXDEV
-GameMtl*	CreateNewGameMtl();
-const ActionTableId kGameMtlActions = 0x7ea7bca5;
-const ActionContextId kGameMtlContext = 0x7ea7bca5; 
-#define NumElements(array) (sizeof(array) / sizeof(array[0]))
-class GameMtlActionCB : public ActionCallback {
-	public:
-		GameMtl*		game_mtl;
-		GameMtlActionCB(GameMtl *var_mtl) { game_mtl = var_mtl; }
-		~GameMtlActionCB(){delete game_mtl;}
-		BOOL GameMtlActionCB::IsEnabled(int cmdID) { return TRUE;}
-		BOOL	ExecuteAction(int id); 
-};
-#endif
 
 Mtl * CreateGameMtl();
 

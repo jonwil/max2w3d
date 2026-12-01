@@ -11,36 +11,38 @@
  *>	Copyright (c) 2000, All Rights Reserved.
  **********************************************************************/
 
-#ifndef __SCENETRAVERSE__
-#define __SCENETRAVERSE__
+#pragma once
 
+#include "maxheap.h"
 #include "maxtypes.h"
+#include "baseinterface.h"
+
+// forward declarations
+class NodeIterator;
+class ViewExp;
+class INode;
 
 #define SCENETRAVERSAL_INTERFACE Interface_ID(0x35380d8c, 0x48e54b8c)
 
-class NodeIterator;
-class ViewExp;
-
 // An interface for controlling the display traversal of the scene
-class ISceneTraversal : public BaseInterface {
-	public:
-
-	typedef enum {
-		kDisplay = 0,
-		kHitTest = 1,
-	} IteratorContext;
-
-      virtual NodeIterator *GetIterator(ViewExp* vpt, IteratorContext context) = 0;
-	};
-
-class NodeIterator
+class ISceneTraversal : public BaseInterface
 {
 public:
-	virtual void DeleteThis() {delete this;}
+
+	enum IteratorContext
+	{
+		kDisplay = 0,
+		kHitTest = 1
+	};
+
+	virtual NodeIterator *GetIterator(ViewExp* vpt, IteratorContext context) = 0;
+};
+
+class NodeIterator: public MaxHeapOperators
+{
+public:
+	virtual ~NodeIterator() {;}
+	virtual void DeleteThis()=0;	// used to implement { delete this; }
 	virtual void Reset() = 0;
 	virtual INode *next() = 0;
 };
-
-
-
-#endif //__SCENETRAVERSE__

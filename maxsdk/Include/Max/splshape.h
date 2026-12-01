@@ -1,24 +1,25 @@
-/**********************************************************************
- *<
-	FILE: splshape.h
+//**************************************************************************/
+// Copyright (c) 1998-2006 Autodesk, Inc.
+// All rights reserved.
+// 
+//  Use of this software is subject to the terms of the Autodesk license 
+//  agreement provided at the time of installation or download, or which 
+//  otherwise accompanies this software in either electronic or hard copy form.
+//**************************************************************************/
+// FILE:        splshape.h
+// DESCRIPTION: Defines a Spline Object Class
+// AUTHOR:      Tom Hudson
+// HISTORY:     created 23 February 1995
+//**************************************************************************/
 
-	DESCRIPTION:  Defines a Spline Object Class
+#pragma once
 
-	CREATED BY: Tom Hudson
-
-	HISTORY: created 23 February 1995
-
- *>	Copyright (c) 1995, All Rights Reserved.
- **********************************************************************/
-
-#ifndef __SPLSHAPE_H__ 
-
-#define __SPLSHAPE_H__
-
-#include "Max.h"
+#include "maxheap.h"
 #include "shape.h"
 #include "istdplug.h"
 #include "sbmtlapi.h"
+#include "objmode.h"
+#include "MouseCursors.h"
 
 extern CoreExport Class_ID  splineShapeClassID; 
 
@@ -47,8 +48,7 @@ extern HINSTANCE hInstance;
 
 // References
 // NOTE: Reference 0 is the ShapeObject's rendering parameter block!
-#define SHAPEOBJPBLOCK 0	// ShapeObject's parameter block
-#define ES_MASTER_CONTROL_REF SHAPE_OBJ_NUM_REFS
+#define ES_POINT_CTRL_CONTAINER_REF SHAPE_OBJ_NUM_REFS
 #define ES_VERT_BASE_REF (SHAPE_OBJ_NUM_REFS + 1)
 
 // These are values for selLevel.
@@ -82,7 +82,7 @@ extern HINSTANCE hInstance;
 
 
 // General-purpose shape point table -- Maintains point table for each of n polygons
-class SplineShapePointTab {
+class SplineShapePointTab: public MaxHeapOperators {
 	public:
 		int polys;
 		int *pUsed;	// Tells whether polygon is affected
@@ -100,7 +100,7 @@ class SplineShapePointTab {
 		IOResult Load(ILoad *iload);
 	};
 
-class SplineShapeVertexDelta {
+class SplineShapeVertexDelta: public MaxHeapOperators {
 	public:
 		SplineShapePointTab dtab;
 
@@ -123,64 +123,64 @@ class SplineShapeVertexDelta {
 		IOResult Load(ILoad *iload);
 	};
 
-class NamedVertSelSetList {
+class NamedVertSelSetList: public MaxHeapOperators {
 	public:
 		Tab<ShapeVSel*> sets;
-		Tab<TSTR*>	   names;
+		Tab<MSTR*>	   names;
 
 		CoreExport ~NamedVertSelSetList();
 		ShapeVSel &operator[](int i) {return *sets[i];}
 		int Count() {return sets.Count();}
-		CoreExport void AppendSet(ShapeVSel &nset,TSTR &name);
-		CoreExport BOOL DeleteSet(TSTR &name);
+		CoreExport void AppendSet(ShapeVSel &nset,MSTR &name);
+		CoreExport BOOL DeleteSet(MSTR &name);
 		CoreExport void DeleteSet(int i);
 		CoreExport IOResult Load(ILoad *iload);
 		CoreExport IOResult Save(ISave *isave);
 		CoreExport void SetSize(BezierShape& shape);
 		CoreExport NamedVertSelSetList& operator=(NamedVertSelSetList& from);
 		CoreExport void DeleteSetElements(ShapeVSel &set,int m=1);
-		CoreExport int FindSet(TSTR &name);
-		CoreExport BOOL RenameSet(TSTR &oldName, TSTR &newName);
+		CoreExport int FindSet(MSTR &name);
+		CoreExport BOOL RenameSet(MSTR &oldName, MSTR &newName);
 	};
 
-class NamedSegSelSetList {
+class NamedSegSelSetList: public MaxHeapOperators {
 	public:
 		Tab<ShapeSSel*> sets;
-		Tab<TSTR*>	   names;
+		Tab<MSTR*>	   names;
 
 		CoreExport ~NamedSegSelSetList();
 		ShapeSSel &operator[](int i) {return *sets[i];}
 		int Count() {return sets.Count();}
-		CoreExport void AppendSet(ShapeSSel &nset,TSTR &name);
-		CoreExport BOOL DeleteSet(TSTR &name);
+		CoreExport void AppendSet(ShapeSSel &nset,MSTR &name);
+		CoreExport BOOL DeleteSet(MSTR &name);
 		CoreExport void DeleteSet(int i);
 		CoreExport IOResult Load(ILoad *iload);
 		CoreExport IOResult Save(ISave *isave);
 		CoreExport void SetSize(BezierShape& shape);
 		CoreExport NamedSegSelSetList& operator=(NamedSegSelSetList& from);
 		CoreExport void DeleteSetElements(ShapeSSel &set,int m=1);
-		CoreExport int FindSet(TSTR &name);
-		CoreExport BOOL RenameSet(TSTR &oldName, TSTR &newName);
+		CoreExport int FindSet(MSTR &name);
+		CoreExport BOOL RenameSet(MSTR &oldName, MSTR &newName);
 	};
 
-class NamedPolySelSetList {
+class NamedPolySelSetList: public MaxHeapOperators {
 	public:
 		Tab<ShapePSel*> sets;
-		Tab<TSTR*>	   names;
+		Tab<MSTR*>	   names;
 
 		CoreExport ~NamedPolySelSetList();
 		ShapePSel &operator[](int i) {return *sets[i];}
 		int Count() {return sets.Count();}
-		CoreExport void AppendSet(ShapePSel &nset,TSTR &name);
-		CoreExport BOOL DeleteSet(TSTR &name);
+		CoreExport void AppendSet(ShapePSel &nset,MSTR &name);
+		CoreExport BOOL DeleteSet(MSTR &name);
 		CoreExport void DeleteSet(int i);
 		CoreExport IOResult Load(ILoad *iload);
 		CoreExport IOResult Save(ISave *isave);
 		CoreExport void SetSize(BezierShape& shape);
 		CoreExport NamedPolySelSetList& operator=(NamedPolySelSetList& from);
 		CoreExport void DeleteSetElements(ShapePSel &set,int m=1);
-		CoreExport int FindSet(TSTR &name);
-		CoreExport BOOL RenameSet(TSTR &oldName, TSTR &newName);
+		CoreExport int FindSet(MSTR &name);
+		CoreExport BOOL RenameSet(MSTR &oldName, MSTR &newName);
 	};
 
 // Named selection set list types for SplineShape
@@ -188,13 +188,13 @@ class NamedPolySelSetList {
 #define NS_SS_SEG 1
 #define NS_SS_POLY 2
 
-class SSNamedSelSetList {
+class SSNamedSelSetList: public MaxHeapOperators {
 	public:
 		int type;
 		void *ptr;
 		SSNamedSelSetList(int type, void *ptr) {this->type=type; this->ptr=ptr;}
 		CoreExport int Count();
-		CoreExport TSTR* Names(int i);
+		CoreExport MSTR* Names(int i);
 	};
 
 class SingleRefMakerSplineNode;
@@ -202,17 +202,25 @@ class SingleRefMakerSplineMtl;
 
 class IntersectPt;	// Internal class
 
+#pragma warning(push)
+#pragma warning(disable:4239)
+
+/*! \sa  Class ShapeObject, Class BezierShape, ~{ Shapes and Splines }~.\n\n
+\par Description:
+Defines a spline object class. The <b>SplineShape</b> is the object that flows
+down the 3ds Max geometry pipeline. This class is a container for the
+<b>BezierShape shape</b>. All methods of this class are implemented by the
+system.\n\n
+Spline Shape plug-ins use a Super Class ID of <b>SHAPE_CLASS_ID</b>.
+\par Data Members:
+<b>BezierShape shape;</b>\n\n
+The shapes of this SplineShape.  */
 class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelectData, ISubMtlAPI, AttachMatDlgUser {
 	friend INT_PTR CALLBACK SplineGenDlgProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam );
-			// WIN64 Cleanup: Shuler
 	friend INT_PTR CALLBACK SplineSelectDlgProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam );
-			// WIN64 Cleanup: Shuler
 	friend INT_PTR CALLBACK SplineOpsDlgProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam );
-		// WIN64 Cleanup: Shuler
 	friend INT_PTR CALLBACK SplineSurfDlgProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam );
-		// WIN64 Cleanup: Shuler
 	friend INT_PTR CALLBACK SelectByDlgProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam );
-		// WIN64 Cleanup: Shuler
 	friend class SSXFormProc;
 	friend class SSOutlineCMode;
 	friend class SSFilletCMode;
@@ -242,12 +250,12 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 	friend class SSTrimMouseProc;
 	friend class SSExtendMouseProc;
 	friend class SplineShapeRestore;
-	friend class SSRightMenu;
 	friend class SSMBackspaceUser;
 	friend class SSIBackspaceUser;
 	friend class SSPickSplineAttach;
 	friend class SSAttachHitByName;
 	friend class SplineShapeClassDesc;
+	friend class SplineModSubModSelectionProcessor;
 //watje
 	friend class SSBindMouseProc;
 	friend class SSBindCMode;
@@ -321,7 +329,7 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		Interval geomValid;
 		Interval topoValid;
 		Interval selectValid;
-		DWORD_PTR validBits; // for the remaining constant channels
+		ChannelMask validBits; // for the remaining constant channels
 		void CopyValidity(SplineShape *fromOb, ChannelMask channels);
 
 		// Remembered info
@@ -366,9 +374,13 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		BOOL tangentCopied;
 		Point3 copiedTangent;
 
+		// This method is called by a selection process in response to mouse double-click events to help select the current sub-object (vertex, segment, spline)
+		void DoubleClickSelect(HitRecord *hitRec);
+
 	protected:
+		CoreExport virtual bool IsRequiresLegacyDisplayMode() const;
 		//  inherited virtual methods for Reference-management
-		CoreExport RefResult NotifyRefChanged(Interval changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message );
+		CoreExport RefResult NotifyRefChanged(const Interval& changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message, BOOL propagate );
 		// Special flag -- If TRUE, overrides for vertex tick display
 		BOOL drawTicks;
 		BOOL generalUIDisplayed;
@@ -395,14 +407,16 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		NamedSegSelSetList sselSet;
 		NamedPolySelSetList pselSet;		
 
-		MasterPointControl	*masterCont;		// Master track controller
+		PointControllerContainer* pointCtrlContainer; // Point Controller Container track
 		Tab<Control*> cont;
 
+		/*! \remarks Constructor. Initialize the member variables. */
 		CoreExport SplineShape();
 		CoreExport SplineShape(SplineShape &from);
 
 		CoreExport void SplineShapeInit();	// Constructor helper
 
+		/*! \remarks Destructor. */
 		CoreExport ~SplineShape();
 
 		CoreExport SplineShape &operator=(SplineShape &from);
@@ -420,7 +434,11 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport virtual void Snap(TimeValue t, INode* inode, SnapInfo *snap, IPoint2 *p, ViewExp *vpt);
 		CoreExport virtual int Display(TimeValue t, INode* inode, ViewExp *vpt, int flags);
 		CoreExport virtual CreateMouseCallBack* GetCreateMouseCallBack();
-		CoreExport virtual RefTargetHandle Clone(RemapDir& remap = NoRemap());
+		CoreExport virtual RefTargetHandle Clone(RemapDir& remap);
+		CoreExport virtual bool UpdatePerNodeItems(const MaxSDK::Graphics::UpdateDisplayContext& updateDisplayContext,
+			MaxSDK::Graphics::UpdateNodeContext& nodeContext, MaxSDK::Graphics::IRenderItemContainer& targetRenderItemContainer);
+
+
 		// Gizmo versions:
 		CoreExport int Display(TimeValue t, INode* inode, ViewExp *vpt, int flags, ModContext *mc);
 		CoreExport void GetWorldBoundBox (TimeValue t, INode * inode, ViewExp* vp, Box3& box, ModContext *mc);
@@ -455,21 +473,20 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport ObjectState Eval(TimeValue time);
 		CoreExport Interval ObjectValidity(TimeValue t);
 		CoreExport void MaybeEnlargeViewportRect(GraphicsWindow *gw, Rect &rect);
-		CoreExport virtual void InitNodeName(TSTR& s);
+		CoreExport virtual void InitNodeName(MSTR& s);
 
 		// Named selection set support:
 		BOOL SupportsNamedSubSels() {return TRUE;}
-		CoreExport void ActivateSubSelSet(TSTR &setName);
-		CoreExport void NewSetFromCurSel(TSTR &setName);
-		CoreExport void RemoveSubSelSet(TSTR &setName);
+		CoreExport void ActivateSubSelSet(MSTR &setName);
+		CoreExport void NewSetFromCurSel(MSTR &setName);
+		CoreExport void RemoveSubSelSet(MSTR &setName);
 		CoreExport void SetupNamedSelDropDown();
 		CoreExport int NumNamedSelSets();
-		CoreExport TSTR GetNamedSelSetName(int i);
-		CoreExport void SetNamedSelSetName(int i,TSTR &newName);
-		CoreExport void NewSetByOperator(TSTR &newName,Tab<int> &sets,int op);
-		CoreExport BOOL GetUniqueSetName(TSTR &name);
+		CoreExport MSTR GetNamedSelSetName(int i);
+		CoreExport void SetNamedSelSetName(int i,MSTR &newName);
+		CoreExport void NewSetByOperator(MSTR &newName,Tab<int> &sets,int op);
+		CoreExport BOOL GetUniqueSetName(MSTR &name);
 		CoreExport INT_PTR SelectNamedSet();
-			// WIN64 Cleanup: Shuler
 		CoreExport void NSCopy();
 		CoreExport void NSPaste();
 		CoreExport SSNamedSelSetList GetSelSet();
@@ -495,7 +512,7 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 
 		CoreExport int CanConvertToType(Class_ID obtype);
 		CoreExport Object* ConvertToType(TimeValue t, Class_ID obtype);
-		CoreExport void GetCollapseTypes(Tab<Class_ID> &clist,Tab<TSTR*> &nlist);
+		CoreExport void GetCollapseTypes(Tab<Class_ID> &clist,Tab<MSTR*> &nlist);
 
 
 		CoreExport void FreeChannels(ChannelMask chan);
@@ -506,11 +523,10 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport DWORD GetSubselState();
 
 		// From ShapeObject
-		CoreExport ObjectHandle CreateTriObjRep(TimeValue t);  // for rendering, also for deformation		
 		CoreExport void GetWorldBoundBox(TimeValue t, INode *inode, ViewExp* vpt, Box3& box );
 		CoreExport void GetLocalBoundBox(TimeValue t, INode *inode, ViewExp* vpt, Box3& box );
 		CoreExport int NumberOfVertices(TimeValue t, int curve);
-		CoreExport int NumberOfCurves();
+		CoreExport int NumberOfCurves(TimeValue t);
 		CoreExport BOOL CurveClosed(TimeValue t, int curve);
 		CoreExport Point3 InterpCurve3D(TimeValue t, int curve, float param, int ptype=PARAM_SIMPLE);
 		CoreExport Point3 TangentCurve3D(TimeValue t, int curve, float param, int ptype=PARAM_SIMPLE);
@@ -526,25 +542,27 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport int MakeCap(TimeValue t, MeshCapInfo &capInfo, int capType);
 		CoreExport int MakeCap(TimeValue t, PatchCapInfo &capInfo);
 
+		/*! \remarks Returns the BezierShape data member maintained by this
+		class. */
 		BezierShape& GetShape() { return shape; }
 
 		// Animatable methods
 
-		void DeleteThis() { delete this; }
+		CoreExport void DeleteThis();
 		void FreeCaches() { shape.InvalidateGeomCache(); }
 		virtual Class_ID ClassID() { return splineShapeClassID; }
-		CoreExport virtual void GetClassName(TSTR& s);
+		CoreExport virtual void GetClassName(MSTR& s, bool localized = true) const override;
 
         using ShapeObject::GetInterface;
 		CoreExport void* GetInterface(ULONG id);
 
 		// This is the name that will appear in the history browser.
-		CoreExport virtual TCHAR *GetObjectName();
+		CoreExport virtual const MCHAR *GetObjectName(bool localized = true) const override;
 
 		// Controller stuff for animatable points
 		CoreExport int NumSubs();
 		CoreExport Animatable* SubAnim(int i);
-		CoreExport TSTR SubAnimName(int i);
+		CoreExport MSTR SubAnimName(int i, bool localized = true) override;
 		CoreExport BOOL AssignController(Animatable *control,int subAnim);
 		int SubNumToRefNum(int subNum) {return subNum;}
 		CoreExport BOOL SelectSubAnim(int subNum);
@@ -554,13 +572,15 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport int RemapRefOnLoad(int iref);
 		CoreExport int NumRefs();
 		CoreExport RefTargetHandle GetReference(int i);
-		CoreExport void SetReference(int i, RefTargetHandle rtarg);
+protected:
+		CoreExport virtual void SetReference(int i, RefTargetHandle rtarg);
+public:
 		CoreExport void CreateContArray();
 		CoreExport void SynchContArray();
 		CoreExport void AllocContArray(int count);
 		CoreExport void ReplaceContArray(Tab<Control *> &nc);
 		CoreExport void InsertPointConts(int index, int count);
-		CoreExport void DeletePointConts(BitArray &set);
+		CoreExport void DeletePointConts(const BitArray &set);
 		CoreExport void ReversePointConts(int index, int count, BOOL keepFirst);
 		CoreExport void NullPointConts(int index, int count);
 		CoreExport void NullPolyPointConts(int poly);
@@ -578,7 +598,6 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport int GetSubobjectLevel();
 		CoreExport void SetSubobjectLevel(int level);
 		CoreExport void ActivateSubobjSel(int level, XFormModes& modes );
-		int NeedUseSubselButton() { return 0; }
 		CoreExport void SelectSubComponent( HitRecord *hitRec, BOOL selected, BOOL all, BOOL invert );
 		CoreExport void ClearSelection(int level);		
 		CoreExport void SelectAll(int level);
@@ -618,9 +637,11 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport void StartCreateLineMode();
 		CoreExport BOOL StartCreateLine(BezierShape **shape);
 		CoreExport void EndCreateLine();
-		CoreExport void StartCrossSectionMode();
-		CoreExport void StartCrossSection();
-		CoreExport void EndCrossSection(BOOL acceptUndo);
+
+
+		CoreExport void StartCrossSectionMode();			//!< \brief this has the same effect as pressing the Cross Section button in the Spline's Geometry rollout
+		CoreExport void StartCrossSection();				//!< \brief should be used before a sequence of calls to DoCrossSection()
+		CoreExport void EndCrossSection(BOOL acceptUndo);	//!< \brief should be used after a sequence of calls to DoCrossSection()
 		CoreExport BOOL BooleanStartUp();
 		CoreExport void StartBooleanMode();
 		CoreExport void DoBoolean(int poly2);
@@ -635,6 +656,10 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport void SetCondenseMat(BOOL sw);
 
 		CoreExport int DoAttach(INode *node, bool & canUndo);
+
+		/*! creates a cross section of the current selected spline or segement 
+			with the given spline(s). This can be called multiple times in sequence, 
+			once for each section in the cross section. */
 		CoreExport void DoCrossSection(Tab<int> &splineIndices);
 		CoreExport void DoVertBreak();
 		CoreExport void DoVertWeld();
@@ -654,9 +679,8 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport void SetMirrorOperation(int type) { mirrorType = type; }
 		CoreExport int GetBoolOperation() { return boolType; }
 		CoreExport int GetMirrorOperation() { return mirrorType; }
-		CoreExport int GetBoolCursorID();
+		CoreExport UI::MouseCursors::ECursors GetBoolCursorID();
 		CoreExport int GetBoolMirrString(UINT_PTR type);
-			// WIN64 Cleanup: Shuler
 		CoreExport void SetBooleanButton();
 		CoreExport void SetMirrorButton();
 		CoreExport void ChangeSelVerts(int type);
@@ -674,6 +698,7 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 
 		CoreExport void SplineShapeClone( SplineShape *source );
 
+		/*! this simply performs a linear search through the given list, returning the index of the given point */
 		CoreExport int GetPointIndex(const Tab<Point3> &vertList, const Point3 &point) const;
 
 		// The following methods do the job and update controllers, named selections, etc.
@@ -696,13 +721,14 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 
 		// Store current topology in the BezierShape
 		CoreExport void RecordTopologyTags();
-
+		CoreExport void RecordTopology();
 		// Re-match named selection sets, etc. with changed topology (Call RecordTopologyTags
 		// before making the changes to the shape, then call this)
 		//bindTrackingOptions  0 =  no update
 		//bindTrackingOptions  1 =  update based on geometry
 		//bindTrackingOptions  2 =  update based on selection
 		CoreExport void ResolveTopoChanges(BezierShape *shape = NULL, int bindTrackingOptions = 1);
+		CoreExport void FixupControllerTopo(SplineShape *ss);
 
 		CoreExport void RefreshSelType();
 		CoreExport void UpdateSelectDisplay();
@@ -763,24 +789,73 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 //2-1-99 watje
 		CoreExport void DoVertFuse();
 		
-		// CAL-02/27/03: copy/paste tangent. (FID #827)
-		CoreExport void StartCopyTangentMode();
-		CoreExport void StartPasteTangentMode();
-		CoreExport void StartPasteTangent();
-		CoreExport void EndPasteTangent();
+		CoreExport void StartCopyTangentMode();		//!< this has the same effect as pressing the Copy button in the "Tangent" section of the Spline UI, when in Vertex sub-object mode
+		CoreExport void StartPasteTangentMode();	//!< this has the same effect as pressing the Paste button in the "Tangent" section of the Spline UI, when in Vertex sub-object mode
+		CoreExport void StartPasteTangent();		//!< should be used before a call to PasteTangent()
+		CoreExport void EndPasteTangent();			//!< should be used following a call to PasteTangent()
 
-		CoreExport BOOL CopyTangent(int poly, int vert);
-		CoreExport BOOL PasteTangent(int poly, int vert);
+		CoreExport BOOL CopyTangent(int poly, int vert);	//!< copy the given tangent
+		CoreExport BOOL PasteTangent(int poly, int vert);	//!< paste the given tangent. This should be preceeded by a call to StartPasteTangent() and followed by EndPasteTangent()
 
 		// spline select and operations interfaces, JBW 2/1/99
 		CoreExport void StartCommandMode(splineCommandMode mode);
 		CoreExport void ButtonOp(splineButtonOp opcode);
 // LAM: added 9/3/00
 	// UI controls access
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method allows you to get the edit spline parameters from the
+		command panel. Currently not in use.
+		\par Parameters:
+		<b>splineUIParam uiCode</b>\n\n
+		This enum is currently empty.\n\n
+		<b>int \&ret</b>\n\n
+		The returned value.
+		\par Default Implementation:
+		<b>{ }</b> */
 		CoreExport void GetUIParam (splineUIParam uiCode, int & ret);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method allows you to set the edit spline parameters from the
+		command panel. Currently not in use.
+		\par Parameters:
+		<b>splineUIParam uiCode</b>\n\n
+		This enum is currently empty.\n\n
+		<b>int val</b>\n\n
+		The value to set.
+		\par Default Implementation:
+		<b>{ }</b> */
 		CoreExport void SetUIParam (splineUIParam uiCode, int val);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method allows you to get the edit spline parameters from the
+		command panel. Currently not in use.
+		\par Parameters:
+		<b>splineUIParam uiCode</b>\n\n
+		This enum is currently empty.\n\n
+		<b>float \&ret</b>\n\n
+		The returned value.
+		\par Default Implementation:
+		<b>{ }</b> */
 		CoreExport void GetUIParam (splineUIParam uiCode, float & ret);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method allows you to set the edit spline parameters from the
+		command panel. Currently not in use.
+		\par Parameters:
+		<b>splineUIParam uiCode</b>\n\n
+		This enum is currently empty.\n\n
+		<b>float val</b>\n\n
+		The value to set.
+		\par Default Implementation:
+		<b>{ }</b> */
 		CoreExport void SetUIParam (splineUIParam uiCode, float val);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method will return TRUE if the SplineShape object or Edit Spline
+		modifier is active in the command panel.
+		\par Default Implementation:
+		<b>{ return (ip \&\& (editObj==this)) ? TRUE : FALSE; }</b> */
 		bool Editing () { return (ip && (editObj==this)) ? TRUE : FALSE; }
 
 		CoreExport DWORD GetSelLevel();
@@ -791,7 +866,27 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport BitArray GetSegmentSel();
 		CoreExport BitArray GetSplineSel();
 
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method operates in vertex level only, and sets the vertex
+		selection set based on the segments that are selected. Any vertex which
+		is part of a selected segment will be selected.
+		\par Parameters:
+		<b>BOOL interactive</b>\n\n
+		If set to FALSE, an Undo object is not created and the method does not
+		initiate a redraw. */
 		CoreExport void SelectBySegment(BOOL interactive = TRUE);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method operates in vertex and segment level only, and sets the
+		vertex or segment selection set based on the splines that are selected.
+		If in vertex mode, any vertex which is part of a selected spline will
+		be selected. If in segment mode, any segment whcich is part of a
+		selected spline will be selected.
+		\par Parameters:
+		<b>BOOL interactive</b>\n\n
+		If set to FALSE, an Undo object is not created and the method does not
+		initiate a redraw. */
 		CoreExport void SelectBySpline(BOOL interactive = TRUE);
 
 		CoreExport void SetVertSel(BitArray &set, ISplineSelect *imod, TimeValue t);
@@ -824,8 +919,6 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport void UpdateEdgeDists( );
 		CoreExport void UpdateVertexWeights();
 
-		CoreExport Point3 VertexNormal( int vIndex ); 
-
 		// Enpoint Auto Connect controls
 		CoreExport static void InitSplineShapeAutoConnectControls();
 		CoreExport static void SetUseEndPointAutoConnect(UINT i);
@@ -835,6 +928,9 @@ class SplineShape : public ShapeObject, ISplineOps, ISplineSelect, ISplineSelect
 		CoreExport static void SetEndPointAutoWeldThreshold(float f);
 		CoreExport static float GetEndPointAutoWeldThreshold();
 	};				
+
+#pragma warning(pop)
+
 
 class SSPickSplineAttach : 
 		public PickModeCallback,
@@ -856,7 +952,7 @@ class SSPickSplineAttach :
 		
 		PickNodeCallback *GetFilter() {return this;}
 
-		BOOL RightClick(IObjParam *ip,ViewExp *vpt)	{return TRUE;}
+		BOOL RightClick(IObjParam* ip,ViewExp* vpt)	{ UNUSED_PARAM(ip); UNUSED_PARAM(vpt); return TRUE;}
 	};
 
 class SSOutlineTransformer : public Transformer {
@@ -1095,14 +1191,14 @@ class SSSegRefineMouseProc : public MouseCallBack {
 		BOOL AnyHits( ViewExp *vpt ) { return vpt->NumSubObjHits(); }		
 
 	public:
-		SSSegRefineMouseProc(SplineShape* spl, IObjParam *i) { ss=spl; ip=i; }
+		SSSegRefineMouseProc(SplineShape* spl, IObjParam *i) : type(REFINE_VERT) { ss=spl; ip=i; }
 		int proc( 
 			HWND hwnd, 
 			int msg, 
 			int point, 
 			int flags, 
 			IPoint2 m );
-		void SetType(int type) { this->type = type; }
+		void SetType(int t) { type = t; }
 	};
 
 class SSSegRefineCMode : public CommandMode {
@@ -1114,7 +1210,7 @@ class SSSegRefineCMode : public CommandMode {
 
 	public:
 		SSSegRefineCMode(SplineShape* spl, IObjParam *i) :
-			fgProc(spl), eproc(spl,i) {ss=spl;}
+			fgProc(spl), eproc(spl,i), type(REFINE_VERT) {ss=spl;}
 
 		int Class() { return MODIFY_COMMAND; }
 		int ID() { return CID_SEGREFINE; }
@@ -1123,7 +1219,7 @@ class SSSegRefineCMode : public CommandMode {
 		BOOL ChangeFG( CommandMode *oldMode ) { return oldMode->ChangeFGProc() != &fgProc; }
 		void EnterMode();
 		void ExitMode();
-		void SetType(int type) { this->type = type; eproc.SetType(type); }
+		void SetType(int t) { type = t; eproc.SetType(t); }
 	};
 
 /*-------------------------------------------------------------------*/
@@ -1226,13 +1322,8 @@ class SSVertInsertMouseProc : public MouseCallBack {
 		BOOL InsertWhere(ViewExp *vpt, IPoint2 *p, BezierShape **shapeOut, int *polyOut,int *segOut, int *vertOut, INode **nodeOut);
 	public:
 		SSVertInsertMouseProc(SplineShape* spl, IObjParam *i) { ss=spl; ip=i; }
-		int proc( 
-			HWND hwnd, 
-			int msg, 
-			int point, 
-			int flags, 
-			IPoint2 m );
-		int override(int mode) { return CLICK_DOWN_POINT; }
+		int proc( HWND hwnd, int msg, int point, int flags, IPoint2 m );
+		int override(int mode) { UNUSED_PARAM(mode);  return CLICK_DOWN_POINT; }
 	};
 
 class SSVertInsertCMode : public CommandMode {
@@ -1269,13 +1360,8 @@ class SSCreateLineMouseProc : public MouseCallBack {
 		BOOL InsertWhere(ViewExp *vpt, IPoint2 *p, BezierShape **shapeOut, int *polyOut, int *vertOut, INode **nodeOut);
 	public:
 		SSCreateLineMouseProc(SplineShape* spl, IObjParam *i) { ss=spl; ip=i; }
-		int proc( 
-			HWND hwnd, 
-			int msg, 
-			int point, 
-			int flags, 
-			IPoint2 m );
-		int override(int mode) { return CLICK_DOWN_POINT; }
+		int proc( HWND hwnd, int msg, int point, int flags, IPoint2 m );
+		int override(int mode) { UNUSED_PARAM(mode); return CLICK_DOWN_POINT; }
 	};
 
 class SSCreateLineCMode : public CommandMode {
@@ -1320,13 +1406,8 @@ class SSCrossSectionMouseProc : public MouseCallBack {
 
 	public:
 		SSCrossSectionMouseProc(SplineShape* spl, IObjParam *i) { ss=spl; ip=i; }
-		int proc(
-			HWND hwnd, 
-			int msg, 
-			int point, 
-			int flags, 
-			IPoint2 m );
-		int override(int mode) { return CLICK_DOWN_POINT; }
+		int proc( HWND hwnd, int msg, int point, int flags, IPoint2 m );
+		int override(int mode) { UNUSED_PARAM(mode);  return CLICK_DOWN_POINT; }
 	};
 
 class SSCrossSectionCMode : public CommandMode {
@@ -1368,7 +1449,7 @@ class SSBooleanMouseProc : public MouseCallBack {
 			int point, 
 			int flags, 
 			IPoint2 m );
-		int override(int mode) { return CLICK_DOWN_POINT; }
+		int override(int mode) { UNUSED_PARAM(mode); return CLICK_DOWN_POINT; }
 	};
 
 class SSBooleanCMode : public CommandMode {
@@ -1410,7 +1491,7 @@ class SSTrimMouseProc : public MouseCallBack {
 			int point, 
 			int flags, 
 			IPoint2 m );
-		int override(int mode) { return CLICK_DOWN_POINT; }
+		int override(int mode) { UNUSED_PARAM(mode); return CLICK_DOWN_POINT; }
 	};
 
 class SSTrimCMode : public CommandMode {
@@ -1452,7 +1533,7 @@ class SSExtendMouseProc : public MouseCallBack {
 			int point, 
 			int flags, 
 			IPoint2 m );
-		int override(int mode) { return CLICK_DOWN_POINT; }
+		int override(int mode) { UNUSED_PARAM(mode); return CLICK_DOWN_POINT; }
 	};
 
 class SSExtendCMode : public CommandMode {
@@ -1538,14 +1619,14 @@ class SSRefineConnectMouseProc : public MouseCallBack {
 		BOOL AnyHits( ViewExp *vpt ) { return vpt->NumSubObjHits(); }		
 
 	public:
-		SSRefineConnectMouseProc(SplineShape* spl, IObjParam *i) { ss=spl; ip=i; }
+		SSRefineConnectMouseProc(SplineShape* spl, IObjParam *i) : type(REFINE_VERT) { ss=spl; ip=i; }
 		int proc( 
 			HWND hwnd, 
 			int msg, 
 			int point, 
 			int flags, 
 			IPoint2 m );
-		void SetType(int type) { this->type = type; }
+		void SetType(int refineType) { type = refineType; }
 	};
 
 class SSRefineConnectCMode : public CommandMode {
@@ -1557,7 +1638,7 @@ class SSRefineConnectCMode : public CommandMode {
 
 	public:
 		SSRefineConnectCMode(SplineShape* spl, IObjParam *i) :
-			fgProc(spl), eproc(spl,i) {ss=spl;}
+			fgProc(spl), eproc(spl,i), type(REFINE_VERT) {ss=spl;}
 
 		int Class() { return MODIFY_COMMAND; }
 		int ID() { return CID_REFINECONNECT; }
@@ -1566,7 +1647,7 @@ class SSRefineConnectCMode : public CommandMode {
 		BOOL ChangeFG( CommandMode *oldMode ) { return oldMode->ChangeFGProc() != &fgProc; }
 		void EnterMode();
 		void ExitMode();
-		void SetType(int type) { this->type = type; eproc.SetType(type); }
+		void SetType(int t) { type = t; eproc.SetType(t); }
 	};
 
 /*-------------------------------------------------------------------*/
@@ -1656,36 +1737,26 @@ CoreExport int ApplyOffset(Interface *intf, INode *node, float amount);
 CoreExport int MeasureOffset(Interface *intf, INode *node, Point3 *point, float *result);
 
 
-#define  SRMSN_CLASS_ID 0xba40242
 class SingleRefMakerSplineNode : public SingleRefMaker{
 public:
 	HWND hwnd;
 	SplineShape *ss;
 	SingleRefMakerSplineNode() {hwnd = NULL; ss = NULL;}
-	~SingleRefMakerSplineNode() { 
-		theHold.Suspend();         
-		DeleteAllRefsFromMe(); 
-		theHold.Resume();
-	}
-	RefResult NotifyRefChanged( Interval changeInt,RefTargetHandle hTarget, 
-		PartID& partID, RefMessage message );
-	SClass_ID  SuperClassID() { return SRMSN_CLASS_ID; }
+	~SingleRefMakerSplineNode() { }
+	RefResult NotifyRefChanged( const Interval& changeInt,RefTargetHandle hTarget, 
+		PartID& partID, RefMessage message, BOOL propagate );
+	virtual void GetClassName(MSTR& s, bool localized = true) const override { UNUSED_PARAM(localized); s = _M("SingleRefMakerSplineNode"); } // From Animatable
 };
 
-#define  SRMSM_CLASS_ID 0x202b1fa9
 class SingleRefMakerSplineMtl : public SingleRefMaker{
-public:	
+public:
 	HWND hwnd;
 	SplineShape *ss;
 	SingleRefMakerSplineMtl() {hwnd = NULL; ss = NULL;}
-	~SingleRefMakerSplineMtl() { 
-		theHold.Suspend();         
-		DeleteAllRefsFromMe(); 
-		theHold.Resume();
-	}
-	RefResult NotifyRefChanged( Interval changeInt,RefTargetHandle hTarget, 
-		PartID& partID, RefMessage message );
-	SClass_ID  SuperClassID() { return SRMSM_CLASS_ID; }
+	~SingleRefMakerSplineMtl() { }
+	RefResult NotifyRefChanged( const Interval& changeInt,RefTargetHandle hTarget, 
+		PartID& partID, RefMessage message, BOOL propagate );
+	virtual void GetClassName(MSTR& s, bool localized = true) const override { UNUSED_PARAM(localized); s = _M("SingleRefMakerSplineMtl"); } // From Animatable
 };
 
 // Command ID for the dynamic spline quad menu entry
@@ -1694,4 +1765,27 @@ public:
 const DWORD kSplineActions = 0x34fe2c73;
 const DWORD kSplineActionsContext = 0x34fe2c73;
 
-#endif // __SPLSHAPE_H__
+// Command ID for the Select Similar command
+#define ID_SPLINE_SELECT_SIMILAR 4261
+
+const DWORD kSplineToolsActions = 0x2f121ff4;
+const DWORD kSplineToolsActionsContext = 0x5951127d;
+
+// Access to Spline closure prompting settings and overrides, used in the 3ds Max Line object (added in 3ds Max 2024.1)
+
+/*! \remarks Set the master override switch that allows spline editing to ignore the Auto-Weld switch and always prompt for closure.
+This is used in the 3ds Max Line object to preserve legacy behavior and always show the closure prompt, regardless of the
+state of the Auto Weld switch used in Editable and Edit Spline.\n\n
+\par Parameters:
+<b>bool option</b>\n\n
+When set to 'true', the master spline Auto-Weld switch is ignored and spline editing always displays
+a prompt to the user asking whether the spline should be closed when the knot being created is near
+the spline's starting knot.\n\n
+*/
+CoreExport void SetAlwaysShowSplineClosurePrompt(bool option);
+
+/*! \remarks Get the master override switch that allows spline editing to ignore the Auto-Weld switch
+and always prompt for closure.\n\n
+\return true if the override switch is set; false otherwise.
+*/
+CoreExport bool GetAlwaysShowSplineClosurePrompt();

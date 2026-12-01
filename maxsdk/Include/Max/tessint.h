@@ -11,8 +11,7 @@
  *>	Copyright (c) 1996, All Rights Reserved.
  **********************************************************************/
 
-#ifndef TESSINT_H
-#define TESSINT_H
+#pragma once
 
 #ifdef BLD_TESS
 #define TExport __declspec(dllexport)
@@ -20,61 +19,62 @@
 #define TExport __declspec(dllimport)
 #endif
 
-#include "max.h"
+#include "maxheap.h"
 #include "maxtess.h"
+#include "UVWMapper.h"
+#include "strbasic.h"
 
+// forward declarations
 class GmSurface;
+class View;
+class Mtl;
+class Mesh;
 
 // This class describes the parameters for a projective mapper.  They
 // are set when a UVW mapper modifer is applied.
 // SteveA 6/98: I moved the guts of this into "UVWMapper" in the mesh library.
-class UVWMapperDesc : public UVWMapper {
+class UVWMapperDesc : public UVWMapper
+{
 public:
-    int     channel;
+	int     channel;
 
-    UVWMapperDesc() {channel=0;}
-    UVWMapperDesc(int type, float utile, float vtile, float wtile,
-                  int uflip, int vflip, int wflip, int cap,
-                  const Matrix3 &tm,int channel);
-    UVWMapperDesc(UVWMapperDesc& m) : UVWMapper (m)
-        {
-            this->channel = m.channel;
-        }
+	UVWMapperDesc() {channel=0;}
+	UVWMapperDesc(int type, float utile, float vtile, float wtile,
+		int uflip, int vflip, int wflip, int cap,
+		const Matrix3 &tm,int channel);
+	UVWMapperDesc(UVWMapperDesc& m)
+		: UVWMapper (m)
+	{
+		this->channel = m.channel;
+	}
 
-    void ApplyMapper(Mesh* pMesh);
-    void InvalidateMapping(Mesh* pMesh);
-    IOResult Load(ILoad* iload);
-    IOResult Save(ISave* isave);
+	void ApplyMapper(Mesh* pMesh);
+	void InvalidateMapping(Mesh* pMesh);
+	IOResult Load(ILoad* iload);
+	IOResult Save(ISave* isave);
 };
 
-struct SurfTabEntry {
+struct SurfTabEntry: public MaxHeapOperators {
 	GmSurface *gmsurf;
-    UVWMapperDesc* mpChannel1Mapper;
-    UVWMapperDesc* mpChannel2Mapper;
+	UVWMapperDesc* mpChannel1Mapper;
+	UVWMapperDesc* mpChannel2Mapper;
 
-    SurfTabEntry() {
-        gmsurf = NULL;
-        mpChannel1Mapper = NULL;
-        mpChannel2Mapper = NULL;
-    }
+	SurfTabEntry() {
+		gmsurf = NULL;
+		mpChannel1Mapper = NULL;
+		mpChannel2Mapper = NULL;
+	}
 };
 
-typedef Tab<SurfTabEntry> SurfTab;
-
-
-typedef enum {
+enum SurfaceType
+{
 	BEZIER_PATCH,
 	GMSURFACE,
 	MAX_MESH,
 	MODEL_OP
-} SurfaceType;
+};
 
-TExport TCHAR* GapVersion(void);
+TExport MCHAR* GapVersion(void);
 TExport int GapTessellate(void *surf, SurfaceType type, Matrix3 *otm, Mesh *mesh,
 							TessApprox *tess, TessApprox *disp, 
 							View *view, Mtl* mtl, BOOL dumpMiFile, BOOL splitmesh);
-
-TExport int GapInit(void);     // this should never be used by user code
-TExport int GapShutdown(void); // this should never be used by user code
-
-#endif

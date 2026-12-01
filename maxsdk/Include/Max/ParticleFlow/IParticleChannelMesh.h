@@ -14,12 +14,12 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELMESH_H_
-#define _IPARTICLECHANNELMESH_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
+// forward declarations
+class Box3;
 
 // standard particle channel "Mesh"
 // interface ID
@@ -126,4 +126,3 @@ public:
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELMESHW_INTERFACE); }
 };
 
-#endif // _IPARTICLECHANNELMESH_H_

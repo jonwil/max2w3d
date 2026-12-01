@@ -10,15 +10,15 @@
 
  *>	Copyright (c) 2000, All Rights Reserved.
  **********************************************************************/
-#ifndef IDX9_VERTEXSHADER9_H
-#define IDX9_VERTEXSHADER9_H
+#pragma once
 
-#include <d3dx9.h>
+#include "maxheap.h"
+#include <d3d9.h>
 #include "IHardwareShader.h"
 
 #define DX9_VERTEX_SHADER_INTERFACE_ID Interface_ID(0x25065eae, 0x433c2537)
 
-struct DX9VSConstant
+struct DX9VSConstant: public MaxHeapOperators
 {
 	float a,b,c,d;
 	
@@ -147,4 +147,3 @@ public:
 	virtual void	EndTriangles(ID3D9GraphicsWindow *gw, GFX_ESCAPE_FN fn) = 0;
 };
 
-#endif

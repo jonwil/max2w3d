@@ -13,9 +13,8 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELPTV_H_
-#define _IPARTICLECHANNELPTV_H_
-
+#pragma once
+#include "../ifnpub.h"
 #include "PreciseTimeValue.h"
 
 // generic particle channel "PTV" : PreciseTimeValue
@@ -125,4 +124,3 @@ public:
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELPTVW_INTERFACE); }
 };
 
-#endif // _IPARTICLECHANNELPTV_H_

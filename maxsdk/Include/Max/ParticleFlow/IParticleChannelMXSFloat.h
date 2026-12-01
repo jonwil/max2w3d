@@ -12,8 +12,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELMXSFLOAT_H_
-#define _IPARTICLECHANNELMXSFLOAT_H_
+#pragma once
 
 #include "IParticleChannelFloat.h"
 
@@ -26,4 +25,3 @@
 #define GetParticleChannelMXSFloatWInterface(obj) ((IParticleChannelFloatW*)obj->GetInterface(PARTICLECHANNELMXSFLOATW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELMXSFLOAT_H_

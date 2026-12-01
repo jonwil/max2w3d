@@ -49,6 +49,7 @@
 #include "skindata.h"
 #include "modstack.h"
 #include "matrix3d.h"
+#include "wwstring.h"
 
 
 #define MAX_NODE_NAME_LEN 256		// max name size we can handle
@@ -255,7 +256,7 @@ bool Append_Lod_Character (char *meshname, int lod_level, INodeListClass *origin
 		{
 			// Name length is a worry here, because the name plus the number
 			// must be less than W3D_NAME_LEN (which is fairly small!).
-			int length = strlen(meshname);
+			int length = (int)strlen(meshname);
 			if ( (lod_level < 10)  && (length < W3D_NAME_LEN - 1) )
 			{
 				// Append a number corresponding to the LOD level to the mesh name.
@@ -292,7 +293,7 @@ void Create_Full_Path(char *full_path, const char *curr, const char *rel_path)
 {
 	// Copy current dir to full path. If it doesn't end with a slash, add one.
 	strcpy(full_path, curr);
-	int curr_len = strlen(curr);
+	int curr_len = (int)strlen(curr);
 	char *full_p = full_path + curr_len;	// Point at the terminating NULL
 	if (curr_len == 0 ||(*(full_p - 1) != '/' && *(full_p - 1) != '\\')) {
 		*full_p = '\\';
@@ -325,12 +326,12 @@ enum PathCharType {
 void Create_Relative_Path(char *rel_path,	const char *curr, const char *full_path)
 {
 	// Copy both constant strings and convert them to uppercase:
-	int curr_len = strlen(curr);
+	int curr_len = (int)strlen(curr);
 	char *up_curr = (char *)malloc(curr_len + 1);
 	strcpy(up_curr, curr);
 	_strupr(up_curr);
 
-	int full_len = strlen(full_path);
+	int full_len = (int)strlen(full_path);
 	char *up_full = (char *)malloc(full_len + 1);
 	strcpy(up_full, full_path);
 	_strupr(up_full);
@@ -501,7 +502,7 @@ bool Is_Damage_Root(INode *node)
 		return false;
 
 	// Is the node's name in the form "damage.*"?
-	char *name = node->GetName();
+	char *name = WWStringClass(node->GetName()).Peek_Buffer();
 	if (_strnicmp(name, "damage.", strlen("damage.")) != 0)
 		return false;
 
@@ -544,7 +545,7 @@ bool Is_Origin(INode * node)
 		return false;
 
 	// Is the node's name in the form "origin.*"?
-	char *name = node->GetName();
+	char *name = WWStringClass(node->GetName()).Peek_Buffer();
 	if (_strnicmp(name, "origin.", strlen("origin.")) != 0)
 		return false;
 
@@ -584,7 +585,7 @@ bool Is_Base_Origin(INode * node)
 	// "origin.0" (a numeric value evaluating to zero as scanned by sscanf
 	// which would include "origin.00" "origin.000", etc.).
 	bool is_base_origin = false;
-	char *name = node->GetName();
+	char *name = WWStringClass(node->GetName()).Peek_Buffer();
 	if (_stricmp(name, "origin.") == 0)
 		is_base_origin = true;
 	else if (strlen(name) > strlen("origin."))
@@ -605,7 +606,7 @@ int Get_Lod_Level(INode *node)
 	if (node->IsRootNode()) return 0;
 	if (!Is_Origin(node)) return -1;
 
-	char *name = node->GetName();
+	char *name = WWStringClass(node->GetName()).Peek_Buffer();
 	char *dot = strrchr(name, '.');
 	assert(dot);
 	return atoi(dot+1);
@@ -615,7 +616,7 @@ int Get_Damage_State(INode *node)
 {
 	if (!Is_Damage_Root(node)) return -1;
 
-	char *name = node->GetName();
+	char *name = WWStringClass(node->GetName()).Peek_Buffer();
 	char *dot = strrchr(name, '.');
 	assert(dot);
 	return atoi(dot+1);
@@ -633,7 +634,7 @@ INode *Find_Named_Node(char *nodename, INode *root)
 	char	cur_name[W3D_NAME_LEN];
 
 	// Is this the node we're looking for?
-	Set_W3D_Name(cur_name, root->GetName());
+	Set_W3D_Name(cur_name, WWStringClass(root->GetName()));
 	if (strcmp(cur_name, nodename) == 0)
 		return root;
 
@@ -642,7 +643,7 @@ INode *Find_Named_Node(char *nodename, INode *root)
 	{
 		// Is it this child?
 		child = root->GetChildNode(i);
-		Set_W3D_Name(cur_name, child->GetName());
+		Set_W3D_Name(cur_name, WWStringClass(child->GetName()));
 		if (strcmp(nodename, cur_name) == 0)
 			return child;
 	}
@@ -694,7 +695,7 @@ void AddControlToolTip(HWND hDialog, HWND hControl, HWND toolTipControl)
 	ti.cbSize = sizeof(TOOLINFO);
 	ti.uFlags = TTF_SUBCLASS|TTF_IDISHWND;
 	ti.hwnd   = hDialog;
-	ti.uId    = (UINT)hControl;
+	ti.uId    = (UINT_PTR)hControl;
 	ti.hinst  = AppInstance;
 	ti.lpszText  = LPSTR_TEXTCALLBACK;
 	GetClientRect(hControl, &ti.rect);
@@ -707,7 +708,7 @@ HWND CreateControlToolTip(HWND hDialog, HWND hControl)
 	ti.cbSize = sizeof(TOOLINFO);
 	ti.uFlags = TTF_SUBCLASS|TTF_IDISHWND;
 	ti.hwnd   = hDialog;
-	ti.uId    = (UINT)hControl;
+	ti.uId    = (UINT_PTR)hControl;
 	ti.hinst  = AppInstance;
 	ti.lpszText  = LPSTR_TEXTCALLBACK;
 	GetClientRect(hControl, &ti.rect);

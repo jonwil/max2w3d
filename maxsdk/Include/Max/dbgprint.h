@@ -11,9 +11,10 @@
  *>	Copyright (c) 1995, All Rights Reserved.
  **********************************************************************/
 
-#ifndef __DBGPRINT__H
-#define __DBGPRINT__H
+#pragma once
+#include "utilexp.h"
+#include "strbasic.h"
 
-void UtilExport DebugPrint(const TCHAR *format, ...);
+UtilExport void DebugPrint(const MCHAR* format, ...);
+UtilExport void DebugOutputString(const MCHAR* string);
 
-#endif //__DBGPRINT__H

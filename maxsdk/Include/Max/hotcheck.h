@@ -10,10 +10,11 @@
 
  *>	Copyright (c) 1995, All Rights Reserved.
  **********************************************************************/
+#pragma once
 
-
-#ifndef __HOTCHECK__H
-#define __HOTCHECK__H
+#include "coreexp.h"
+// forward declarations
+struct Color48;
 
 #define VID_NTSC 0
 #define VID_PAL 1
@@ -25,7 +26,14 @@
 
 
 CoreExport void  BuildHotTable( int video_type = VID_NTSC );
-CoreExport int HotLimit(Color48 *thepix, int method = HOT_SCALE_LUM);  // do video color check
+// do video color check
+/*! This method is called to perform the video color check for each pixel. This function can be used to correct a pixel with RGB values that will give "unsafe" values of chrominance signal or composite signal amplitude when encoded into an NTSC or PAL color signal. This happens for certain high-intensity high-saturation colors that are rare in real scenes, but can be present in computer generated images. 
+\param thepix The pixel to check and correct if necessary. 
+\param method One of these values:
+- HOT_FLAG: Flag the pixel as black.
+- HOT_SCALE_LUM: Correct by scaling the luminance.
+- HOT_SCALE_SAT: Correct by scaling the saturation.
+\return A non-zero value if the color is corrected. Otherwise, zero.
+ */
+CoreExport int HotLimit(Color48* thepix, int method = HOT_SCALE_LUM);
 
-
-#endif

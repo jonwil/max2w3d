@@ -81,7 +81,7 @@ public:
 						Progress_Meter_Class * meter,
                   HWND	MaxHwnd,
 						char * name,
-						Matrix3 & offset = Matrix3(1)		// matrix to bring current object space into
+						Matrix3 & offset		// matrix to bring current object space into
 																	// base object space (for damage animations)
 					);
 
@@ -94,7 +94,7 @@ public:
 						Progress_Meter_Class * meter,
                   HWND MaxHwnd,
 						char * name,
-						Matrix3 & offset = Matrix3(1)		// matrix to bring current object space into
+						Matrix3 & offset		// matrix to bring current object space into
 																	// base object space (for damage animations)
 					);
 

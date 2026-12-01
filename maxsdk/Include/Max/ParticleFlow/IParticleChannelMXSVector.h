@@ -12,8 +12,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELMXSVECTOR_H_
-#define _IPARTICLECHANNELMXSVECTOR_H_
+#pragma once
 
 #include "IParticleChannelPoint3.h"
 
@@ -26,4 +25,3 @@
 #define GetParticleChannelMXSVectorWInterface(obj) ((IParticleChannelPoint3W*)obj->GetInterface(PARTICLECHANNELMXSVECTORW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELMXSVECTOR_H_

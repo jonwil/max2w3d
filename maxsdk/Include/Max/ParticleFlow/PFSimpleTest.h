@@ -1,5 +1,5 @@
 /*! \file PFSimpleTest.h
-    \brief PF SimpleTest (abstract class) header.
+	\brief PF SimpleTest (abstract class) header.
 				 Features that are common for a simplest form of
 				 PF Test. SimpleTest doesn't have a
 				 visual representation in viewports therefore it
@@ -16,32 +16,39 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _PFSIMPLETEST_H_
-#define _PFSIMPLETEST_H_
+#pragma once
 
-#include "max.h"
-#include "iparamb2.h"
-
+#include "PFExport.h"
 #include "PFSimpleAction.h"
 #include "IPFTest.h"
+#include "../iparamb2.h"
 
 class PFSimpleTest:	public PFSimpleAction, 
 					public IPFTest
 {
 public:
 	// constructor: inherited as a base class constructor
-	PFSimpleTest() { _activeIcon() = _trueIcon() = _falseIcon() = NULL; }
+	PFSimpleTest() 
+	{ 
+		m_activeIcon	= NULL;
+		m_trueIcon		= NULL;
+		m_falseIcon		= NULL;
+
+		// set the connection direction of the wrapped slate model
+		SlateModelWrapper::SetDirection( SlateModelWrapper::Direction_Out ); 
+	}
 	PFExport virtual ~PFSimpleTest();
 
-    	/** @defgroup PFSimpleTest PFSimpleTest.h
-    	*  @{
-    	*/
+		/** @defgroup PFSimpleTest PFSimpleTest.h
+		*  @{
+		*/
 
 	/*! \fn PFExport virtual BaseInterface* GetInterface(Interface_ID id);
 	*  \brief From InterfaceServer
 	*/
 	PFExport virtual BaseInterface* GetInterface(Interface_ID id);
-
+#pragma warning(push)
+#pragma warning(disable:4100)
 	/*! \fn virtual bool	Proceed(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd, Object* pSystem, INode* pNode, INode* actionNode, IPFIntegrator* integrator, BitArray& testResult, Tab<float>& testTime) { return false; }
 	*  \brief Method must be implemented by the derived class. Has a default virtual implementation to 
 	ease PFExport implementation of Clone(...) method. From IPFTest interface.
@@ -49,7 +56,7 @@ public:
 	virtual bool	Proceed(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd, 
 							Object* pSystem, INode* pNode, INode* actionNode, IPFIntegrator* integrator, 
 							BitArray& testResult, Tab<float>& testTime) { return false; }
-
+#pragma warning(pop)
 	/*! \fn PFExport void ProceedStep1(IObject* pCont, Object* pSystem, INode* pNode, INode* actionNode, FPInterface* integrator);
 	*  \brief Method must be implemented by the derived class. Has a default virtual implementation to 
 	ease PFExport implementation of Clone(...) method.
@@ -99,5 +106,4 @@ private:
 		HBITMAP m_falseIcon;
 };
 
-#endif // _PFSIMPLEOPERATOR_H_
 

@@ -1,18 +1,12 @@
-/**********************************************************************
- *<
-	FILE: utilexp.h
+// Copyright (c) 1998-2011 Autodesk, Inc.
+// All rights reserved.
+// 
+//  Use of this software is subject to the terms of the Autodesk license 
+//  agreement provided at the time of installation or download, or which 
+//  otherwise accompanies this software in either electronic or hard copy form.
 
-	DESCRIPTION:
-
-	CREATED BY: Dan Silva
-
-	HISTORY:
-
- *>	Copyright (c) 1994, All Rights Reserved.
- **********************************************************************/
-
-#ifndef __UTILEXPORT__H
-#define __UTILEXPORT__H
+#pragma once
+#include "3dsmaxconfig.h"
 
 #ifdef BLD_UTIL
 #define UtilExport __declspec( dllexport )
@@ -20,4 +14,3 @@
 #define UtilExport __declspec( dllimport )
 #endif
 
-#endif // __UTILEXPORT__H

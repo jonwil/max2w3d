@@ -13,11 +13,71 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPFVIEWPORT_H_
-#define _IPFVIEWPORT_H_
+#pragma once
 
-#include "Max.h"
 #include "PFExport.h"
+#include "../object.h"
+#include "../BuildWarnings.h"
+
+
+/** The Interface ID used for IPFViewportExtension2.
+*/
+#define IPFVIEWPORT_EXTENSION2_INTERFACE_ID Interface_ID (0x44775b10, 0x61a56439)
+
+/**
+	This interface is used for extending IPFViewport with an additional method UpdateDisplay(). 
+	This provides a default implementation of the virtual function MaxSDK::Graphics::IObjectDisplay::UpdateDisplay().
+*/
+class IPFViewportExtension2 : public BaseInterface
+{
+public:
+	IPFViewportExtension2() {}
+	virtual ~IPFViewportExtension2() {}
+
+public:
+      /*! virtual int PrepareDisplay(IObject* pCont, TimeValue time, Object* pSystem, INode* psNode, INode* pgNode, ViewExp *vpt, int flags);
+      *   This provides a default implementation of the virtual function MaxSDK::Graphics::IObjectDisplay::UpdateDisplay(). 
+	\param generateRenderItemsContext context used for prepare render items.
+      */
+	virtual bool PrepareDisplay(
+		const MaxSDK::Graphics::GenerateMeshRenderItemsContext& generateRenderItemsContext) 
+	{
+		UNUSED_PARAM(generateRenderItemsContext);
+		return false;
+	}
+
+	/*! Generate render items for current particle node.
+	\param generateRenderItemsContext context for generated render items
+	\param updateDisplayContext The display context, which contains all the requirements for 
+								the plugin to generate render items.
+	\param nodeContext  Contains all information required for adding per node
+						relevant render items.
+	\param targetRenderItemContainer - The target render item container to which this plugin object
+						will be added.
+	\param pCont particle container to draw particles from
+	\param pSystem particle system that makes the call
+	\param psNode INode of the particle system.
+	*/
+	virtual bool UpdatePerNodeItems(
+		const MaxSDK::Graphics::GenerateMeshRenderItemsContext& generateRenderItemsContext,
+		const MaxSDK::Graphics::UpdateDisplayContext& updateDisplayContext,
+		MaxSDK::Graphics::UpdateNodeContext& nodeContext,
+		MaxSDK::Graphics::IRenderItemContainer& targetRenderItemContainer, 
+		IObject*		pCont, 
+		Object*			pSystem,
+		INode*			psNode)
+	{
+		UNUSED_PARAM(generateRenderItemsContext);
+		UNUSED_PARAM(updateDisplayContext);
+		UNUSED_PARAM(nodeContext);
+		UNUSED_PARAM(targetRenderItemContainer);
+		UNUSED_PARAM(pCont);
+		UNUSED_PARAM(pSystem);
+		UNUSED_PARAM(psNode);
+
+		return false;
+	}
+};
 
 PFExport Object* GetPFObject(Object* obj);
 // interface ID
@@ -69,12 +129,13 @@ public:
       *  \brief See virtual int Display() 
       */
 	virtual void SetWireColor(DWORD color) = 0;
-
+#pragma warning(push)
+#pragma warning(disable:4100)
       /*! \fn virtual void MaybeEnlargeViewportRect(IObject* pCont, TimeValue time, GraphicsWindow *gw, Rect &rect) { ; }
       *  \brief See virtual int Display() 
       */
 	virtual void MaybeEnlargeViewportRect(IObject* pCont, TimeValue time, GraphicsWindow *gw, Rect &rect) { ; }
-
+#pragma warning(pop)
       /*! \fn FPInterfaceDesc* GetDesc() { return GetDescByID(PFVIEWPORT_INTERFACE); }
       *  \brief 
       */
@@ -89,4 +150,3 @@ inline IPFViewport* PFViewportInterface(INode* node) {
 	return ((node == NULL) ? NULL : PFViewportInterface(node->GetObjectRef()));
 };
 
-#endif // _IPFVIEWPORT_H_

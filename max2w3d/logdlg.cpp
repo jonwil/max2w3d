@@ -48,7 +48,7 @@
 /*
 ** Static functions
 */
-static BOOL CALLBACK		_logdata_dialog_proc(HWND Hwnd,UINT message,WPARAM wParam,LPARAM lParam);
+static INT_PTR CALLBACK		_logdata_dialog_proc(HWND Hwnd,UINT message,WPARAM wParam,LPARAM lParam);
 static DWORD WINAPI		_logdata_thread_function(LPVOID log_obj_ptr);
 
 
@@ -101,13 +101,13 @@ LogDataDialogClass::~LogDataDialogClass(void)
  * HISTORY:                                                                                    * 
  *   02/11/2000 JGA  : Created.                                                                 * 
  *=============================================================================================*/
-void LogDataDialogClass::printf(char *text, ...)
+void LogDataDialogClass::printf(const char *text, ...)
 {
 	va_list arguments;
 	va_start(arguments, text);
 }	// printf
 
-void LogDataDialogClass::printf(char * text, const va_list & args)
+void LogDataDialogClass::printf(const char * text, const va_list & args)
 {
 	static char string_buffer[256];
 
@@ -116,10 +116,10 @@ void LogDataDialogClass::printf(char * text, const va_list & args)
 	HWND ctrlHwnd = GetDlgItem(Hwnd, IDC_ANIM_LOG_RICHEDIT);
 
 	SendMessage(ctrlHwnd, EM_SETSEL, -1, -1 );
-	SendMessage(ctrlHwnd, EM_REPLACESEL, FALSE, (long)string_buffer);
+	SendMessage(ctrlHwnd, EM_REPLACESEL, FALSE, (LPARAM)string_buffer);
 
 	last_buffer_index = buffer_index;
-	buffer_index+=strlen(string_buffer);
+	buffer_index+=(int)strlen(string_buffer);
 
 	//int min,max,pos;
 	//GetScrollRange(ctrlHwnd, SB_VERT, &min, &max);
@@ -144,7 +144,7 @@ void LogDataDialogClass::printf(char * text, const va_list & args)
  * HISTORY:                                                                                    * 
  *   02/14/2000 JGA  : Created.                                                                 * 
  *=============================================================================================*/
-void LogDataDialogClass::rprintf(char *text, ...)
+void LogDataDialogClass::rprintf(const char *text, ...)
 {
 	va_list arguments;
 	va_start(arguments, text);
@@ -152,7 +152,7 @@ void LogDataDialogClass::rprintf(char *text, ...)
 	rprintf(text,arguments);
 }
 
-void LogDataDialogClass::rprintf(char *text, const va_list & args)
+void LogDataDialogClass::rprintf(const char *text, const va_list & args)
 {
 	static char string_buffer[256];
 	vsprintf(string_buffer, text, args);
@@ -160,9 +160,9 @@ void LogDataDialogClass::rprintf(char *text, const va_list & args)
 	HWND ctrlHwnd = GetDlgItem(Hwnd, IDC_ANIM_LOG_RICHEDIT);
 
 	SendMessage(ctrlHwnd, EM_SETSEL, last_buffer_index, buffer_index );
-	SendMessage(ctrlHwnd, EM_REPLACESEL, FALSE, (long)string_buffer);
+	SendMessage(ctrlHwnd, EM_REPLACESEL, FALSE, (LPARAM)string_buffer);
 
-	buffer_index = strlen(string_buffer) + last_buffer_index;
+	buffer_index = (int)strlen(string_buffer) + last_buffer_index;
 
 	//int min,max,pos;
 	//GetScrollRange(ctrlHwnd, SB_VERT, &min, &max);
@@ -342,7 +342,7 @@ void LogDataDialogClass::Dialog_Init()
  * HISTORY:                                                                                    * 
  *   02/09/2000 JGA  : Created.                                                                 * 
  *=============================================================================================*/
-BOOL CALLBACK _logdata_dialog_proc
+INT_PTR CALLBACK _logdata_dialog_proc
 (
 	HWND hwnd,
 	UINT message,
@@ -353,13 +353,13 @@ BOOL CALLBACK _logdata_dialog_proc
 	if (message == WM_INITDIALOG) {
 		LogDataDialogClass * log = (LogDataDialogClass *)lParam;
 		log->Hwnd = hwnd;
-		::SetProp(hwnd,"LogDataDialogClass",(HANDLE)log);
+		::SetProp(hwnd,L"LogDataDialogClass",(HANDLE)log);
 	}
 
-	LogDataDialogClass * log = (LogDataDialogClass *)::GetProp(hwnd,"LogDataDialogClass");
+	LogDataDialogClass * log = (LogDataDialogClass *)::GetProp(hwnd,L"LogDataDialogClass");
 
 	if (message == WM_DESTROY) {
-		::RemoveProp(hwnd,"LogDataDialogClass");
+		::RemoveProp(hwnd,L"LogDataDialogClass");
 	}
 
 	if (log) {

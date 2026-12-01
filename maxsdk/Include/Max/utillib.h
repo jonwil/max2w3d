@@ -10,6 +10,7 @@
 
  *>	Copyright (c) 1994, All Rights Reserved.
  **********************************************************************/
+#pragma once
 
 #include "utilexp.h"
 #include "assert1.h"

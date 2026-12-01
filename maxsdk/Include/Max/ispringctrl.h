@@ -10,10 +10,11 @@
 
  *>	Copyright (c) 1999-2000, All Rights Reserved.
  **********************************************************************/
-#include "springsys.h"
+#pragma once
 
-#ifndef IJIGGLE
-#define IJIGGLE
+#include "springsys.h"
+#include "ifnpub.h"
+
 
 #define JIGGLEPOS 0x79697d2a
 #define JIGGLEP3 0x13892172
@@ -34,7 +35,18 @@
 #define SET_PARAMS_RELATIVE  0
 #define SET_PARAMS_ABSOLUTE  1
 
+#define SPRING_CONTROLLER_INTERFACE Interface_ID(0x4c212b2e, 0x680828ab)
 
+/*! \sa  Class FPMixinInterface,  Class SpringSys , Class INode\n\n
+\par Description:
+This class represents the interface to the Spring Controller and comes in two
+different flavors, the <b>JIGGLE_POS_CLASS_ID</b> for the position spring
+controller and <b>JIGGLE_P3_CLASS_ID</b> for the Point3 spring controller.\n\n
+All methods of this class are Implemented by the System.\n\n
+
+\par Data Members:
+<b>SpringSys* partsys;</b>\n\n
+A pointer to the spring system class.  */
 class IJiggle : public FPMixinInterface
 {
 	public:
@@ -61,21 +73,85 @@ class IJiggle : public FPMixinInterface
 		FPInterfaceDesc* GetDesc();    // <-- must implement 
 		
 		SpringSys* partsys;
+		/*! \remarks This method returns the pointer to the associated spring
+		system object. */
 		virtual SpringSys* GetSpringSystem()=0;
 
+		/*! \remarks This method returns the mass value. */
 		virtual float	GetMass()=0;
+		/*! \remarks This method allows you to set the mass value.
+		\par Parameters:
+		<b>float mass</b>\n\n
+		The mass you wish to set.\n\n
+		<b>bool update=true</b>\n\n
+		This flag initiates an update if set to TRUE. */
 		virtual void	SetMass(float mass, bool update=true)=0;
+		/*! \remarks This method returns the drag value. */
 		virtual float	GetDrag()=0;
+		/*! \remarks This method allows you to set the drag value.
+		\par Parameters:
+		<b>float drag</b>\n\n
+		The drag you wish to set.\n\n
+		<b>bool update=true</b>\n\n
+		This flag initiates an update if set to TRUE. */
 		virtual void	SetDrag(float drag, bool update=true)=0;
+		/*! \remarks This method returns the tension for the specified spring
+		in the system.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the spring in the system. */
 		virtual float	GetTension(int index)=0;
+		/*! \remarks This method allows you to set the tension for the
+		specified spring in the system.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the spring in the system.\n\n
+		<b>float tension</b>\n\n
+		The tension you wish to set.\n\n
+		<b>int absolute=1</b>\n\n
+		The flag defining whether the tension is absolute or relative.\n\n
+		<b>bool update=true</b>\n\n
+		This flag initiates an update if set to TRUE. */
 		virtual void	SetTension(int index, float tension, int absolute=1, bool update=true)=0;
+		/*! \remarks This method returns the dampening value for the specified
+		spring in the system.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the spring in the system. */
 		virtual float	GetDampening(int index)=0;
+		/*! \remarks This method allows you to set the dampening value for the
+		specified spring in the system.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the spring in the system.\n\n
+		<b>float dampening</b>\n\n
+		The tension you wish to set.\n\n
+		<b>int absolute=1</b>\n\n
+		The flag defining whether the tension is absolute or relative.\n\n
+		<b>bool update=true</b>\n\n
+		This flag initiates an update if set to TRUE. */
 		virtual void	SetDampening(int index, float dampening, int absolute=1, bool update=true)=0;
 
+		/*! \remarks This method allows you to add a spring.
+		\par Parameters:
+		<b>INode *node</b>\n\n
+		A pointer to the node.
+		\return  TRUE if the spring was added, otherwise FALSE. */
 		virtual BOOL	AddSpring(INode *node)=0;
+		/*! \remarks This method returns the current number of springs in the
+		system. */
 		virtual INT		GetSpringCount()=0;
+		/*! \remarks This method allows you to remove a spring from the
+		system.
+		\par Parameters:
+		<b>int which</b>\n\n
+		The index of the spring in the system to remove. */
 		virtual void	RemoveSpring(int which)=0;
+		/*! \remarks This method allows you to remove a spring from the
+		system.
+		\par Parameters:
+		<b>INode *node</b>\n\n
+		A pointer to the node you wish to remove. */
 		virtual void	RemoveSpring(INode *node)=0;
 };
 
-#endif //IJIGGLE

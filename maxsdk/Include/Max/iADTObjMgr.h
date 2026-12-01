@@ -11,11 +11,11 @@
  *>	Copyright (c) 1998-2002, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IADTOBJMGR_H_
-#define _IADTOBJMGR_H_
-
+#pragma once
+#include "ref.h"
 #include "iFnPub.h"
 #include "maxtypes.h"
+#include "GetCOREInterface.h"
 
 // --- Forward declaration
 class IADTCategory;
@@ -26,7 +26,6 @@ class RemapDir;
 // --- Interface IDs
 #define ADT_OBJ_MGR_INTERFACE Interface_ID(0x3d8514f1, 0x7c9252af)
 
-//¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
 // class IADTObjMgr
 //
 // This interface allows different parts of the system (max) and plugins
@@ -46,18 +45,17 @@ class RemapDir;
 // This is how client code can create style instances (that is, associate category, 
 // style and style component information with nodes):
 // (i) Make sure that desired category and style exist. Call:
-//    IADTStyle* IADTObjMgr::GetStyle(const TCHAR* pCategName, const TCHAR* pStyleName)
+//    IADTStyle* IADTObjMgr::GetStyle(const MCHAR* pCategName, const MCHAR* pStyleName)
 // (ii) Create an instance of the desired style.  
 //    IADTStyle::Iterator IADTStyle::SetInstance(INode& styleInst, bool hasCompVisOverrides);
 // (iii) Add style component instances to the style instance created above.
 //    bool IADTStyle::SetComponent(IADTStyle::Iterator i, INode& styleCompInst, 
-//                              const TCHAR* pCompName, bool mtlOverride, 
+//                              const MCHAR* pCompName, bool mtlOverride, 
 //                              bool keepRelativeTransform);
 //
 // Style instances are destroyed when the nodes associated with a style and style
 // component are deleted, rather than by deleting a style or a category.
 // For more deatils see iADTObjMgr.h, iADTStyle.h, iADTCategory.h
-//________________________________________________________________________
 class IADTObjMgr : public ReferenceTarget, public FPStaticInterface
 {
 	public:
@@ -68,10 +66,10 @@ class IADTObjMgr : public ReferenceTarget, public FPStaticInterface
 		// used by client code to create instances of that style (ADT objects that
 		// are associated with that style). The category and style names cannot 
 		// be NULL and are case in-sensitive.
-		// - const TCHAR* pCategName - The name of ADT object category (wall, window, etc)
-		// - const TCHAR* pStyleName - The name of ADT Style. This cannot be NULL.
+		// - const MCHAR* pCategName - The name of ADT object category (wall, window, etc)
+		// - const MCHAR* pStyleName - The name of ADT Style. This cannot be NULL.
     // - Returns NULL if it doesn't succeed, otherwise the style within the given category
-	  virtual IADTStyle* GetStyle(const TCHAR* pCategName, const TCHAR* pStyleName) = 0;
+	  virtual IADTStyle* GetStyle(const MCHAR* pCategName, const MCHAR* pStyleName) = 0;
 	
     // Checks whether a node is associated with an ADT Style. If yes, it means
     // it's a style instance and the method returns a pointer to the instanced 
@@ -116,11 +114,11 @@ class IADTObjMgr : public ReferenceTarget, public FPStaticInterface
 
 		// Creates a name that is unique among the names of all categories and it's 
 		// based on the given name. The unique name is seeded by passing in a seed-name
-		// through the TSTR&
-		// - TSTR& - Input\Output parameter. As input parameter, it represents a seed
+		// through the MSTR&
+		// - MSTR& - Input\Output parameter. As input parameter, it represents a seed
 		// for the the unique name. As output parameter, it holds the unique name that 
 		// was generated
-		virtual void MakeUniqueCategoryName(TSTR& name) const = 0;
+		virtual void MakeUniqueCategoryName(MSTR& name) const = 0;
 
 		// TOOD: Category iteration
 		virtual unsigned long NumCategories() const = 0;
@@ -129,7 +127,7 @@ class IADTObjMgr : public ReferenceTarget, public FPStaticInterface
 		virtual unsigned long GetCategories(Tab<IADTCategory*>& categories) const = 0;
 		
 		// Retrieves a category given a category name
-		virtual IADTCategory* FindCategory(const TCHAR* pCategName) const = 0;
+		virtual IADTCategory* FindCategory(const MCHAR* pCategName) const = 0;
 
 		// For each node in the given array that represents a style instance, extends 
 		// the current selection set with the nodes that represent instances of components
@@ -146,4 +144,3 @@ class IADTObjMgr : public ReferenceTarget, public FPStaticInterface
 
 
 
-#endif //_IADTOBJMGR_H_

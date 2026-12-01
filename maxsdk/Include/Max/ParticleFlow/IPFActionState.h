@@ -17,11 +17,9 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPFACTIONSTATE_H_
-#define _IPFACTIONSTATE_H_
+#pragma once
 
-#include "Max.h"
-
+#include "../ifnpub.h"
 
 // interface ID
 #define PFACTIONSTATE_INTERFACE Interface_ID(0x23a31c4e, 0x6a2b2c68)
@@ -90,6 +88,5 @@ public:
 }
 };
 
-#endif // _IPFACTIONSTATE_H_
 
 

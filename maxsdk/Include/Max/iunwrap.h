@@ -3,11 +3,10 @@
 //
 
 
-#ifndef __IUNWRAP__H
-#define __IUNWRAP__H
+#pragma once
 
 #include "iFnPub.h"
-
+#include "object.h"
 
 #define UNWRAP_CLASSID	Class_ID(0x02df2e3a,0x72ba4e1f)
 
@@ -33,13 +32,18 @@
 #define FLAG_HIDDEN		2
 #define FLAG_FROZEN		4
 //#define FLAG_QUAD		8
+#define FLAG_RIGPOINT		8  //vertex specific flags
 #define FLAG_SELECTED	16
 #define FLAG_CURVEDMAPPING	32
 #define FLAG_INTERIOR	64
 #define FLAG_WEIGHTMODIFIED	128
+//face/edge specific flags
 #define FLAG_HIDDENEDGEA	256
 #define FLAG_HIDDENEDGEB	512
 #define FLAG_HIDDENEDGEC	1024
+#define FLAG_MATIDSET		2048
+
+
 
 #define ID_TOOL_SELECT	0x0001
 #define ID_TOOL_MOVEPIVOT	0x0002
@@ -140,7 +144,7 @@ enum {  unwrap_planarmap,unwrap_save,unwrap_load, unwrap_reset, unwrap_edit,
 		unwrap_freeze, unwrap_thaw,
 		unwrap_filterselected,
 		unwrap_pan,unwrap_zoom, unwrap_zoomregion, unwrap_fit, unwrap_fitselected,
-		unwrap_snap,
+		unwrap_snaptoggle,
 		unwrap_getcurrentmap,unwrap_setcurrentmap, unwrap_numbermaps,
 		unwrap_getlinecolor,unwrap_setlinecolor,
 		unwrap_getselectioncolor,unwrap_setselectioncolor,
@@ -224,10 +228,6 @@ enum {  unwrap_planarmap,unwrap_save,unwrap_load, unwrap_reset, unwrap_edit,
 		unwrap_unfoldmapnoparams,
 		unwrap_unfoldmapdialog,
 		
-
-		unwrap_hideselectedpolygons,
-		unwrap_unhideallpolygons,
-
 		unwrap_getnormal,
 		unwrap_setseedface,
 
@@ -259,7 +259,8 @@ enum {  unwrap_planarmap,unwrap_save,unwrap_load, unwrap_reset, unwrap_edit,
 		unwrap_setlimitsoftsel,
 		unwrap_getlimitsoftsel,
 
-		
+		unwrap_getcheckertiling,
+		unwrap_setcheckertiling,
 //SELECTION TOOLS AND OPTIONS
 		unwrap_setlimitsoftselrange,
 		unwrap_getlimitsoftselrange,
@@ -277,6 +278,7 @@ enum {  unwrap_planarmap,unwrap_save,unwrap_load, unwrap_reset, unwrap_edit,
 		unwrap_getbackfacecull,unwrap_setbackfacecull,
 
 		unwrap_getoldselmethod,unwrap_setoldselmethod,
+		unwrap_setselectionmatid,
 		unwrap_selectbymatid,
 		unwrap_selectbysg,
 
@@ -290,7 +292,7 @@ enum {  unwrap_planarmap,unwrap_save,unwrap_load, unwrap_reset, unwrap_edit,
 
 		unwrap_getfilterselected,unwrap_setfilterselected,
 
-		unwrap_getsnap,	unwrap_setsnap,
+		unwrap_getpixelsnap,	unwrap_setpixelsnap,
 		unwrap_getlock,	unwrap_setlock,
 
 		unwrap_pack,
@@ -372,8 +374,6 @@ enum {  unwrap_planarmap,unwrap_save,unwrap_load, unwrap_reset, unwrap_edit,
 		unwrap_getshowshared,unwrap_setshowshared,
 		unwrap_getsharedcolor,unwrap_setsharedcolor,
 		
-		unwrap_showicon,
-
 		unwrap_getsyncselectionmode,unwrap_setsyncselectionmode,
 		unwrap_synctvselection,unwrap_syncgeomselection,
 
@@ -394,11 +394,11 @@ enum {  unwrap_planarmap,unwrap_save,unwrap_load, unwrap_reset, unwrap_edit,
 		unwrap_getticksize,unwrap_setticksize,
 
 //NEW
-		unwrap_getgridsize,unwrap_setgridsize,
-		unwrap_getgridsnap,unwrap_setgridsnap,
+		unwrap_getgridsize,unwrap_setgridsize,		
 		unwrap_getgridvisible,unwrap_setgridvisible,
 		unwrap_getgridcolor,unwrap_setgridcolor,
-		unwrap_getgridstr,unwrap_setgridstr,
+		unwrap_getsnapstrength,unwrap_setsnapstrength,
+		unwrap_getsnaptoggle,unwrap_setsnaptoggle,
 
 		unwrap_getautomap,unwrap_setautomap,
 //flatten defaults
@@ -445,10 +445,21 @@ enum {  unwrap_planarmap,unwrap_save,unwrap_load, unwrap_reset, unwrap_edit,
 
 		unwrap_setmax5flatten,
 
+		unwrap_getfiltermap, unwrap_setfiltermap,
+
 		};
 //****************************************************************
 
 
+/*! \sa  Class Modifier, Class FPStaticInterface\n\n
+\par Description:
+This class represents the interface to the UVW Unwrap Modifier. You can obtain
+a pointer to the UVW Unwrap Modifier interface using;
+<b>GetIUnwrapInterface(cd)</b>. This macro will return\n\n
+<b>(IUnwrapMod *)(cd)-\>GetFPInterace(UNWRAP_INTERFACE).</b> Sample code
+supporting this class can be found in
+<b>/MAXSDK/SAMPLES/MODIFIERS/UVWUNWRAP</b>\n\n
+All methods of this class are Implemented by the System.  */
 class IUnwrapMod :  public Modifier, public FPMixinInterface 
 	{
 	public:
@@ -511,7 +522,7 @@ class IUnwrapMod :  public Modifier, public FPMixinInterface
 			VFN_0(unwrap_fit, fnFit);
 			VFN_0(unwrap_fitselected, fnFitSelected);
 
-			VFN_0(unwrap_snap, fnSnap);
+			VFN_0(unwrap_snaptoggle, fnSnapToggle);
 
 			FN_0(unwrap_getcurrentmap,TYPE_INT, fnGetCurrentMap);
 			VFN_1(unwrap_setcurrentmap, fnSetCurrentMap,TYPE_INT);
@@ -540,8 +551,8 @@ class IUnwrapMod :  public Modifier, public FPMixinInterface
 			FN_0(unwrap_getshowselectedvertices,TYPE_BOOL, fnGetShowSelectedVertices);
 			VFN_1(unwrap_setshowselectedvertices, fnSetShowSelectedVertices,TYPE_BOOL);
 
-			FN_0(unwrap_getmidpixelsnap,TYPE_BOOL, fnGetMidPixelSnape);
-			VFN_1(unwrap_setmidpixelsnap, fnSetMidPixelSnape,TYPE_BOOL);
+			FN_0(unwrap_getmidpixelsnap,TYPE_BOOL, fnGetPixelCenterSnape);
+			VFN_1(unwrap_setmidpixelsnap, fnSetPixelCenterSnape,TYPE_BOOL);
 
 
 			FN_0(unwrap_getmatid,TYPE_INT, fnGetMatID);
@@ -614,174 +625,1189 @@ class IUnwrapMod :  public Modifier, public FPMixinInterface
 
 		FPInterfaceDesc* GetDesc();    // <-- must implement 
 
+		/*! \remarks This method will press the Planar Map button in the
+		rollup interface. */
 		virtual void	fnPlanarMap()=0;
+		/*! \remarks This method will press the Save button in the rollup
+		interface. */
 		virtual void	fnSave()=0;
+		/*! \remarks This method will press the Load button in the rollup
+		interface. */
 		virtual void	fnLoad()=0;
+		/*! \remarks This method will press the Reset button in the rollup
+		interface. */
 		virtual void	fnReset()=0;
+		/*! \remarks This method will press the Edit button in the rollup
+		interface. */
 		virtual void	fnEdit()=0;
 
+		/*! \remarks This method will set the Map Channel field value in the
+		rollup.
+		\par Parameters:
+		<b>int channel</b>\n\n
+		The Map Channel you want to set to. */
 		virtual void	fnSetMapChannel(int channel)=0;
+		/*! \remarks This method will return the Map Channel field in the
+		rollup. */
 		virtual int		fnGetMapChannel()=0;
 
+		/*! \remarks This method will set the mapping type.
+		\par Parameters:
+		<b>int proj</b>\n\n
+		The mapping type; 1 for X aligned, 2 for Y aligned, 3 for Z aligned, 4
+		for normal aligned.  */
 		virtual void	fnSetProjectionType(int proj)=0;
+		/*! \remarks This method will return the mapping type; 1 for X
+		aligned, 2 for Y aligned, 3 for Z aligned, 4 for normal aligned. */
 		virtual int		fnGetProjectionType()=0;
 
+		/*! \remarks This method will set the Vertex Color Channel radio
+		button in the rollup interface.
+		\par Parameters:
+		<b>BOOL vc</b>\n\n
+		TRUE to enable; FALSE to disable.\n\n
+		  */
 		virtual void	fnSetVC(BOOL vc)=0;
+		/*! \remarks This method returns the current state of the Vertex Color
+		Channel radio button in the rollup interface. */
 		virtual BOOL	fnGetVC()=0;
 
+		/*! \remarks This method will press the Move button in the edit
+		floater. */
 		virtual void	fnMove()=0;
+		/*! \remarks This method will press the Move Horizontal button in the
+		edit floater. */
 		virtual void	fnMoveH()=0;
+		/*! \remarks This method will press the Move Vertical button in the
+		edit floater. */
 		virtual void	fnMoveV()=0;
 
+		/*! \remarks This method will press the Rotate button in the edit
+		floater. */
 		virtual void	fnRotate()=0;
 
+		/*! \remarks This method will press the Scale button in the edit
+		floater. */
 		virtual void	fnScale()=0;
+		/*! \remarks This method will press the Scale Horizontal button in the
+		edit floater. */
 		virtual void	fnScaleH()=0;
+		/*! \remarks This method will press the Scale Vertical button in the
+		edit floater. */
 		virtual void	fnScaleV()=0;
 
+		/*! \remarks This method will press the Mirror Horizontal button in
+		the edit floater. */
 		virtual void	fnMirrorH()=0;
+		/*! \remarks This method will press the Mirror Vertical button in the
+		edit floater. */
 		virtual void	fnMirrorV()=0;
 
+		/*! \remarks This method will press the Expand Selection button in the
+		edit floater. */
 		virtual void	fnExpandSelection()=0;
+		/*! \remarks This method will press the Contract Selection button in
+		the edit floater. */
 		virtual void	fnContractSelection()=0;
 		
 
+		/*! \remarks This method will set the Falloff type.
+		\par Parameters:
+		<b>int falloff</b>\n\n
+		The falloff type; 1 for linear, 2 for sinual, 3 for fast, and 4 for
+		slow. */
 		virtual void	fnSetFalloffType(int falloff)=0;
+		/*! \remarks This method will return the falloff type; 1 for linear, 2
+		for sinual, 3 for fast, and 4 for slow. */
 		virtual int		fnGetFalloffType()=0;
+		/*! \remarks This method will set the space you want the falloff to be
+		computed in.
+		\par Parameters:
+		<b>int space</b>\n\n
+		The falloff space; 1 for XY, the local space of the object, 2 for UV,
+		the UVW space of the object. */
 		virtual void	fnSetFalloffSpace(int space)=0;
+		/*! \remarks This method will return the falloff space; 1 for XY, the
+		local space of the object, 2 for UV, the UVW space of the object. */
 		virtual int		fnGetFalloffSpace()=0;
+		/*! \remarks This method will set the falloff distance in the edit
+		floater.
+		\par Parameters:
+		<b>float dist</b>\n\n
+		The falloff distance. */
 		virtual void	fnSetFalloffDist(float dist)=0;
+		/*! \remarks This method will return the falloff distance. */
 		virtual float	fnGetFalloffDist()=0;
 
+		/*! \remarks This method will press the Break Selected button in the
+		edit floater. */
 		virtual void	fnBreakSelected()=0;
+		/*! \remarks This method will press the Target Weld button in the edit
+		floater. */
 		virtual void	fnWeld()=0;
+		/*! \remarks This method will press the Weld Selected button in the
+		edit floater. */
 		virtual void	fnWeldSelected()=0;
 
+		/*! \remarks This method will press the Update Map button in the edit
+		floater. */
 		virtual void	fnUpdatemap()=0;
+		/*! \remarks This method sets the state of the Display Map button in
+		the edit floater
+		\par Parameters:
+		<b>BOOL update</b>\n\n
+		TRUE to toggle the Display Map button on; FALSE to toggle it off. */
 		virtual void	fnDisplaymap(BOOL update)=0;
+		/*! \remarks This method returns the state of the Display Map button
+		in the edit floater. TRUE if it's on; FALSE if it's off. */
 		virtual BOOL	fnIsMapDisplayed()=0;
 
+		/*! \remarks This method sets the space that you want to view the
+		texture vertices in.
+		\par Parameters:
+		<b>int space</b>\n\n
+		The texture space; 1 for UV, 2 for VW, 3 for UW. */
 		virtual void	fnSetUVSpace(int space)=0;
+		/*! \remarks This method returns the space that the texture vertices
+		are viewed in; 1 for UV, 2 for VW, 3 for UW. */
 		virtual int		fnGetUVSpace()=0;
+		/*! \remarks This method will press the Options button in the edit
+		floater. */
 		virtual void	fnOptions()=0;
 
+		/*! \remarks This method will toggle the Lock Selected Vertices button
+		in the edit floater. */
 		virtual void	fnLock()=0;
+		/*! \remarks This method will press the Hide button in the edit
+		floater. */
 		virtual void	fnHide()=0;
+		/*! \remarks This method will press the Unhide button in the edit
+		floater. */
 		virtual void	fnUnhide()=0;
 
+		/*! \remarks This method will press the Freeze button in the edit
+		floater. */
 		virtual void	fnFreeze()=0;
+		/*! \remarks This method will press the Unfreeze button in the edit
+		floater. */
 		virtual void	fnThaw()=0;
+		/*! \remarks This method will press the Filter Selected Faces button
+		in the edit floater. */
 		virtual void	fnFilterSelected()=0;
 
+		/*! \remarks This method will press the Pan button in the edit
+		floater. */
 		virtual void	fnPan()=0;
+		/*! \remarks This method will press the Zoom button in the edit
+		floater. */
 		virtual void	fnZoom()=0;
+		/*! \remarks This method will press the Zoom Region button in the edit
+		floater. */
 		virtual void	fnZoomRegion()=0;
+		/*! \remarks This method will press the Fit button in the edit
+		floater. */
 		virtual void	fnFit()=0;
+		/*! \remarks This method will press the Fit Selected button in the
+		edit floater. */
 		virtual void	fnFitSelected()=0;
 
-		virtual void	fnSnap()=0;
+		/*! \remarks This method will press the Snap button in the edit
+		floater. */
+		virtual void	fnSnapToggle()=0;
 
 
+		/*! \remarks This method returns the index into the map drop down list
+		of the current map in the view of the edit floater. */
 		virtual int		fnGetCurrentMap()=0;
+		/*! \remarks This method sets the currently displayed map to the
+		specified map index.
+		\par Parameters:
+		<b>int map</b>\n\n
+		The index of the map in the drop down list to display. */
 		virtual void	fnSetCurrentMap(int map)=0;
+		/*! \remarks This method returns the number of maps in the map drop
+		down list. */
 		virtual int		fnNumberMaps()=0;
 
+		/*! \remarks This method returns the color of the lines used to
+		connect the texture vertices edges as a Point3 pointer. */
 		virtual Point3*	fnGetLineColor()=0;
+		/*! \remarks This method sets the line color of the texture vertices.
+		\par Parameters:
+		<b>Point3 color</b>\n\n
+		The color as a Point3. */
 		virtual void	fnSetLineColor(Point3 color)=0;
 
+		/*! \remarks This method returns the texture vertices selection color
+		as Point3. */
 		virtual Point3*	fnGetSelColor()=0;
+		/*! \remarks This method sets the color of selected texture vertices.
+		\par Parameters:
+		<b>Point3 color</b>\n\n
+		The color as a Point3. */
 		virtual void	fnSetSelColor(Point3 color)=0;
 
 
 
+		/*! \remarks This method sets the width of the bitmap used to render
+		to for display.
+		\par Parameters:
+		<b>int dist</b>\n\n
+		The width in pixels. */
 		virtual void	fnSetRenderWidth(int dist)=0;
+		/*! \remarks This method returns the width of the bitmap used to
+		render 2d/3d textures to and if the Use Bitmap Resolution bitmaps is
+		not set the width used to render bitmap. */
 		virtual int		fnGetRenderWidth()=0;
+		/*! \remarks This method sets the width of the bitmap used to render
+		to for display.
+		\par Parameters:
+		<b>int dist</b>\n\n
+		The height in pixels. */
 		virtual void	fnSetRenderHeight(int dist)=0;
+		/*! \remarks This method returns the height of the bitmap used to
+		render 2d/3d textures to and if the Use Bitmap Resolution bitmaps is
+		not set the height used to render bitmap. */
 		virtual int		fnGetRenderHeight()=0;
 		
+		/*! \remarks This method sets the threshold values for welds.
+		\par Parameters:
+		<b>float dist</b>\n\n
+		The welding threshold/    */
 		virtual void	fnSetWeldThreshold(float dist)=0;
+		/*! \remarks This method returns the weld threshold. */
 		virtual float	fnGetWeldThresold()=0;
 
+		/*! \remarks This method sets the state of the Use Bitmap Resolution
+		value. If it is false the bitmaps are rendered using the
+		RenderWidth/Height values.
+		\par Parameters:
+		<b>BOOL useBitmapRes</b>\n\n
+		TRUE to toggle on; FALSE to toggle off. */
 		virtual void	fnSetUseBitmapRes(BOOL useBitmapRes)=0;
+		/*! \remarks This method returns the state of the Use Bitmap
+		Resolution, if false the bitmaps are rendered using the
+		RenderWidth/Height values. */
 		virtual BOOL	fnGetUseBitmapRes()=0;
 
 		
+		/*! \remarks This method returns the state of the Constant Update
+		value which when set true forces the veiwport to be updated on every
+		move, otherwise it is just updated on mouse up. */
 		virtual BOOL	fnGetConstantUpdate()=0;
+		/*! \remarks This method Sets the state of the Constant Update value
+		which when set true forces the viewport to be updated on every move,
+		otherwise it is just updated on mouse up.
+		\par Parameters:
+		<b>BOOL constantUpdates</b>\n\n
+		TRUE to toggle on; FALSE to toggle off. */
 		virtual void	fnSetConstantUpdate(BOOL constantUpdates)=0;
 
+		/*! \remarks This method returns whether the selected texture vertices
+		are also displayed in the view port. */
 		virtual BOOL	fnGetShowSelectedVertices()=0;
+		/*! \remarks This method sets whether the selected texture vertices
+		are also displayed in the view port.
+		\par Parameters:
+		<b>BOOL show</b>\n\n
+		TRUE to toggle on; FALSE to toggle off. */
 		virtual void	fnSetShowSelectedVertices(BOOL show)=0;
 
-		virtual BOOL	fnGetMidPixelSnape()=0;
-		virtual void	fnSetMidPixelSnape(BOOL midPixel)=0;
+		/*! \remarks This method returns whether the mid pixels snap is used,
+		if it is false the snap is set to the bottom right corner of the pixel,
+		else it snaps to the center of the pixel. */
+		virtual BOOL	fnGetPixelCenterSnape()=0;
+		/*! \remarks This method sets whether the mid pixels snap is used, if
+		it is false the snap is set to the bottom right corner of the pixel,
+		else it snaps to the center of the pixel.
+		\par Parameters:
+		<b>BOOL midPixel</b>\n\n
+		TRUE to toggle on; FALSE to toggle off. */
+		virtual void	fnSetPixelCenterSnape(BOOL midPixel)=0;
 
+		/*! \remarks This method returns the current material id index filter.
+		*/
 		virtual int		fnGetMatID()=0;
+		/*! \remarks This method sets the material drop list to the index
+		supplied.
+		\par Parameters:
+		<b>int matid</b>\n\n
+		The material ID index to set. */
 		virtual void	fnSetMatID(int matid)=0;
+		/*! \remarks This method returns the number of material ids in the
+		material id filter drop down. */
 		virtual int		fnNumberMatIDs()=0;
 
+		/*! \remarks This method returns the current selected texture vertices
+		in the edit floater as a bit array. */
 		virtual BitArray* fnGetSelectedVerts()=0;
+		/*! \remarks This method selects texture vertices in the edit floater
+		dialog.
+		\par Parameters:
+		<b>BitArray *sel</b>\n\n
+		The selection set as a bit array. */
 		virtual void fnSelectVerts(BitArray *sel)=0;
+		/*! \remarks This method returns whether a texture vertex is selected.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the vertex to check. */
 		virtual BOOL fnIsVertexSelected(int index)=0;
 
+		/*! \remarks This method moves the selected texture vertices by the
+		offset.
+		\par Parameters:
+		<b>Point3 offset</b>\n\n
+		The offset by which you want to move the vertices. */
 		virtual void fnMoveSelectedVertices(Point3 offset)=0;
+		/*! \remarks This method rotates the selected vertices around their
+		center point.
+		\par Parameters:
+		<b>float angle</b>\n\n
+		The angle in radians that you want to rotate the selection by. */
 		virtual void fnRotateSelectedVertices(float angle)=0;
+		/*! \remarks This method rotates the selected vertices around a
+		specified point.
+		\par Parameters:
+		<b>float angle</b>\n\n
+		The angle in radians that you want to rotate the selection by.\n\n
+		<b>Point3 axis</b>\n\n
+		The axis that you want to rotate the selected vertices by. This is in
+		the space of the window. */
 		virtual void fnRotateSelectedVertices(float angle, Point3 axis)=0;
+		/*! \remarks This method scales the selected points around their
+		center.
+		\par Parameters:
+		<b>float scale</b>\n\n
+		The amount that you want to scale by\n\n
+		<b>int dir</b>\n\n
+		The direction; 1 for uniform scaling, 2 for X, and 3 for Y. */
 		virtual void fnScaleSelectedVertices(float scale,int dir)=0;
+		/*! \remarks This method scales the selected points around a specified
+		point.
+		\par Parameters:
+		<b>float scale</b>\n\n
+		The amount that you want to scale by\n\n
+		<b>int dir</b>\n\n
+		The direction; 1 for uniform scaling, 2 for X, and 3 for Y.\n\n
+		<b>Point3 axis</b>\n\n
+		The axis that you want to scale the selected vertices by. This is in
+		the space of the window. */
 		virtual void fnScaleSelectedVertices(float scale,int dir,Point3 axis)=0;
+		/*! \remarks This method returns the position of the vertex.
+		\par Parameters:
+		<b>TimeValue t</b>\n\n
+		The time at which you want to get the vertex.\n\n
+		<b>int index</b>\n\n
+		The index of the vertex. */
 		virtual Point3* fnGetVertexPosition(TimeValue t,  int index)=0;
+		/*! \remarks This method returns the number of texture vertices */
 		virtual int fnNumberVertices()=0;
 
+		/*! \remarks This method sets the selected vertices x values in
+		absolute coordinates.
+		\par Parameters:
+		<b>float p</b>\n\n
+		The absolute position along the x axis  */
 		virtual void fnMoveX(float p)=0;
+		/*! \remarks This method sets the selected vertices y values in
+		absolute coordinates.
+		\par Parameters:
+		<b>float p</b>\n\n
+		The absolute position along the y axis */
 		virtual void fnMoveY(float p)=0;
+		/*! \remarks This method sets the selected vertices z values in
+		absolute coordinates.
+		\par Parameters:
+		<b>float p</b>\n\n
+		The absolute position along the s axis */
 		virtual void fnMoveZ(float p)=0;
 
+		/*! \remarks This method returns the selected polygons in the view
+		port as a bit array. */
 		virtual BitArray* fnGetSelectedPolygons()=0;
+		/*! \remarks This method selects the polygons in the view ports.
+		\par Parameters:
+		<b>BitArray *sel</b>\n\n
+		The polygons you wish to select. */
 		virtual void fnSelectPolygons(BitArray *sel)=0;
+		/*! \remarks This method returns whether a polygon is selected or not.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the polygon to check.
+		\return    */
 		virtual BOOL fnIsPolygonSelected(int index)=0;
+		/*! \remarks This method returns the number of polygons in the object.
+		*/
 		virtual int fnNumberPolygons()=0;
 
+		/*! \remarks This method detaches any vertex that is not completely
+		surrounded by selected vertices. This is similar to a polygon selection
+		detach except it uses the vertex selection to determine what is
+		detached. */
 		virtual void fnDetachEdgeVerts()=0;
 
+		/*! \remarks This method will press the Flip Horizontal button in the
+		edit floater. */
 		virtual void fnFlipH()=0;
+		/*! \remarks This method will press the Flip Vertical button in the
+		edit floater. */
 		virtual void fnFlipV()=0;
 
+		/*! \remarks This method returns whether the edit window aspect ratio
+		is locked or not, if the aspect ratio is not locked the image will try
+		stretch to fit the aspect ratio of the window.
+		\return  TRUE if locked; FALSE if unlocked. */
 		virtual BOOL	fnGetLockAspect()=0;
+		/*! \remarks This method sets the Lock Aspect Ratio value
+		\par Parameters:
+		<b>BOOL a</b>\n\n
+		TRUE to lock; FALSE to unlock. */
 		virtual void	fnSetLockAspect(BOOL a)=0;
 
+		/*! \remarks This method returns the scaling factor when the user
+		applies a planar map. The smaller the value the more planar map is
+		scaled down. */
 		virtual float	fnGetMapScale()=0;
+		/*! \remarks This method sets the scaling factor when the user applies
+		a planar map. The smaller the value the more planar map is scaled down
+		\par Parameters:
+		<b>float sc</b>\n\n
+		The scaling factor for planar map. */
 		virtual void	fnSetMapScale(float sc)=0;
 
+		/*! \remarks This method takes the current polygon selection and uses
+		it to select the texture vertices that are associated with it. */
 		virtual void	fnGetSelectionFromFace()=0;
+		/*! \remarks This method sets a flag to determines how Unwrap will
+		behave when a topology change occurs. If update is TRUE the mapping
+		gets reset, otherwise unwrap skips mapping the object if it has a
+		different topology. It is sometimes useful to turn this off if you have
+		MeshSmooth or other topology changing modifiers below Unwrap that have
+		different topologies when rendering.
+		\par Parameters:
+		<b>BOOL update</b>\n\n
+		This determines whether the mapping is reset on topology change. TRUE
+		to update, otherwise FALSE. */
 		virtual void	fnForceUpdate(BOOL update)= 0;
 
+		/*! \remarks This method zooms the selected or all the viewports to
+		zoom to the current planar map gizmo.
+		\par Parameters:
+		<b>BOOL all</b>\n\n
+		This determines whether the active or all the viewports get zoomed.
+		TRUE to zoom all viewports, FALSE to view the active viewport. */
 		virtual void	fnZoomToGizmo(BOOL all)= 0;
 
+		/*! \remarks This method sets the position of a UVW vertex at a
+		specific time.
+		\par Parameters:
+		<b>TimeValue t</b>\n\n
+		The time at what you want to set the position.\n\n
+		<b>int index</b>\n\n
+		The index of the vertex.\n\n
+		<b>Point3 pos</b>\n\n
+		The position of the vertex in UVW space. */
 		virtual void	fnSetVertexPosition(TimeValue t, int index, Point3 pos) = 0;
+		/*! \remarks This method marks a vertex that it is dead, and no longer
+		in use. Vertices are not actually deleted they are just marked and
+		recycled when needed. That means when a vertex is added vertices marked
+		as dead will be the first ones checked. If there are no dead vertices,
+		the vertex is appended to the end of the list. Using this function
+		carefully since marking a vertex as dead that is actually in use will
+		cause strange results.
+		\par Parameters:
+		<b>int vertex</b>\n\n
+		The index of the vertex to mark as dead. */
 		virtual void	fnMarkAsDead(int index) = 0;
 
+		/*! \remarks This method retrieves the numbers of vertices that a face
+		contains. A face can contain 3 to N number of points depending on what
+		type of topology Unwrap is working on. For Tri Meshes this is always 3,
+		for patches this can be 3 or 4, and for polygons this can be 3 or
+		greater. Unwrap abstracts all three object types into one generic
+		format.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the face to inspect. */
 		virtual int		fnNumberPointsInFace(int index)=0;
+		/*! \remarks This method retrieves the index of a vertex, from a face.
+		A face contains 0 to N number of vertices. So to retrieve a particular
+		vertex index, you give it the face index and the I-th vertex that you
+		want to inspect. So if you wanted to look at the 3 vertex on face 1 you
+		would call <b>GetVertexIndexFromFace(1,3)</b>.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the face to inspect.\n\n
+		<b>int vertexIndex</b>\n\n
+		The I-th vertex of that you want to retrieve. This value should range
+		from 1 to the number of vertices that the face contains.
+		\return    */
 		virtual int		fnGetVertexIndexFromFace(int index,int vertexIndex)=0;
+		/*! \remarks This method retrieves the index of a handle, from a face.
+		A face contains 0 to N number of handles. So to retrieve a particular
+		handle index, you give it the face index and the I-th handle that you
+		want to inspect. So if you wanted to look at the 3 handle on face 1 you
+		would call <b>GetHandleIndexFromFace(1,3)</b>. This only applies for
+		patch meshes.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the face to inspect.\n\n
+		<b>int vertexIndex</b>\n\n
+		The I-th handle of that you want to retrieve. This value should range
+		from 1 to the number of vertices*2 that the face contains. */
 		virtual int		fnGetHandleIndexFromFace(int index,int vertexIndex)=0;
+		/*! \remarks This method retrieves the index of a interior handle,
+		from a face. A face contains 0 to N number of interior handles. So to
+		retrieve a particular interior handle index, you give it the face index
+		and the I-th interior handle that you want to inspect. So if you wanted
+		to look at the 3 interior handle on face 1 you would call
+		<b>GetInteriorIndexFromFace(1,3)</b>. This only applies for patch
+		meshes.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the face to inspect.\n\n
+		<b>int vertexIndex</b>\n\n
+		The I-th interior handle of that you want to retrieve. This value
+		should range from 1 to the number of vertices that the face contains.
+		*/
 		virtual int		fnGetInteriorIndexFromFace(int index,int vertexIndex)=0;
+		/*! \remarks This method retrieves the index of a geometric vertex,
+		from a face. This the vertex that is attached to the mesh and not the
+		texture faces. A face contains 0 to N number of vertices. So to
+		retrieve a particular vertex index, you give it the face index and the
+		I-th vertex that you want to inspect. So if you wanted to look at the 3
+		vertex on face 1 you would call <b>GetVertexGeomIndexFromFace(1,3)</b>.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the face to inspect.\n\n
+		<b>int vertexIndex</b>\n\n
+		The I-th vertex of that you want to retrieve. This value should range
+		from 1 to the number of vertices that the face contains. */
 		virtual int		fnGetVertexGIndexFromFace(int index,int vertexIndex)=0;
+		/*! \remarks This method retrieves the index of a geometric handle
+		from a patch. This the handle that is attached to the patch and not the
+		texture faces. A face contains 0 to N number of handle. So to retrieve
+		a particular handle index, you give it the face index and the I-th
+		handle that you want to inspect. So if you wanted to look at the 3
+		handle on face 1 you would call <b>GetHandleGeomIndexFromFace(1,3)</b>.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the face to inspect.\n\n
+		<b>int vertexIndex</b>\n\n
+		The I-th handle of that you want to retrieve. This value should range
+		from 1 to the number of vertices*2 that the face contains. */
 		virtual int		fnGetHandleGIndexFromFace(int index,int vertexIndex)=0;
+		/*! \remarks This method retrieves the index of a geometric interior
+		handle from a patch. This the interior handle that is attached to the
+		patch and not the texture faces. A face contains 0 to N number of
+		interior handle. So to retrieve a particular interior handle index, you
+		give it the face index and the I-th interior handle that you want to
+		inspect. So if you wanted to look at the 3 interior handle on face 1
+		you would call <b>GetInteriorGeomIndexFromFace(1,3)</b>.
+		\par Parameters:
+		<b>int index</b>\n\n
+		The index of the face to inspect.\n\n
+		<b>int vertexIndex</b>\n\n
+		The I-th interior handle of that you want to retrieve. This value
+		should range from 1 to the number of vertices that the face contains.
+		*/
 		virtual int		fnGetInteriorGIndexFromFace(int index,int vertexIndex)=0;
 
+		/*! \remarks This method allows you to manipulate the position of
+		vertex attached to a face. Basically it detaches the vertex if multiple
+		faces share that vertex and then moves it to the position specified. So
+		if you want to move the 3rd vertex of face 1 to .5,.5,.0 you would do
+		setFaceVertex [.5 .5 .0] 1 3. If you don't want the vertex broken use
+		SetVertexSPosition.
+		\par Parameters:
+		<b>Point3 pos</b>\n\n
+		The position that you want to move a vertex to.\n\n
+		<b>int fIndex</b>\n\n
+		The index of the face that you wish to work on.\n\n
+		<b>int ithV</b>\n\n
+		The ith vertex of the face that you want to change\n\n
+		<b>BOOL sel</b>\n\n
+		Whether or not to select the vertex after it is recreated */
 		virtual void	fnAddPoint(Point3 pos, int fIndex,int ithV, BOOL sel)=0;
+		/*! \remarks This method is identical to SetFaceVertex except works on
+		patch handles.
+		\par Parameters:
+		<b>Point3 pos</b>\n\n
+		The position that you want to move a vertex to.\n\n
+		<b>int fIndex</b>\n\n
+		The index of the face that you wish to work on.\n\n
+		<b>int ithV</b>\n\n
+		The ith vertex of the face that you want to change\n\n
+		<b>BOOL sel</b>\n\n
+		Whether or not to select the vertex after it is recreated */
 		virtual void	fnAddHandle(Point3 pos, int fIndex,int ithV, BOOL sel)=0;
+		/*! \remarks This method is identical to SetFaceVertex except works on
+		patch interior handles.
+		\par Parameters:
+		<b>Point3 pos</b>\n\n
+		The position that you want to move a vertex to.\n\n
+		<b>int fIndex</b>\n\n
+		The index of the face that you wish to work on.\n\n
+		<b>int ithV</b>\n\n
+		The ith vertex of the face that you want to change\n\n
+		<b>BOOL sel</b>\n\n
+		Whether or not to select the vertex after it is recreated */
 		virtual void	fnAddInterior(Point3 pos, int fIndex,int ithV, BOOL sel)=0;
 
+		/*! \remarks This method allows you to set the index of the ith vertex
+		of a face.
+		\par Parameters:
+		<b>int fIndex</b>\n\n
+		The index of the face that you wish to work on.\n\n
+		<b>int ithV</b>\n\n
+		The ith vertex of the face that you want to manipulate.\n\n
+		<b>int vIndex</b>\n\n
+		The index into the vertex list that you want to set to */
 		virtual void	fnSetFaceVertexIndex(int fIndex,int ithV, int vIndex)=0;
+		/*! \remarks This method is identical to setFaceVertexIndex but works
+		on handles for patches.
+		\par Parameters:
+		<b>int fIndex</b>\n\n
+		The index of the face that you wish to work on.\n\n
+		<b>int ithV</b>\n\n
+		The ith vertex of the face that you want to manipulate.\n\n
+		<b>int vIndex</b>\n\n
+		The index into the vertex list that you want to set to */
 		virtual void	fnSetFaceHandleIndex(int fIndex,int ithV, int vIndex)=0;
+		/*! \remarks This method is identical to setFaceVertexIndex but works
+		on interior handles for patches.
+		\par Parameters:
+		<b>int fIndex</b>\n\n
+		The index of the face that you wish to work on.\n\n
+		<b>int ithV</b>\n\n
+		The ith vertex of the face that you want to manipulate.\n\n
+		<b>int vIndex</b>\n\n
+		The index into the vertex list that you want to set to\n\n
+		  */
 		virtual void	fnSetFaceInteriorIndex(int fIndex,int ithV, int vIndex)=0;
 
+		/*! \remarks This method forces the viewport and dialog to update. */
 		virtual void	fnUpdateViews()=0;
 
+		/*! \remarks This method looks at the current face selection in the
+		stack, and copies it to the unwrap face selection. The reason this is
+		useful is that if some one creates a new selection modifier Unwrap can
+		use it. An example would be if you applied to Unwrap to a whole
+		editable mesh , then you went back into the editable mesh, selected
+		some faces by smoothing group, then turned off the face subobject
+		selection. If you went back to Unwrap you could get this selection by
+		calling getFaceSelectionFromStack. */
 		virtual void	fnGetFaceSelFromStack()=0;
 
 
 	};
 
+/*!
+\par Description:
+<b>This class is only available in release 5 or later.</b>\n\n
+The new class allows for Normal, Flatten, and Unfold mapping. You can bring
+them up through a dialog or through a script command. All these tools basically
+work the same. They are either applied to the current selected faces or the
+whole object if no faces are selected.\n\n
+As this class has been fully developed with the new Function-Published System
+(FPS), all of its methods have a one-to-one correspondence with MaxScript
+commands. For the sake of brevity, references to MaxScript commands mean that
+there is an attendant C++ method in iunwrap.h that is prepended by lowercase
+<b>fn</b>. Examples of this are as follows ( MaxScript and its attendant C++
+method):\n\n
+copy <b>fpCopy()</b>;\n\n
+normalMapNoParams <b>fnNormalMapNoParams().</b>\n\n
+There are three distinct modes of unmapping:\n\n
+<b>Normal Mapping</b>\n\n
+Normal Mapping is mapping based solely are the normals provided. This is
+identically to box mapping except you customize what normals you want to
+project on. There are three methods to apply a "normalMap" which applies a
+normal map based on the parameters passed in (see the methods below) ,
+"normalMapNoParams" which applies a normal map using the default setting, and
+"normalMapDialog" which brings up a dialog that lets you set the setting. Right
+now there are 6 types of default mapping Back/Front, Left/Right, Top/Bottom,
+Box Mapping No Top, Box Mapping, and Diamond mapping. Just apply the mapping to
+a teapot to see the differences they are pretty obvious once you see the
+effect. Parameters in the Normal Mapping dialog are:\n\n
+  <ul> <li> Mapping Type which are the 6 mapping types listed above. </li>
+<li> Spacing which determines how much space there is between each cluster.
+</li> <li> Normalize Cluster will normalize the cluster from 0 to 1 </li> <li>
+Rotate Clusters will rotate the clusters so they take the least amount of area.
+</li> <li> Align By Width will sort the clusters by there width otherwise it
+will use their heights. </li> </ul>  \n\n
+Hitting the Save As Default will take the current setting and set them as
+defaults for the next time you bring up the dialog and when you use the script
+command "<b>normalMapNoParams</b>".\n\n
+<b>Flatten Mapping</b>\n\n
+Flatten Mapping is similar to normal mapping, except it uses an angle threshold
+to define the clusters and the clusters will always be contiguous faces. This
+type of mapping will generate mapping that does not overlap so it is useful for
+baking textures and lighting. Just like normal mapping this comes in 3 flavors
+"flattenMap" which applies a normal map based on the parameters passed in (see
+the methods below) , "flattenMapNoParams" which applies a map using the default
+setting, and "flattenMapDialog" which brings up a dialog that lets you set the
+setting. The parameters for the Flatten Map Dialog are:\n\n
+Face Angle Threshold - when building contiguous faces this the angle used to
+determine whether a face is part of that cluster. The larger this angle the
+larger the cluster will be, but you will get more distortion since the texture
+faces area will start deviating from there geometric face area.   <ul>
+<li> Spacing which determines how much space there is between each cluster.
+</li> <li> Normalize Cluster will normalize the cluster from 0 to 1 </li> <li>
+Rotate Clusters will rotate the clusters so they take the least amount of area.
+</li> <li> Fill Holes will fill clusters with holes. It places smaller cluster
+in the gaps of larger clusters. </li> </ul>  \n\n
+<b>Unfold Mapping</b>\n\n
+Unfold Mapping where as the Normal and Flatten Mapping basically use a lot of
+planar mapping to get their results, this is an actual unfolding algorithm. It
+guarantees that all texture faces will have the exact same proportions as their
+geometric equivalents, but you may get faces that overlap. This type of mapping
+is only good on meshes that are very regular things like cylinders etc. This
+has the same type of function calls as the above "unfoldMap" which applies an
+unfold map based on the parameters passed in (see the methods below) ,
+"unfoldMapNoParams" which applies a map using the default setting, and
+"unfoldMapDialog" which brings up a dialog that lets you set the setting. The
+parameters for the Unfold Map Dialog are: <ul> <li> Unfold Type which consists
+of Walk to closest face and Walk to farthest face. This determines the order of
+which face gets unfolded. Under almost all conditions you want to walk to the
+closest face. </li> <li> Normalize Cluster will normalize the cluster from 0 to
+1 </li> </ul>  \n\n
+Copy/Paste allows you to copy a texture face/faces from one part or mesh to
+another or to a new mesh. These functions are extremely topology dependant so
+if you copy faces onto faces that have a different topology or face order you
+will get unpredictable results. There is a "copy" script which takes the
+current selected faces and puts them in the copy buffer. There is the "Paste"
+and "PasteInstance" commands which do the pasting to current selected faces.
+"Paste" take one parameter called rotate which determines if every time you
+paste to the same face whether the tvs are reoriented. For instance if you
+paste a quad onto a another quad there are actually 4 possible ways you can
+paste it onto it. If rotate is on, every time you paste it will go onto the
+next variation. "Paste Instance" forces the faces that are being pastes to use
+the vertices that the copy buffer use (NOTE you cannot paste instance across
+objects). This similar to doing a regular paste and then selecting all the
+overlapping vertices and doing a weld. There is no rotate option with this
+method. As noted above Pasting faces that have a different topology or face
+order will result in unpredictable results.\n\n
+Stitching allows you find all the texture vertices that are assigned to the
+same geometric vertex and bring them all to the same spot and weld them
+together. This allows you take faces that geometrically contiguous, but not
+texture face contiguous and line them up. There is a stitchVerts command which
+takes parameters, stitchVertsNoParams which uses the current defaults, and a
+stitchVertsDialog which brings up a dialog to apply a stitch and set defaults.
+The Stitch Tool params are:\n\n
+  <ul> <li> Align Cluster which if checked and the edges to be stitched
+are on separate clusters it will try to align the clusters and then stitch the
+vertices. </li> <li> Bias determines which direction the vertices will move (to
+or from the source). At a Bias of 0.0 the vertices will move to the source and
+1.0 they will move to the target. </li> </ul>  \n\n
+Note stitching will respect the soft selection.\n\n
+
+\par MaxScript Commands / Methods:
+Note: the following are MaxScript commands, however, referring to the above
+qualifier, their C++ method name is the same as in MaxScript but prepended with
+fn.\n\n
+The format for input/output parameters is as follows:\n\n
+\<output type\> \<name of function\> \<input type params 1...n\>\n\n
+<b>copy</b> - this takes the selected faces and places them in the copy
+buffer\n\n
+<b>paste</b>\n\n
+rotate TYPE_BOOL if this on, every time you paste to the same selection it will
+try a different variation\n\n
+This paste the current copy buffer onto the current face selection.\n\n
+<b>pasteInstance</b> this forces the faces that are being pastes to use the
+vertices that the copy buffer use (NOTE you cannot paste instance across
+objects). This similar to doing a regular paste and then selecting all the
+overlapping vertices and doing a weld. There is no rotate option with this
+method.\n\n
+<b>SetDebugLevel</b>\n\n
+level TYPE_INT level of debug info 0 means no debug info, the higher the value
+the more spam you will see in your script window\n\n
+Debugging tool so I can control the amount of debug info that goes to the
+listener and script window.\n\n
+<b>TYPE_BOOL getTileMap</b> - returns whether the background is tiled.\n\n
+<b>setTileMap</b>\n\n
+tile TYPE_BOOL - whether or not to tile the background\n\n
+This allows you set the tile state of the background\n\n
+<b>TYPE_INT getTileMapLimit</b> - returns the max number of tiles to use in a
+direction\n\n
+<b>setTileMapLimit</b>\n\n
+limit TYPE_INT - the number of tile to limit in a direction\n\n
+This allows you to set the tile limit\n\n
+<b>TYPE_FLOAT getTileMapBrightness</b> returns the brightness of the tiles.\n\n
+<b>setTileMapBrightness</b> brightness\n\n
+TYPE_FLOAT - the brightness of the tiled maps\n\n
+This allows you to set the brightness of the tiled maps\n\n
+New Maxscript funtions\n\n
+<b>TYPE_BOOL getShowMap</b> returns the state of the show map button\n\n
+<b>TYPE_VOID setShowMap</b>\n\n
+showMap TYPE_BOOL the state you want to set the show map button \n\n
+Lets you set the state of the show map button \n\n
+<b>TYPE_BOOL getLimitSoftSel</b> returns whether the soft selection limit is
+on/off\n\n
+<b>SetLimitSoftSel</b>\n\n
+limit TYPE_BOOL state the to set the soft selection limit\n\n
+Allows you to set the soft selection limit state\n\n
+<b>TYPE_INT getLimitSoftSelRange</b> returns the edge limit for the for the
+soft selection\n\n
+<b>setLimitSoftSelRange</b>\n\n
+range TYPE_INT this is how far out in edges that soft selection will expand
+to\n\n
+This lets you set the edge limit range for soft selection\n\n
+<b>TYPE_FLOAT getVertexWeight</b>\n\n
+ index TYPE_INT the index of the vertex you want to inspect\n\n
+ returns the soft selection weight of a particular vertex\n\n
+<b>setVertexWeight</b>\n\n
+index TYPE_INT the index of the vertex you want to change\n\n
+weight TYPE_FLOAT the soft selection weight you want to set the vertex to\n\n
+This lets you set the soft selection weight of a particular vertex. Note once
+you set the weight of a vertex, it is tagged as being modified and will not
+change value unless you unmodifiy or call setVertexWeight on it again.\n\n
+<b>TYPE_BOOL isWeightModified</b>\n\n
+index TYPE_INT the index of the vertex you want to inspect\n\n
+ This returns whether a vertex is modified or not.\n\n
+<b>modifyWeight</b>\n\n
+ index TYPE_INT the index of the vertex you want to change\n\n
+modify TYPE_BOOL the modified state of the vertex\n\n
+This lets you set the modified state of vertex. If a vertex is modified it
+ignores regular UI soft selection and the vertex soft selection weight is
+locked to it current state and can only be changed by the setVertexWeight
+method.\n\n
+<b>TYPE_BOOL getGeomSelectElementMode</b> returns whether you are in element
+mode for face\n\n
+selection in the viewport.\n\n
+<b>setGeomSelectElementMode</b>\n\n
+mode TYPE_BOOL - the state that you want to put viewport selection in\n\n
+Lets you set the viewport element mode.\n\n
+<b>TYPE_BOOL getGeomPlanarThresholdMode</b> return the whether you are in
+planar select mode.\n\n
+<b>setGeomPlanarThresholdMode</b>\n\n
+mode TYPE_BOOL the state that you want to put planar selection mode\n\n
+Lets set the planar selection mode.\n\n
+<b>TYPE_FLOAT getGeomPlanarThreshold</b> return the planar selection angle
+threshold\n\n
+<b>setGeomPlanarThreshold</b>\n\n
+angle TYPE_FLOAT the angle threshold\n\n
+Lets you set the angle threshold for the planar selection mode.\n\n
+<b>TYPE_INT getWindowX</b> returns the current X position of the Unwrap Edit
+window\n\n
+<b>TYPE_INT getWindowY</b> returns the current Y position of the Unwrap Edit
+window\n\n
+<b>TYPE_INT getWindowW</b> returns the current width of the Unwrap Edit
+window\n\n
+<b>TYPE_INT getWindowH</b> returns the current height of the Unwrap Edit
+window\n\n
+<b>TYPE_BOOL getIgnoreBackFaceCull</b> returns the state of the Ignore Back
+Face mode\n\n
+<b>setIgnoreBackFaceCull</b>\n\n
+ ignoreBackFaceCull TYPE_BOOL state of the Ignore Back Faces mode\n\n
+Lets you set the Ignore Back Face mode\n\n
+<b>TYPE_BOOL getOldSelMethod</b> returns whether the system is in the old
+selection mode. Where drag selection always uses back faces and single pick
+mode ignore back faces.\n\n
+<b>SetOldSelMethod</b>\n\n
+oldSelMethod TYPE_BOOL the state of the old selection method\n\n
+This lets you set the system back to the old selection method. Where drag
+selection always uses back faces and single pick mode ignore back faces.\n\n
+This will override the Ignore Back Faces mode.\n\n
+<b>SelectByMatID</b>\n\n
+matID TYPE_INT the matID of the face that you want to select\n\n
+This lets you select faces by material ids.\n\n
+<b>selectBySG</b>\n\n
+sg TYPE_INT the smoothing group that you want to select\n\n
+This lets you select faces by smoothing group\n\n
+<b>TYPE_VOID expandGeomFaceSelection</b> - expands your current viewport face
+selection\n\n
+<b>TYPE_VOID contractGeomFaceSelection</b>- contracts your current viewport
+face selection\n\n
+<b>TYPE_BOOL getAlwaysEdit</b> - This returns whether the always edit mode is
+on. This mode will always bring up the edit dialog when the Unwrap rollup
+window is displayed.\n\n
+<b>TYPE_VOID setAlwaysEdit</b>\n\n
+always TYPE_BOOL the state that you want to set the always edit mode to.\n\n
+This lets you set the always edit mode. This mode will always bring up the edit
+dialog when the Unwrap rollup window is displayed.\n\n
+<b>TYPE_BOOL getShowVertexConnections</b> this returns whether vertex
+connection indices are displayed. Vertex Connections are TV vertices that share
+the same geometric vertices\n\n
+<b>TYPE_VOID setShowVertexConnections</b>\n\n
+show TYPE_BOOL whether to display the vertex connection data.\n\n
+This lets you toggle the vertex connection data.\n\n
+<b>TYPE_BOOL getFilterSelected</b> this returns the state of the Filter
+Selected Faces button\n\n
+<b>TYPE_VOID setFilterSelected</b>\n\n
+filter TYPE_BOOL the filter state\n\n
+This lets you set the Filter Selected Faces button\n\n
+<b>TYPE_BOOL getSnap</b> this returns the snap state.\n\n
+<b>TYPE_VOID setSnap</b>\n\n
+snap TYPE_BOOL the snap state\n\n
+This lets you set the snap state.\n\n
+<b>TYPE_BOOL getLock</b> this returns the lock selection state\n\n
+<b>TYPE_VOID setLock</b>\n\n
+lock TYPE_BOOL state of the lock selection.\n\n
+This lets you set the state of the lock selection\n\n
+<b>TYPE_VOID pack</b>\n\n
+method TYPE_INT - 0 is a linear packing algorithm fast but not that efficient,
+1 is a recursive algorithm slower but more efficient.\n\n
+spacing TYPE_FLOAT - the gap between cluster in percentage of the edge distance
+of the square\n\n
+normalize TYPE_BOOL - whether the clusters will be fit to 0 to 1 space.\n\n
+rotate TYPE_BOOL - whether a cluster will be rotated so it takes up less
+space.\n\n
+fillholes TYPE_BOOL - whether smaller clusters will be put in the holes of the
+larger cluster.\n\n
+This lets you pack the texture vertex elements so that they fit within a square
+space.\n\n
+<b>TYPE_VOID packNoParams</b> - this packs the clusters using the default
+parameters.\n\n
+<b>TYPE_VOID packDialog</b> - this brings up a dialog that lets the user set
+the parameters and then packs the clusters.\n\n
+<b>TYPE_INT getTVSubObjectMode</b> sets the current texture subobject mode 1
+vertices, 2 edges, 3 faces.\n\n
+<b>TYPE_VOID setTVSubObjectMode</b>\n\n
+mode TYPE_INT - the subobject mode 1 vertices, 2 edges, 3 faces.\n\n
+Lets you set the tv subobject mode.\n\n
+<b>TYPE_BITARRAY getSelectedFaces</b> returns the selected face list\n\n
+<b>TYPE_VOID selectFaces</b>\n\n
+Selection TYPE_BITARRAY selection that you want to make the face selection\n\n
+This lets you set the face selection\n\n
+<b>TYPE_BOOL IsFaceSelected</b>\n\n
+Index TYPE_INT the index of the face you want to check\n\n
+This lets you check to see if a face is selected.\n\n
+<b>TYPE_INT getFillMode</b> - returns the fill mode type for face selections.
+The fill modes are as follows.\n\n
+<b>FILL_MODE_OFF   1</b>\n\n
+<b>FILL_MODE_SOLID   2</b>\n\n
+<b>FILL_MODE_BDIAGONAL  3</b>\n\n
+<b>FILL_MODE_CROSS  4</b>\n\n
+<b>FILL_MODE_DIAGCROSS  5</b>\n\n
+<b>FILL_MODE_FDIAGONAL  6</b>\n\n
+<b>FILL_MODE_HORIZONAL  7</b>\n\n
+<b>FILL_MODE_VERTICAL  8</b>\n\n
+<b>TYPE_VOID setFillMode</b>\n\n
+mode TYPE_INT - the fill mode that you want to set\n\n
+This lets you set the fill mode for selected faces.\n\n
+<b>MoveSelected, RotateSelected, RotateSelectedCenter, ScaleSelectedCenter</b>,
+and <b>ScaleSelected</b> are identical to there vertex counter parts but are
+applied to the current selection.\n\n
+<b>TYPE_VOID MoveSelected</b>\n\n
+Offset TYPE_POINT3\n\n
+<b>TYPE_VOID RotateSelectedCenter</b>\n\n
+Angle TYPE_FLOAT\n\n
+<b>TYPE_VOID RotateSelected</b>\n\n
+Angle TYPE_FLOAT\n\n
+Axis TYPE_POINT3\n\n
+<b>TYPE_VOID ScaleSelectedCenter</b>\n\n
+Scale TYPE_FLOAT\n\n
+Dir TYPE_INT\n\n
+<b>TYPE_VOID ScaleSelected</b>\n\n
+Scale TYPE_FLOAT\n\n
+Dir TYPE_INT\n\n
+Axis TYPE_POINT3\n\n
+<b>TYPE_BITARRAY getSelectedEdges</b> returns the selected edge list\n\n
+<b>TYPE_VOID selectEdges</b>\n\n
+Selection TYPE_BITARRAY selection that you want to make the edge selection\n\n
+This lets you set the edge selection\n\n
+<b>TYPE_BOOL IsEdgeSelected</b>\n\n
+Index TYPE_INT the index of the edge you want to check\n\n
+This lets you check to see if a face is selected.\n\n
+<b>TYPE_BOOL getDisplayOpenEdges</b> returns whethe open edges will display\n\n
+<b>TYPE_VOID setDisplayOpenEdges</b>\n\n
+displayOpenEdges TYPE_BOOL the state of the open edge display\n\n
+This lets you set the open edge display\n\n
+<b>TYPE_POINT3 getOpenEdgeColor</b> returns the color used for the open
+edges\n\n
+<b>TYPE_VOID setOpenEdgeColor</b>\n\n
+color TYPE_POINT3 the color to be used for open edges\n\n
+This lets you set the open edge color\n\n
+<b>TYPE_BOOL getUVEdgeMode</b> returns whether you are in the UV Edge Selection
+mode. This mode will try to automatically select all the U or V edges when you
+select an edge. Since this is based on edges, the regular tri mesh may produce
+incorrect results since the hidden edges are not taken into account.\n\n
+<b>TYPE_VOID setUVEdgeMode</b>\n\n
+uvEdgeMode TYPE_BOOL the state of the you want to set the UV Edge mode\n\n
+This lets you set the UV Edge mode\n\n
+<b>TYPE_VOID uvEdgeSelect</b> - this is a command that will take your current
+edge selection and try to expand out along the U and V directions. Works best
+when you only have one edge selected.\n\n
+<b>TYPE_BOOL getOpenEdgeMode</b> returns whether you are in the Open Edge
+Selection mode. This mode will try to automatically select all the opens edges
+when you select an open edge.\n\n
+<b>TYPE_VOID setOpenEdgeMode</b>\n\n
+uvOpenMode TYPE_BOOL the state of the you want to set the Open Edge mode\n\n
+This lets you set the Open Edge mode\n\n
+<b>TYPE_VOID openEdgeSelect</b> - this is a command that will take your current
+selection and try to expand all the open edges in it.\n\n
+<b>TYPE_VOID vertToEdgeSelect</b> - this command takes your vertex selection
+and converts it to the edge selection.\n\n
+<b>TYPE_VOID vertToFaceSelect</b> - this command takes your vertex selection
+and converts it to the face selection.\n\n
+<b>TYPE_VOID edgeToVertSelect</b> - this command takes your edge selection and
+converts it to the vertex selection.\n\n
+<b>TYPE_VOID edgeToFaceSelect</b> - this command takes your edge selection and
+converts it to the face selection.\n\n
+<b>TYPE_VOID faceToVertSelect</b> - this command takes your face selection and
+converts it to the vertex selection.\n\n
+<b>TYPE_VOID faceToEdgeSelect</b> - this command takes your face selection and
+converts it to the edge selection.\n\n
+<b>TYPE_BOOL getDisplayHiddenEdges</b> return whether hidden edges of a tri
+mesh are displayed.\n\n
+<b>TYPE_VOID setDisplayHiddenEdges</b>\n\n
+displayHiddenEdges TYPE_BOOL - the state that you want to the hidden display to
+be.\n\n
+This lets you turn on/off whether tri mesh hidden edges are displayed.\n\n
+<b>TYPE_POINT3 getHandleColor</b> - returns the color that will be used to
+display patch handles.\n\n
+<b>TYPE_VOID setHandleColor</b>\n\n
+color TYPE_POINT3 - the color that you want to set patch handles to\n\n
+This lets you set the color that will be used to display patch handles.\n\n
+<b>TYPE_BOOL getFreeFormMode</b> this toggle the free form mode on and off.
+This mode is similar to the Photoshops free form mode. You select any where
+inside the bounding rectangle to move the selection. You select the corners to
+scale the selection, and you you select the edge centers to rotate the
+selection. You can also move the center cross which is your rotation pivot
+point.\n\n
+<b>TYPE_VOID setFreeFormMode</b>\n\n
+freeFormMode TYPE_BOOL the state of the free form mode.\n\n
+Lets you turn on/off the free from mode.\n\n
+<b>TYPE_POINT3 getFreeFormColor</b> returns the color of the free form
+gizmo.\n\n
+<b>TYPE_VOID setFreeFormColor</b>\n\n
+color TYPE_POINT3 the color that you want the gizmo to be\n\n
+This lets you set the color of the Free Form Gizmo\n\n
+<b>TYPE_VOID ScaleSelectedXY</b>\n\n
+ScaleX TYPE_FLOAT the x scale factor\n\n
+ScaleY TYPE_FLOAT the y scale factor\n\n
+Axis TYPE_POINT3 the axis to scale around\n\n
+This lets you nu scale the current selection around an axis\n\n
+<b>TYPE_VOID SnapPivot</b>\n\n
+Pos TYPE_INT - the pivot position where\n\n
+1 is the center\n\n
+2 is the lower left of the selection\n\n
+3 is the lower center of the selection\n\n
+4 is the lower right of the selection\n\n
+5 is the right center of the selection\n\n
+6 is the upper right of the selection\n\n
+7 is the upper center of the selection\n\n
+8 is the upper left of the selection\n\n
+9 is the left center of the selection\n\n
+This lets you quickly snap the free form gizmo pivot the bounding
+rectangle.\n\n
+<b>TYPE_POINT3 getPivotOffset</b> - returns the pivot offset of the free form
+gizmo. This is an offset from the center of the selection.\n\n
+<b>TYPE_VOID setPivotOffset</b>\n\n
+offset TYPE_POINT3 the offset of the free form gizmo pivot\n\n
+This lets you set the offset of the free form gizmo pivot.\n\n
+<b>TYPE_POINT3 fnGetSelCenter</b> this returns the selection center so you can
+compute the pivot offset from a world uv position.\n\n
+<b>TYPE_BOOL getPolygonMode</b>\n\n
+This returns whether the polygon mode for sub object face mode is on. Polygon
+Mode will just select across triangles across hidden edges of a triangle.\n\n
+<b>TYPE_VOID setPolygonMode</b>\n\n
+mode TYPE_BOOL the state you want to set the Polygon Mode\n\n
+This lets you set the state the of the Polygon Mode\n\n
+<b>TYPE_VOID PolygonSelect</b>\n\n
+This is command that will take your current selection and expand it to include
+all polygons.\n\n
+<b>TYPE_VOID sketch</b>\n\n
+IndexList TYPE_INT_TAB the indices of the points you want to move.\n\n
+PositionList TYPE_POINT3_TAB the list of a points you want to align your
+vertices to.\n\n
+This lets you align texture vertices to a series of points\n\n
+<b>TYPE_VOID sketchNoParams</b>\n\n
+This puts you in sketch mode using the default parameters.\n\n
+<b>TYPE_VOID sketchDialog</b>\n\n
+This brings up the sketch options dialog.\n\n
+<b>TYPE_VOID sketchReverse</b>\n\n
+This will reverse the order of the select vertices that are being used for
+sketch  when you use the Use Current Selection option.\n\n
+<b>TYPE_INT getHitSize</b>\n\n
+This returns the hit size whne you do a single click in pixels.\n\n
+<b>TYPE_VOID SetHitSize</b>\n\n
+size TYPE_INT the size you want to set the hit size to\n\n
+This lets you set the hit size of a single click.\n\n
+<b>TYPE_BOOL getResetPivotOnSelection</b>\n\n
+This will return whether the Transform Gizmo will reset when the selection is
+changed.\n\n
+<b>TYPE_VOID SetResetPivotOnSelection</b>\n\n
+reset TYPE_BOOL the state you want to set the reset pivot on selection\n\n
+This lets you set the Reset the Pivot On Selection.\n\n
+<b>TYPE_BOOL getAllowSelectionInsideGizmo</b>\n\n
+This returns whether a user can select sub objects inside the gizmo or not. If
+this is FALSE the user is in move mode when inside the gizmo unless they are
+over the pivot. If this is TRUE the user is in move mode when they are inside
+and over a selected sub object otherwise they are in select mode.\n\n
+<b>TYPE_VOID Set AllowSelectionInsideGizmo</b>\n\n
+select TYPE_BOOL - the state you want to set the Allow Selection Inside Gizmo
+to be\n\n
+This lets you set the Allow Selection Inside Gizmo flag\n\n
+<b>TYPE_VOID SaveCurrentSettingsAsDefault</b>\n\n
+This takes the current state of Unwrap UVW and save it to the plugin cfg
+directory into a file called unwrapUVW.ini. The next time the user creates an
+Unwrap UVW modifier this ini file will be used to set the defaults.\n\n
+<b>TYPE_VOID LoadDefault</b>\n\n
+This will load the unwrapUVW.ini defaults into the current Unwrap UVW
+modifier.\n\n
+<b>TYPE_BOOL getShowShared</b>\n\n
+This returns whether shared sub objects are displayed. Shared sub objects are
+texture vertices or edges that share the same geometric vertex or edge.\n\n
+<b>TYPE_VOID setShowShared</b>\n\n
+select TYPE_BOOL whether to display shared sub objects or not.\n\n
+This lets you toggle the Show Shared flag.\n\n
+<b>TYPE_POINT3 getSharedColor</b>\n\n
+This returns the color that will be used to show shared sub objects.\n\n
+<b>TYPE_VOID setSharedColor</b>\n\n
+color TYPE_POINT3 the color to be used for shared sub objects\n\n
+This lets you set the color to be used for shared sub objects.\n\n
+<b>TYPE_BOOL getSyncSelectionMode</b>\n\n
+Returns whether the viewport and the dialog selections are synced \n\n
+<b>TYPE_VOID setSyncSelectionMode</b>\n\n
+sync TYPE_BOOL \n\n
+Lets you set whether the viewport and the dialog selections are
+synced \n\n
+<b>TYPE_VOID syncTVSelection</b>\n\n
+This is a commmand the synces the dialog to the viewport \n\n
+<b>TYPE_VOID syncGeomSelection</b>\n\n
+This is a commmand the synces the viewport to the dialog \n\n
+<b>TYPE_POINT3 getBackgroundColor</b>\n\n
+returns the color of the background in the dialog \n\n
+<b>TYPE_VOID setBackgroundColor</b>\n\n
+color TYPE_POINT3 \n\n
+Lets you set the color of the background in the dialog \n\n
+<b>TYPE_VOID updateMenuBar</b>\n\n
+Forces the menu bar to update \n\n
+<b>TYPE_BOOL getBrightnessAffectsCenterTile</b>\n\n
+This returns whether the brightness value affects the center tile \n\n
+<b>TYPE_VOID setBrightnessAffectsCenterTile</b>\n\n
+bright TYPE_BOOL \n\n
+This lets you set whether the brightness value affects the center
+tile \n\n
+<b>TYPE_BOOL getBlendTileToBackground</b>\n\n
+This returns whether the tiled images are blended to the background color or
+black \n\n
+<b>TYPE_VOID setBlendTileToBackground</b>\n\n
+blend TYPE_BOOL, \n\n
+This lets you set whether the tiled images are blended to the background color
+or black \n\n
+<b>TYPE_BOOL getPaintSelectMode</b>\n\n
+This returns whether you are in paint select mode \n\n
+<b>TYPE_VOID setPaintSelectMode</b>\n\n
+paint TYPE_BOOL, \n\n
+This lets you set whether you are in paint select mode \n\n
+<b>TYPE_INT getPaintSelectSize</b>\n\n
+Returns the size of the paint select brush this is clamped between 1 and
+15. \n\n
+<b>TYPE_VOID setPaintSelectSize</b>\n\n
+size TYPE_INT \n\n
+This lets you set the size of the paint select brush this is clamped between 1
+and 15. \n\n
+<b>TYPE_VOID PaintSelectIncSize</b>\n\n
+This increments the brush size by one \n\n
+<b>TYPE_VOID PaintSelectDecSize</b>\n\n
+This decrements the brush size by one \n\n
+<b>TYPE_INT GetTickSize</b>\n\n
+Returns the size of a selected vertex tick\n\n
+<b>TYPE_VOID SetTickSize</b>\n\n
+size TYPE_INT size of the tick\n\n
+This lets you set the size of a vertex tick */
 class IUnwrapMod2 : public FPMixinInterface
 	{
 	public:
@@ -806,11 +1832,6 @@ class IUnwrapMod2 : public FPMixinInterface
 			VFN_0(unwrap_unfoldmapdialog,fnUnfoldSelectedPolygonsDialog);
 			VFN_0(unwrap_unfoldmapnoparams,fnUnfoldSelectedPolygonsNoParams);
 			
-
-
-			VFN_0(unwrap_hideselectedpolygons,fnHideSelectedPolygons);
-			VFN_0(unwrap_unhideallpolygons,fnUnhideAllPolygons);
-
 			FN_1(unwrap_getnormal,TYPE_POINT3,fnGetNormal,TYPE_INT);
 
 			VFN_0(unwrap_setseedface,fnSetSeedFace);
@@ -844,7 +1865,8 @@ class IUnwrapMod2 : public FPMixinInterface
 			FN_0(unwrap_getshowmap,TYPE_BOOL, fnGetShowMap);
 			VFN_1(unwrap_setshowmap,fnSetShowMap,TYPE_BOOL);
 
-
+			FN_0(unwrap_getcheckertiling,TYPE_FLOAT, fnGetCheckerTiling);
+			VFN_1(unwrap_setcheckertiling,fnSetCheckerTiling,TYPE_FLOAT);
 //SELECTION STUFF
 			FN_0(unwrap_setlimitsoftsel,TYPE_BOOL, fnGetLimitSoftSel);
 			VFN_1(unwrap_getlimitsoftsel,fnSetLimitSoftSel,TYPE_BOOL);
@@ -868,10 +1890,10 @@ class IUnwrapMod2 : public FPMixinInterface
 			FN_0(unwrap_getgeom_planarmodethreshold,TYPE_FLOAT, fnGetGeomPlanarModeThreshold);
 			VFN_1(unwrap_setgeom_planarmodethreshold,fnSetGeomPlanarModeThreshold,TYPE_FLOAT);
 
-			FN_0(unwrap_getwindowx,TYPE_INT, fnGetWindowX);
-			FN_0(unwrap_getwindowy,TYPE_INT, fnGetWindowY);
-			FN_0(unwrap_getwindoww,TYPE_INT, fnGetWindowW);
-			FN_0(unwrap_getwindowh,TYPE_INT, fnGetWindowH);
+			FN_1(unwrap_getwindowx,TYPE_INT, fnGetWindowX, TYPE_bool);
+			FN_1(unwrap_getwindowy,TYPE_INT, fnGetWindowY, TYPE_bool);
+			FN_1(unwrap_getwindoww,TYPE_INT, fnGetWindowW, TYPE_bool);
+			FN_1(unwrap_getwindowh,TYPE_INT, fnGetWindowH, TYPE_bool);
 
 			FN_0(unwrap_getbackfacecull,TYPE_BOOL, fnGetBackFaceCull);
 			VFN_1(unwrap_setbackfacecull,fnSetBackFaceCull,TYPE_BOOL);
@@ -879,6 +1901,7 @@ class IUnwrapMod2 : public FPMixinInterface
 			FN_0(unwrap_getoldselmethod,TYPE_BOOL, fnGetOldSelMethod);
 			VFN_1(unwrap_setoldselmethod,fnSetOldSelMethod,TYPE_BOOL);
 
+			VFN_1(unwrap_setselectionmatid,fnSetSelectionMatID,TYPE_INT);
 			VFN_1(unwrap_selectbymatid,fnSelectByMatID,TYPE_INT);
 			VFN_1(unwrap_selectbysg,fnSelectBySG,TYPE_INT);
 
@@ -897,13 +1920,13 @@ class IUnwrapMod2 : public FPMixinInterface
 			FN_0(unwrap_getfilterselected,TYPE_BOOL, fnGetFilteredSelected);
 			VFN_1(unwrap_setfilterselected,fnSetFilteredSelected,TYPE_BOOL);
 
-			FN_0(unwrap_getsnap,TYPE_BOOL, fnGetSnap);
-			VFN_1(unwrap_setsnap,fnSetSnap,TYPE_BOOL);
+			FN_0(unwrap_getpixelsnap,TYPE_BOOL, fnGetPixelCornerSnap);
+			VFN_1(unwrap_setpixelsnap,fnSetPixelCornerSnap,TYPE_BOOL);
 
 			FN_0(unwrap_getlock,TYPE_BOOL, fnGetLock);
 			VFN_1(unwrap_setlock,fnSetLock,TYPE_BOOL);
 
-			VFN_5(unwrap_pack, fnPack,TYPE_INT, TYPE_FLOAT, TYPE_BOOL,TYPE_BOOL,TYPE_BOOL);
+			FN_5(unwrap_pack, TYPE_FLOAT, fnPack,TYPE_INT, TYPE_FLOAT, TYPE_BOOL,TYPE_BOOL,TYPE_BOOL);
 			VFN_0(unwrap_packnoparams, fnPackNoParams);
 			VFN_0(unwrap_packdialog, fnPackDialog);
 
@@ -946,11 +1969,11 @@ class IUnwrapMod2 : public FPMixinInterface
 
 			VFN_0(unwrap_openedgeselect,fnOpenEdgeSelect);
 
-			VFN_0(unwrap_selectverttoedge,fnVertToEdgeSelect);
-			VFN_0(unwrap_selectverttoface,fnVertToFaceSelect);
+			VFN_1(unwrap_selectverttoedge,fnVertToEdgeSelect, TYPE_BOOL);
+			VFN_1(unwrap_selectverttoface,fnVertToFaceSelect, TYPE_BOOL);
 
 			VFN_0(unwrap_selectedgetovert,fnEdgeToVertSelect);
-			VFN_0(unwrap_selectedgetoface,fnEdgeToFaceSelect);
+			VFN_1(unwrap_selectedgetoface,fnEdgeToFaceSelect, TYPE_BOOL);
 
 			VFN_0(unwrap_selectfacetovert,fnFaceToVertSelect);
 			VFN_0(unwrap_selectfacetoedge,fnFaceToEdgeSelect);
@@ -980,8 +2003,8 @@ class IUnwrapMod2 : public FPMixinInterface
 			VFN_0(unwrap_sketchdialog, fnSketchDialog);
 			VFN_0(unwrap_sketchreverse, fnSketchReverse);
  
-			FN_0(unwrap_gethitsize,TYPE_INT, fnGetHitSize);
-			VFN_1(unwrap_sethitsize, fnSetHitSize,TYPE_INT);
+			FN_1(unwrap_gethitsize,TYPE_INT, fnGetHitSize, TYPE_bool);
+			VFN_2(unwrap_sethitsize, fnSetHitSize,TYPE_INT, TYPE_bool);
 
 			FN_0(unwrap_getresetpivotonsel,TYPE_BOOL, fnGetResetPivotOnSel);
 			VFN_1(unwrap_setresetpivotonsel, fnSetResetPivotOnSel,TYPE_BOOL);
@@ -1004,9 +2027,6 @@ class IUnwrapMod2 : public FPMixinInterface
 			FN_0(unwrap_getsharedcolor,TYPE_POINT3, fnGetSharedColor);
 			VFN_1(unwrap_setsharedcolor, fnSetSharedColor,TYPE_POINT3);
 
-			VFN_2(unwrap_showicon, fnShowIcon,TYPE_INT,TYPE_BOOL);
-
-
 			FN_0(unwrap_getsyncselectionmode,TYPE_BOOL, fnGetSyncSelectionMode);
 			VFN_1(unwrap_setsyncselectionmode, fnSetSyncSelectionMode,TYPE_BOOL);
 
@@ -1028,21 +2048,21 @@ class IUnwrapMod2 : public FPMixinInterface
 			FN_0(unwrap_getpaintmode,TYPE_BOOL, fnGetPaintMode);
 			VFN_1(unwrap_setpaintmode, fnSetPaintMode,TYPE_BOOL);
 
-			FN_0(unwrap_getpaintsize,TYPE_INT, fnGetPaintSize);
-			VFN_1(unwrap_setpaintsize, fnSetPaintSize,TYPE_INT);
+			FN_1(unwrap_getpaintsize, TYPE_INT, fnGetPaintSize, TYPE_bool);
+			VFN_2(unwrap_setpaintsize, fnSetPaintSize,TYPE_INT, TYPE_bool);
 
 			VFN_0(unwrap_incpaintsize, fnIncPaintSize);
 			VFN_0(unwrap_decpaintsize, fnDecPaintSize);
 
-			FN_0(unwrap_getticksize,TYPE_INT, fnGetTickSize);
-			VFN_1(unwrap_setticksize, fnSetTickSize,TYPE_INT);
+			FN_1(unwrap_getticksize,TYPE_INT, fnGetTickSize, TYPE_bool);
+			VFN_2(unwrap_setticksize, fnSetTickSize,TYPE_INT, TYPE_bool);
 
 //NEW
 			FN_0(unwrap_getgridsize,TYPE_FLOAT, fnGetGridSize);
 			VFN_1(unwrap_setgridsize, fnSetGridSize,TYPE_FLOAT);
 
-			FN_0(unwrap_getgridsnap,TYPE_BOOL, fnGetGridSnap);
-			VFN_1(unwrap_setgridsnap, fnSetGridSnap,TYPE_BOOL);
+			FN_0(unwrap_getsnaptoggle,TYPE_BOOL, fnGetSnapToggle);
+			VFN_1(unwrap_setsnaptoggle, fnSetSnapToggle,TYPE_BOOL);
 
 			FN_0(unwrap_getgridvisible,TYPE_BOOL, fnGetGridVisible);
 			VFN_1(unwrap_setgridvisible, fnSetGridVisible,TYPE_BOOL);
@@ -1050,8 +2070,8 @@ class IUnwrapMod2 : public FPMixinInterface
 			FN_0(unwrap_getgridcolor,TYPE_POINT3, fnGetGridColor);
 			VFN_1(unwrap_setgridcolor, fnSetGridColor,TYPE_POINT3);
 
-			FN_0(unwrap_getgridstr,TYPE_FLOAT, fnGetGridStr);
-			VFN_1(unwrap_setgridstr, fnSetGridStr,TYPE_FLOAT);
+			FN_0(unwrap_getsnapstrength,TYPE_FLOAT, fnGetSnapStrength);
+			VFN_1(unwrap_setsnapstrength, fnSetSnapStrength,TYPE_FLOAT);
 
 
 			FN_0(unwrap_getautomap,TYPE_BOOL, fnGetAutoMap);
@@ -1106,9 +2126,6 @@ class IUnwrapMod2 : public FPMixinInterface
 		virtual void	fnUnfoldSelectedPolygons(int unfoldMethod,BOOL normalize)=0;
 		virtual void	fnUnfoldSelectedPolygonsDialog()=0;
 		virtual void	fnUnfoldSelectedPolygonsNoParams()=0;
-
-		virtual void	fnHideSelectedPolygons()=0;
-		virtual void	fnUnhideAllPolygons()=0;
 
 		virtual Point3*	fnGetNormal(int index)=0;
 		virtual void	fnSetSeedFace()=0;
@@ -1166,10 +2183,10 @@ class IUnwrapMod2 : public FPMixinInterface
 		virtual float	fnGetGeomPlanarModeThreshold() = 0;
 		virtual void	fnSetGeomPlanarModeThreshold(float threshold) = 0;
 
-		virtual int		fnGetWindowX() = 0;
-		virtual int		fnGetWindowY() = 0;
-		virtual int		fnGetWindowW() = 0;
-		virtual int		fnGetWindowH() = 0;
+		virtual int		fnGetWindowX(bool removeUIScaling = false) = 0;
+		virtual int		fnGetWindowY(bool removeUIScaling = false) = 0;
+		virtual int		fnGetWindowW(bool removeUIScaling = false) = 0;
+		virtual int		fnGetWindowH(bool removeUIScaling = false) = 0;
 
 
 		virtual BOOL	fnGetBackFaceCull() = 0;
@@ -1178,6 +2195,7 @@ class IUnwrapMod2 : public FPMixinInterface
 		virtual BOOL	fnGetOldSelMethod() = 0;
 		virtual void	fnSetOldSelMethod(BOOL oldSelMethod) = 0;
 
+		virtual void	fnSetSelectionMatID(int matID) = 0;
 		virtual void	fnSelectByMatID(int matID) = 0;
 		virtual void	fnSelectBySG(int sg) = 0;
 
@@ -1200,13 +2218,13 @@ class IUnwrapMod2 : public FPMixinInterface
 		virtual BOOL	fnGetFilteredSelected() = 0;
 		virtual void	fnSetFilteredSelected(BOOL filter) = 0;
 
-		virtual BOOL	fnGetSnap() = 0;
-		virtual void	fnSetSnap(BOOL snap) = 0;
+		virtual BOOL	fnGetPixelCornerSnap() = 0;
+		virtual void	fnSetPixelCornerSnap(BOOL snap) = 0;
 
 		virtual BOOL	fnGetLock() = 0;
 		virtual void	fnSetLock(BOOL snap) = 0;
 
-		virtual void	fnPack(int method,  float spacing, BOOL normalize, BOOL rotate, BOOL fillHoles) = 0;
+		virtual float	fnPack(int method,  float spacing, BOOL normalize, BOOL rotate, BOOL fillHoles) = 0;
 		virtual void	fnPackNoParams() = 0;
 		virtual void	fnPackDialog() = 0;
 
@@ -1248,11 +2266,11 @@ class IUnwrapMod2 : public FPMixinInterface
 		virtual void	fnUVEdgeSelect() = 0;
 		virtual void	fnOpenEdgeSelect() = 0;
 
-		virtual void	fnVertToEdgeSelect() = 0;
-		virtual void	fnVertToFaceSelect() = 0;
+		virtual void	fnVertToEdgeSelect(BOOL bPartialSelect = FALSE) = 0;
+		virtual void	fnVertToFaceSelect(BOOL bPartialSelect = FALSE) = 0;
 
 		virtual void	fnEdgeToVertSelect() = 0;
-		virtual void	fnEdgeToFaceSelect() = 0;
+		virtual void	fnEdgeToFaceSelect(BOOL bPartialSelect = FALSE) = 0;
 
 		virtual void	fnFaceToVertSelect() = 0;
 		virtual void	fnFaceToEdgeSelect() = 0;
@@ -1282,8 +2300,8 @@ class IUnwrapMod2 : public FPMixinInterface
 		virtual void	fnSketchDialog()=0;
 		virtual void	fnSketchReverse()=0;
 
-		virtual int		fnGetHitSize()=0;
-		virtual void	fnSetHitSize(int size)=0;
+		virtual int		fnGetHitSize(bool removeUIScaling = false)=0;
+		virtual void	fnSetHitSize(int size, bool applyUIScaling = false)=0;
 
 		virtual BOOL	fnGetResetPivotOnSel()=0;
 		virtual void	fnSetResetPivotOnSel(BOOL reset)=0;
@@ -1305,9 +2323,6 @@ class IUnwrapMod2 : public FPMixinInterface
 
 		virtual BOOL	fnGetShowShared()=0;
 		virtual void	fnSetShowShared(BOOL select)=0;
-
-		virtual void	fnShowIcon(int icon, BOOL show)=0;
-
 
 		virtual BOOL	fnGetSyncSelectionMode()=0;
 		virtual void	fnSetSyncSelectionMode(BOOL sync)=0;
@@ -1331,15 +2346,15 @@ class IUnwrapMod2 : public FPMixinInterface
 		virtual BOOL	fnGetPaintMode()=0;
 		virtual void	fnSetPaintMode(BOOL paint)=0;
 
-		virtual int		fnGetPaintSize()=0;
-		virtual void	fnSetPaintSize(int size)=0;
+		virtual int		fnGetPaintSize(bool removeUIScaling = false)=0;
+		virtual void	fnSetPaintSize(int size, bool applyUIScaling = false)=0;
 
 		virtual void	fnIncPaintSize()=0;
 		virtual void	fnDecPaintSize()=0;
 
 
-		virtual int		fnGetTickSize()=0;
-		virtual void	fnSetTickSize(int size)=0;
+		virtual int		fnGetTickSize(bool removeUIScaling = false)=0;
+		virtual void	fnSetTickSize(int size, bool applyUIScaling = false)=0;
 
 //new
 
@@ -1347,16 +2362,16 @@ class IUnwrapMod2 : public FPMixinInterface
 		virtual float	fnGetGridSize()=0;
 		virtual void	fnSetGridSize(float size)=0;
 
-		virtual BOOL	fnGetGridSnap()=0;
-		virtual void	fnSetGridSnap(BOOL snap)=0;
+		virtual BOOL	fnGetSnapToggle()=0;
+		virtual void	fnSetSnapToggle(BOOL snap)=0;
 		virtual BOOL	fnGetGridVisible()=0;
 		virtual void	fnSetGridVisible(BOOL visible)=0;
 
 		virtual Point3*	fnGetGridColor()=0;
 		virtual void	fnSetGridColor(Point3 color)=0;
 
-		virtual float	fnGetGridStr()=0;
-		virtual void	fnSetGridStr(float size)=0;
+		virtual float	fnGetSnapStrength()=0;
+		virtual void	fnSetSnapStrength(float size)=0;
 
 
 		virtual BOOL	fnGetAutoMap()=0;
@@ -1390,11 +2405,22 @@ class IUnwrapMod2 : public FPMixinInterface
 		virtual void	fnRelax(int iteration, float str, BOOL lockEdges, BOOL matchArea) = 0;
 		virtual void	fnFit(int iteration, float str) = 0;
 
-
+		virtual float	fnGetCheckerTiling() const = 0;
+		virtual void	fnSetCheckerTiling(const float tiling) = 0;
 	};
 
-
 //5.1.05
+
+/*! This class is only available in Max 6.0 and higher
+	\sa Class IUnwrapMod, Class IUnwrapMod2
+	\par Description:
+	UVW Unwrap has an auto background option which ties the current background to the current Material Filter ID. 
+	When the Material Filter ID is changed, it will automatically change the background to a map that uses that material ID. 
+	The GetAutoBackground and SetAutoBackground function published methods enable and disable this feature.\n\n
+	The remainder of the new methods are related to the Relax UV feature of UVW Unwrap. The relax UV dialog can be
+	invoked with the Relax2Dialog method. Or, the parameters within the dialog can be set and applied directly with the
+	Relax2 method. Get/SetRelaxBoundary corresponds to the "Keep Boundary Points Fixed" parameter. Get/SetRelaxSaddle corresponds 
+	to the "Save Outer Corners" parameter. */
 class IUnwrapMod3 : public FPMixinInterface  //interface for R6
 	{
 	public:
@@ -1499,29 +2525,48 @@ class IUnwrapMod4 : public FPMixinInterface  //interface for R7
 		FPInterfaceDesc* GetDesc();    // <-- must implement 
 
 
+		/*! \remarks Returns whether we are in thin and thick viewport open edge display.
+		\return true if we are in thick edge display mode */
 		virtual BOOL	fnGetThickOpenEdges()=0;
+		/*! \remarks let you toggle between thin and thick viewport open edge display.
+		\param thick - if true, display thick edges */
 		virtual void	fnSetThickOpenEdges(BOOL thick)=0;
 
 		virtual BOOL	fnGetViewportOpenEdges()=0;
 		virtual void	fnSetViewportOpenEdges(BOOL thick)=0;
+		/*! \remarks Select the inverted faces */
 		virtual void	fnSelectInvertedFaces()=0;
 
+		/*! \remarks The getter for the Relative toggle for the typeins
+		\return the state of the relateive toggle for the typeins */
 		virtual BOOL	fnGetRelativeTypeInMode() = 0;
+		/*! \remarks The setter for the Relative toggle for the typeins
+		\param absolute - If true, disable the relative toggle for the typeins */
 		virtual void	fnSetRelativeTypeInMode(BOOL absolute) = 0;
 
+		/*! \remarks A stitch function which includes the option to match the scale of the clusters */
 		virtual void	fnStitchVerts2(BOOL bAlign, float fBias, BOOL bScale) = 0;
 
+		/*! \remarks Gives the user access to add maps to the map drop down through script */
 		virtual void	fnAddMap(Texmap *map) = 0;
 
+		/*! \remarks A flatten which separates and flattens an object based on its matID. */
 		virtual void	fnFlattenMapByMatID(float angleThreshold, float spacing, BOOL normalize, int layoutType, BOOL rotateClusters, BOOL alignWidth)=0;
+		/*! \remarks returns the area of a selection of faces */
 		virtual void	fnGetArea(BitArray *faceSelection, 
 								  float &x, float &y,
 								  float &width, float &height,
 								  float &uvArea, float &geomArea) = 0;
 
+		/*! \remarks The getter for the Respect Aspect ratio option.
+		This option determines how things get rotated on non-square bitmaps */
 		virtual BOOL	fnGetRotationsRespectAspect()=0;
+		/*! \remarks The setter for the Respect Aspect ratio option.
+		This options determines how things get rotated on non-square bitmaps */
 		virtual void	fnSetRotationsRespectAspect(BOOL respect)=0;
 
+		/*! \remarks Forces the flatten algorithm to act like the Max5 version. 
+		\param like5 - if true, the flatten algorithm will act like the Max5 version */
 		virtual void	fnSetMax5Flatten(BOOL like5)=0;
 
 
@@ -1530,4 +2575,3 @@ class IUnwrapMod4 : public FPMixinInterface  //interface for R7
 
 
 
-#endif // __IUWNRAP__H

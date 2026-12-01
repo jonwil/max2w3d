@@ -16,11 +16,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _PFSIMPLEACTION_H_
-#define _PFSIMPLEACTION_H_
-
-#include "max.h"
-#include "iparamb2.h"
+#pragma once
 
 #include "PFExport.h"
 #include "IPFAction.h"
@@ -31,12 +27,20 @@
 #include "PFClassIDs.h"
 #include "IPViewManager.h"
 #include "RandObjLinker.h"
+#include "../iparamb2.h"
+
+#include "slate/SlateModelWrapper.h"
 
 class PFSimpleAction:	public HelperObject,
 						public IPFAction,
-						public IPViewItem
+						public IPViewItem,
+                        public MaxSDK::ParticleFlow::SlateModelWrapper
 {
+
 public:
+
+	// constructor: inherited as a base class constructor
+	PFExport PFSimpleAction();
 	PFExport virtual ~PFSimpleAction();
 
 	// From InterfaceServer
@@ -46,12 +50,14 @@ public:
 	PFExport virtual void DeleteThis();
 	virtual int NumSubs() { return 1; } // the paramBlock
 	PFExport virtual Animatable* SubAnim(int i);
-	PFExport virtual TSTR SubAnimName(int i);
+	PFExport virtual MSTR SubAnimName(int i, bool localized = true) override;
 	PFExport BOOL SelectSubAnim(int subNum);
 	PFExport virtual ParamDimension* GetParamDimension(int i);
 	PFExport virtual int SubNumToRefNum(int subNum);
 	virtual BOOL CanCopyAnim() { return FALSE; }
 	PFExport virtual int HasSubElements(int type);
+	#pragma warning(push)
+	#pragma warning(disable:4100)
 	virtual BOOL CanDeleteSubAnim(int i) { return FALSE; }
 	virtual BOOL IsAnimated() { return _pblock()->IsAnimated(); }
 	virtual void FreeCaches() { ; }
@@ -62,30 +68,30 @@ public:
 	// From ReferenceMaker
 	virtual int NumRefs() { return 1; }
 	PFExport virtual RefTargetHandle GetReference(int i);
+protected:
 	PFExport virtual void SetReference(int i, RefTargetHandle rtarg);
-	PFExport virtual RefResult NotifyRefChanged(Interval changeInt,RefTargetHandle hTarget,PartID& partID, RefMessage message);
+public:
+	PFExport virtual RefResult NotifyRefChanged(const Interval& changeInt,RefTargetHandle hTarget,PartID& partID, RefMessage message, BOOL propagate);
 	PFExport virtual int RemapRefOnLoad(int iref);
 	PFExport virtual IOResult Save(ISave *isave);
 	PFExport virtual IOResult Load(ILoad *iload);
 
+	// From Reference Target; needed by SlateModelWrapper
+	PFExport virtual void NotifyTarget( int message, ReferenceMaker* hMaker ) { SlateModelWrapper::RefMakerNotifyTarget( message, hMaker ); }
+
 	// From BaseObject
 	virtual CreateMouseCallBack* GetCreateMouseCallBack() { return OneClickCreateCallBack::Instance(); }
-	virtual BOOL OKToChangeTopology(TSTR &modName) { return FALSE; }
+	virtual BOOL OKToChangeTopology(MSTR &modName) { return FALSE; }
 
 	// From Object
-	virtual void InitNodeName(TSTR& s) { s = GetObjectName(); }
+	virtual void InitNodeName(MSTR& s) { s = GetObjectName(true); }
 	virtual ObjectState Eval(TimeValue t) { return ObjectState(this); }
 
 	// --- These methods MUST be implemented by the derived class --- //
 	// --- These methods have a default virtual implementation to --- //
 	// --- ease PFExport implementation of Clone(...) method     --- //
 
-	// constructor: inherited as a base class constructor
-	PFSimpleAction()
-	{
-		_pblock() = NULL;
-		RegisterParticleFlowNotification();
-	}
+
 	// implement it like this
 	//	{
 	//		GetClassDesc()->MakeAutoParamBlocks(this);
@@ -93,7 +99,7 @@ public:
 	//
 
 	// From Animatable
-	virtual void GetClassName(TSTR& s) { ; }
+	virtual void GetClassName(MSTR& s, bool localized = true) const override { UNUSED_PARAM(s); UNUSED_PARAM(localized); }
 	virtual Class_ID ClassID() { return Class_ID(0,0); }
 	virtual void BeginEditParams(IObjParam *ip,ULONG flags,Animatable *prev) = 0;
 	// implement it like this
@@ -110,12 +116,13 @@ public:
 	// implement it like this
 	//	{
 	//		PFOperatorXXX* newOp = new PFOperatorXXX();
-	//		newOp->SetReference(0, pblock()->Clone(remap));
+	//		newOp->ReplaceReference(0, remap.CloneRef(pblock()));
+	//		BaseClone(this, newOp, remap);
 	//		return newOp;
 	//	}
 
 	// From BaseObject
-	virtual TCHAR *GetObjectName() = 0;
+	virtual const MCHAR *GetObjectName(bool localized = true) const = 0;
 
 	// From IPFAction interface
 	PFExport virtual bool	Init(IObject* pCont, Object* pSystem, INode* node, Tab<Object*>& actions, Tab<INode*>& actionNodes);
@@ -127,6 +134,7 @@ public:
 	virtual bool	SupportRand() const	{ return false; }
 	virtual int		GetRand()			{ return 0; }
 	virtual void	SetRand(int seed)	{ ; }
+	#pragma warning(pop)
 	PFExport virtual int NewRand();
 
 	virtual const ParticleChannelMask& ChannelsUsed(const Interval& time) const = 0;
@@ -144,7 +152,7 @@ public:
 
 public:
 		PFExport void RefreshUI(WPARAM message, IParamMap2* map=NULL) const;
-		PFExport void UpdatePViewUI(int updateID) const;
+		PFExport void UpdatePViewUI(ParamID updateID) const;
 
 		// const access to class members
 		IParamBlock2*			pblock()		const	{ return m_pblock; }
@@ -164,4 +172,3 @@ protected:
 		RandObjLinker	m_randLinker;
 };
 
-#endif // _PFSIMPLEACTION_H_

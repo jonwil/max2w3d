@@ -10,15 +10,18 @@
 
  *>	Copyright (c) 1998-2000, All Rights Reserved.
  **********************************************************************/
-
-#ifndef __IASSEMBLYMGR__H
-#define __IASSEMBLYMGR__H
-
+#pragma once
 
 #include "iFnPub.h"
 #include "iassembly.h"
+#include "GetCOREInterface.h"
 
-//¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
+// forward declarations
+class INode;
+class INodeTab;
+class HitByNameDlgCallback;
+class Box3;
+
 // class IAssemblyMgr
 //
 // This interface allows for working with assemblies and its methods are
@@ -29,8 +32,6 @@
 // - As opposed to a group head object, an assembly head can be any object, 
 //   not just a dummy object
 // - The base object of an assembly head node can be edited in the modify panel
-//
-//________________________________________________________________________
 class IAssemblyMgr : public FPStaticInterface 
 {
 	public:
@@ -45,7 +46,7 @@ class IAssemblyMgr : public FPStaticInterface
 		//   assembled, the others are not taken into account. If no nodes are supplied
 		//   (NULL) the current selection set is used.
 		//
-		// const TCHAR* name			
+		// const MCHAR* name			
 		//   The name of the assembly. If not supplied the user
 		//   is presented with a unique assembly name that he can change.
 		//
@@ -63,7 +64,7 @@ class IAssemblyMgr : public FPStaticInterface
 		//   nodes could be assembled or something went wrong.
 		virtual INode*	Assemble(
 			const INodeTab* const nodes = NULL, 
-			const TCHAR* name = NULL, 
+			const MCHAR* name = NULL, 
 			const ClassDesc* const cd = NULL,
 			bool select = true) = 0;
 
@@ -306,4 +307,3 @@ class IAssemblyMgr : public FPStaticInterface
 inline IAssemblyMgr* GetAssemblyMgr() { return static_cast<IAssemblyMgr*>(GetCOREInterface(ASSEMBLY_MGR_INTERFACE)); }
 
 
-#endif //__IASSEMBLYMGR__H

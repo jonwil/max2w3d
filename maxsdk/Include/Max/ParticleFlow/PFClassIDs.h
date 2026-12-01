@@ -10,10 +10,9 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _PFCLASSIDS_H_
-#define _PFCLASSIDS_H_
+#pragma once
 
-#include "plugapi.h"
+#include "../plugapi.h"
 
 //==================================================================================//
 //						PF SubClass IDs											//
@@ -84,6 +83,7 @@
 #define ParticleChannelTabTVFace_Class_ID	Class_ID(0x74f93b13, ParticleChannelClassID_PartB)
 #define ParticleChannelMap_Class_ID			Class_ID(0x74f93b14, ParticleChannelClassID_PartB)
 #define ParticleChannelVoid_Class_ID		Class_ID(0x74f93b15, ParticleChannelClassID_PartB)
+#define ParticleChannelINodeHandle_Class_ID	Class_ID(0x74f93b16, ParticleChannelClassID_PartB)// Box#2/Box#3 extension
 
 //==================================================================================//
 //						Standard PF Actions										//
@@ -133,7 +133,9 @@
 #define PFOperatorMaterialStatic_Class_ID			Class_ID(0x74f93b26, PFActionClassID_PartB)// Oleg 
 #define PFOperatorMaterialDynamic_Class_ID			Class_ID(0x74f93b27, PFActionClassID_PartB)// Oleg 
 #define PFOperatorMaterialFrequency_Class_ID		Class_ID(0x74f93b28, PFActionClassID_PartB)// Oleg 
-
+#define PFOperatorFileBirth_Class_ID                Class_ID(0x74f93b29, PFActionClassID_PartB)
+#define PFOperatorShapeLib_Class_ID					Class_ID(0x53346701, PFActionClassID_PartB)// Box#1
+#define PFOperatorExpressSave_Class_ID				Class_ID(0x5334670A, PFActionClassID_PartB)// Box#1
 
 //----------------------------------------------------------------------------------//
 //						Standard PF Tests and Test Operators						//
@@ -193,4 +195,3 @@
 #define pfSubselectionColor RGB(255, 0, 0)
 
 
-#endif // _PFCLASSIDS_H_

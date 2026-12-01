@@ -10,24 +10,21 @@
 
  *>	Copyright (c) 1994, All Rights Reserved.
  *****************************************************************************/
-#ifndef _MESHACC_H_
-
-#define _MESHACC_H_
+#pragma once
+#include "maxheap.h"
 #include "export.h"
 #include "mesh.h"
+#include "mnmesh.h"
 
-class MeshAccess {
+class MeshAccess: public MaxHeapOperators {
 private:
-	Mesh *mymesh;
+	Mesh *mpTriMesh;
+	MNMesh *mpPolyMesh;
 public:
-	MeshAccess(Mesh *somemesh){mymesh = somemesh;}
+	DllExport MeshAccess(Mesh *somemesh);
+	DllExport MeshAccess(MNMesh *somemesh);
 	DllExport int BuildSnapData(GraphicsWindow *gw,int verts,int edges);
-	char* GetsnapV(){
-		return mymesh->snapV;
-	}
-	char* GetsnapF(){
-		return mymesh->snapF;
-	}
+	DllExport char* GetsnapV();
+	DllExport char* GetsnapF();
 };
 
-#endif

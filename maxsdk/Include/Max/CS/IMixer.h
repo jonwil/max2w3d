@@ -36,45 +36,21 @@ both for technical reasons and because this is more of a user interface feature.
 ************************************************************************/
 
 
-#ifndef __IMIXER__
-#define __IMIXER__
+#pragma once
 
+#include "../maxheap.h"
 #include "BipExp.h"
-#include "keytrack.h"
-
-// track types
-#define TRANSTRACK	1
-#define LAYERTRACK	2
-
-// transition track levels
-#define TOP_ROW	1
-#define BOT_ROW	2
-
-// transition focus types
-#ifndef FOCUS_AUTO 	// these are in imoflow.h as well
-#define FOCUS_AUTO	0
-#define FOCUS_COM	1
-#define FOCUS_LFOOT	2
-#define FOCUS_RFOOT	3
-#define FOCUS_BFEET	4
-#endif
-
-// load options
-#define RE_SOURCE_CLIP_ONLY	1
-#define RE_SOURCE_INSTANCES	2
-#define RE_SOURCE_FILEGROUP	3
-
-// Animation Fit Options
-#define FIT_ANIM_TO_CLIP	1
-#define FIT_CLIP_TO_ANIM	2
-#define TRIM_ANIM_TO_CLIP	3
+#include "Tracks.h"
+#include "CSConstants.h"
+#include "../assetmanagement/AssetUser.h"
 
 // forward definition
 class IMixer;
 
-class IMXclip
+class IMXclip: public MaxHeapOperators
 {
   public:
+		virtual ~IMXclip() {;}
     //**************** timing ***********************
     // The original bounds are the time boundaries of the file loaded into the clip.
     // These bounds never change unless a new file is loaded into the clip.
@@ -179,14 +155,12 @@ class IMXclip
     virtual void SetPrevTransitionFixed()=0;
 
     //***************** clip animation file **************************
-    // Do not change the returned string.
-    // Copy the string into another string if you need to manipulate it.
-    virtual TCHAR *GetFilename()=0;
+    virtual const MaxSDK::AssetManagement::AssetUser & GetFile()=0;
     // LoadOption must be one of the following: RE_SOURCE_CLIP_ONLY, RE_SOURCE_INSTANCES, RE_SOURCE_FILEGROUP
     // RE_SOURCE_CLIP_ONLY: the file will be loaded into just this single clip
     // RE_SOURCE_INSTANCES: the file will be loaded into this clip and all instances of this clip
     // RE_SOURCE_FILEGROUP: the file will be loaded into this clip and all instances and adaptations of this clip
-    virtual BOOL LoadFile(int LoadOption, TCHAR *fname, BOOL ZeroFootHgt)=0;
+    virtual BOOL LoadFile(int LoadOption, const MCHAR *fname, BOOL ZeroFootHgt)=0;
 	
     //***************** weight curve **************************
 	// The weight curve for a clip is only relevant if the clip is in a layer track
@@ -234,9 +208,10 @@ class IMXclip
 	virtual BOOL InsertWarpAtOrgTime(TimeValue t)=0;
 };
 
-class IMXtrack
+class IMXtrack: public MaxHeapOperators
 {
   public:
+		virtual ~IMXtrack() {;}
     virtual int NumClips(int row)=0;
     virtual IMXclip *GetClip(int index, int row = BOT_ROW)=0; // For layer tracks, row should always be BOT_ROW
     virtual int GetTrackType()=0;                             // returns LAYERTRACK or TRANSTRACK
@@ -255,7 +230,7 @@ class IMXtrack
     // It will start later if it collides with another clip.  For both layer and transition tracks, 
     // if there are no clips in the track, the new clip will start at frame 0.  This returns false if 
     // the specified file could not be loaded.  Otherwise, it returns true.
-    virtual BOOL AppendClip(TCHAR *fname, BOOL ZeroFootHeight = true, int interval = 5)=0;
+    virtual BOOL AppendClip(const MCHAR *fname, BOOL ZeroFootHeight = true, int interval = 5)=0;
 
     /******************** transition track functions (not for layer tracks) **************************/
     // If any of these functions are called for layer tracks, they will return false and do nothing.
@@ -302,13 +277,14 @@ class IMXtrack
     virtual int SetWeightAtTime(int t, float w)=0;
 };
 
-class IMXtrackgroup
+class IMXtrackgroup: public MaxHeapOperators
 {
   public:
+    virtual ~IMXtrackgroup() {;}
     virtual int NumTracks()=0;
     virtual IMXtrack *GetTrack(int index)=0;
-    virtual TCHAR *GetName()=0;
-    virtual BOOL SetName(TCHAR *str)=0;
+    virtual const MCHAR *GetName()=0;
+    virtual BOOL SetName(const MCHAR *str)=0;
     // the index for the following two filter functions must be one of the follwing track id's defined in track.h:
     // KEY_LARM, KEY_RARM, KEY_LHAND, KEY_RHAND, KEY_LLEG, KEY_RLEG, KEY_LFOOT, KEY_RFOOT, KEY_SPINE, KEY_TAIL, KEY_HEAD,
     // KEY_PELVIS, KEY_VERTICAL, KEY_HORIZONTAL, KEY_TURN, KEY_NECK, KEY_PONY1, KEY_PONY2, KEY_PROP1, KEY_PROP2, KEY_PROP3, 
@@ -321,9 +297,10 @@ class IMXtrackgroup
     virtual void GetInterval(Interval& iv)=0;
 };
 
-class IMixer
+class IMixer: public MaxHeapOperators
 {
   public:
+		virtual ~IMixer() {;}
     //**************** trackgroups ***********************
     virtual int NumTrackgroups()=0;
     virtual IMXtrackgroup *GetTrackgroup(int index)=0;	
@@ -345,8 +322,8 @@ class IMixer
     virtual BOOL Mixdown(BOOL KeyPerFrame, BOOL EnforceIkConstraints, int ContinuityRange, BOOL FilterHyperExtLegs, float MaxKneeAngle)=0;
     virtual void CopyClipSourceToBiped(IMXclip *iCP)=0; 
     virtual void CopyMixdownToBiped()=0; // This will only work if a mixdown exists
-    virtual BOOL LoadMixFile(TCHAR *fname, BOOL redraw)=0;
-    virtual BOOL SaveMixFile(TCHAR *fname)=0;
+    virtual BOOL LoadMixFile(const MCHAR *fname, BOOL redraw)=0;
+    virtual BOOL SaveMixFile(const MCHAR *fname)=0;
     // gets the total time interval of the mixer, including all trackgroups and tracks
     virtual void GetInterval(Interval& iv)=0;
     virtual BOOL ExistingMixdown()=0;
@@ -391,5 +368,4 @@ class IMixer
 	virtual void   HideMixer()=0;         // hides the mixer dialog
 };
 
-#endif // __IMIXER__
 

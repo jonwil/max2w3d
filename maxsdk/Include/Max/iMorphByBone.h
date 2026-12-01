@@ -1,7 +1,7 @@
-#ifndef __IMORPHBYBONE__H
-#define __IMORPHBYBONE__H
+#pragma once
 
 #include "iFnPub.h"
+#include <Geom/matrix3.h>
 
 //***************************************************************
 //Function Publishing System stuff   
@@ -99,9 +99,12 @@ enum {  morphbybone_addbone,
 		};
 //****************************************************************
 
-
+/*! \par Description:
+	This is the interface into the Skin Morph modifier. 
+	It contains methods to get access to the Skin Morph UI actions and the data in the Skin Morph modifier.
+*/
 class IMorphByBone : public FPMixinInterface 
-	{
+{
 	public:
 
 		//Function Publishing System
@@ -210,9 +213,9 @@ class IMorphByBone : public FPMixinInterface
 
 		END_FUNCTION_MAP
 
-
-		FPInterfaceDesc* GetDesc();    // <-- must implement 
-//note functions that start with fn are to be used with maxscript since these expect 1 based indices
+		FPInterfaceDesc* GetDesc();
+		
+		//note functions that start with fn are to be used with maxscript since these expect 1 based indices
 		
 		/// void fnAddBone(INode *node)=0;
 		/// This adds a bone to the system
@@ -224,20 +227,20 @@ class IMorphByBone : public FPMixinInterface
 		/// INode *node the bone to remove
 		virtual void	fnRemoveBone(INode *node)=0;
 
-		/// void fnSelectBone(INode *node,TCHAR* morphName)
+		/// void fnSelectBone(INode *node,const MCHAR* morphName)
 		/// This selects a bone and/or morph in the selection list.  If the morphName is null
 		/// only the bone will be selected.
 		/// INode *node this is the node to be selected
-		/// TCHAR* morphName this is the morph to be selected
-		virtual void	fnSelectBone(INode *node,TCHAR* morphName)=0;
+		/// MCHAR* morphName this is the morph to be selected
+		virtual void	fnSelectBone(INode *node,const MCHAR* morphName)=0;
 
 		/// INode* fnGetSelectedBone()
 		/// This returns the current active bone
 		virtual INode*	fnGetSelectedBone()=0;
 
-		/// TCHAR* fnGetSelectedMorph()
+		/// MCHAR* fnGetSelectedMorph()
 		/// This returns the name of the current selected morph
-		virtual TCHAR*	fnGetSelectedMorph()=0;
+		virtual const MCHAR*	fnGetSelectedMorph()=0;
 		
 		/// void fnSelectVertices(INode *node,BitArray *sel)
 		/// This lets you select vertices.
@@ -273,11 +276,11 @@ class IMorphByBone : public FPMixinInterface
 		/// INode *node this is the bone that you want to create the morph on
 		virtual void	fnCreateMorph(INode *node)=0;
 
-		/// void	fnRemoveMorph(INode *node, TCHAR *name)
+		/// void	fnRemoveMorph(INode *node, const MCHAR *name)
 		/// This removes a morph target
 		/// INode *node this is the bone that owns the morph that you want to remove
-		/// TCHAR *name this is the name of the morph that you want to remove
-		virtual void	fnRemoveMorph(INode *node, TCHAR *name)=0;
+		/// MCHAR *name this is the name of the morph that you want to remove
+		virtual void	fnRemoveMorph(INode *node, const MCHAR *name)=0;
 
 		/// fnEdit(BOOL edit)
 		/// This toggles on/off the edit morph mode.  The current active morph is the one
@@ -294,32 +297,34 @@ class IMorphByBone : public FPMixinInterface
 		/// selected vertices and removes them from the current morph
 		virtual void	fnDeleteSelectedVertices()=0;
 
-		/// void	fnResetOrientation(INode *node, TCHAR *name)
+		/// void	fnResetOrientation(INode *node, const MCHAR *name)
 		/// This resets the orientation of morph to the current orientation of the bone that owns it
 		/// INode *node this is the bone that owns the morph to be reset
-		/// TCHAR *name this is the name of the morph to be reset
-		virtual void	fnResetOrientation(INode *node, TCHAR *name)=0;
-		/// void	fnReloadTarget(INode *node, TCHAR *name)
+		/// MCHAR *name this is the name of the morph to be reset
+		virtual void	fnResetOrientation(INode *node, const MCHAR *name)=0;
+
+		/// void	fnReloadTarget(INode *node, const MCHAR *name)
 		/// This reloads the external mesh for a morph if there is one
 		/// INode *node this is the bone that owns the morph to be reloaded
-		/// TCHAR *name this is the name of the morph to be reloaded
-		virtual void	fnReloadTarget(INode *node, TCHAR *name)=0;
+		/// MCHAR *name this is the name of the morph to be reloaded
+		virtual void	fnReloadTarget(INode *node, const MCHAR *name)=0;
 
 		/// fnMirrorPaste(INode *node)
 		/// This mirror pastes the node to its mirror target based on the mirror parameters
 		/// INode *node this is the node that is to be mirrored
 		virtual void	fnMirrorPaste(INode *node)=0;
 
-		/// void	fnEditFalloffGraph(INode *node, TCHAR *name)
+		/// void	fnEditFalloffGraph(INode *node, const MCHAR *name)
 		/// This brings up the falloff graph of a morph if there is one
 		/// INode *node this is the bone that owns the morph 
-		/// TCHAR *name this is the name of the morph to to have its graph brought up
-		virtual void	fnEditFalloffGraph(INode *node, TCHAR *name)=0;
-		/// void	fnSetExternalNode(INode *node, TCHAR *name,INode *exnode)
+		/// MCHAR *name this is the name of the morph to to have its graph brought up
+		virtual void	fnEditFalloffGraph(INode *node, const MCHAR *name)=0;
+
+		/// void	fnSetExternalNode(INode *node, const MCHAR *name,INode *exnode)
 		/// This lets you set the external mesh node for a morph
 		/// INode *node this is the bone that owns the morph 
-		/// TCHAR *name this is the name of the morph to to have its external node set
-		virtual void	fnSetExternalNode(INode *node, TCHAR *name,INode *exnode)=0;
+		/// MCHAR *name this is the name of the morph to to have its external node set
+		virtual void	fnSetExternalNode(INode *node, const MCHAR *name,INode *exnode)=0;
 		
 		/// void	fnMoveVerts(Point3 vec)
 		/// This moves the selected vertices along a vec which is applied to an active morph if there is one
@@ -379,8 +384,8 @@ class IMorphByBone : public FPMixinInterface
 		/// the follow le get/set properties of individual morphs they all follow the same format
 		/// INode *node is the bone that owns the morph
 		/// int morphIndex is the index of the morph 
-		virtual TCHAR*	fnBoneGetMorphName(INode *node, int morphIndex) = 0;
-		virtual void	fnBoneSetMorphName(INode *node, int morphIndex,TCHAR* name) = 0;
+		virtual const MCHAR*	fnBoneGetMorphName(INode *node, int morphIndex) = 0;
+		virtual void	fnBoneSetMorphName(INode *node, int morphIndex,const MCHAR* name) = 0;
 
 		virtual float	fnBoneGetMorphAngle(INode *node, int morphIndex) = 0;
 		virtual void	fnBoneSetMorphAngle(INode *node, int morphIndex,float angle) = 0;
@@ -434,12 +439,10 @@ class IMorphByBone : public FPMixinInterface
 		/// This forces a system to update
 		virtual void	 fnUpdate() = 0;
 
-		/// float	 fnGetWeight(INode *node, TCHAR*name)
 		/// This return the weight of particular morph is contributing
 		/// INode *node is the bone that owns the morph
-		/// TCHAR*name this is the name of the morph
-		virtual float	 fnGetWeight(INode *node, TCHAR*name) = 0;
-
+		/// MCHAR*name this is the name of the morph
+		virtual float	 fnGetWeight(INode *node, const MCHAR*name) = 0;
 		virtual BOOL	 fnBoneGetMorphEnabled(INode *node, int morphIndex) = 0;
 		virtual void	 fnBoneSetMorphEnabled(INode *node, int morphIndex, BOOL enabled) = 0;
 
@@ -450,4 +453,3 @@ class IMorphByBone : public FPMixinInterface
 
 
 
-#endif // __ILAG__H

@@ -89,7 +89,7 @@ AnimationCompressionSettingsDialogClass::Do_Modal (void)
 //	Real_Message_Proc
 //
 ////////////////////////////////////////////////////////////////////////////////////////
-BOOL CALLBACK
+INT_PTR CALLBACK
 AnimationCompressionSettingsDialogClass::Real_Message_Proc
 (
 	HWND		wnd,
@@ -107,9 +107,9 @@ AnimationCompressionSettingsDialogClass::Real_Message_Proc
 	if (message == WM_INITDIALOG) {
 		dialog_obj			= (AnimationCompressionSettingsDialogClass *)lparam;
 		dialog_obj->Wnd	= wnd;
-		::SetProp (wnd, "DIALOG_OBJ", (HANDLE)dialog_obj);
+		::SetProp (wnd, L"DIALOG_OBJ", (HANDLE)dialog_obj);
 	} else {
-		dialog_obj = (AnimationCompressionSettingsDialogClass *)::GetProp (wnd, "DIALOG_OBJ");
+		dialog_obj = (AnimationCompressionSettingsDialogClass *)::GetProp (wnd, L"DIALOG_OBJ");
 	}
 
 	//
@@ -124,7 +124,7 @@ AnimationCompressionSettingsDialogClass::Real_Message_Proc
 	//	Cleanup the framework
 	//
 	if (message == WM_DESTROY) {
-		::RemoveProp (wnd, "DIALOG_OBJ");
+		::RemoveProp (wnd, L"DIALOG_OBJ");
 	}
 
 	return retval;
@@ -201,14 +201,14 @@ void
 AnimationCompressionSettingsDialogClass::Initialize_Controls (void)
 {
 	SetCheckBox (Wnd, IDC_REDUCE_ANIMATION_CHECK, Options->ReduceAnimation);
-	char string[128] = { 0 };
+	wchar_t string[128] = { 0 };
 
 	//
 	//	Populate the reduction percent combo box
 	//
 	HWND percent_combo = ::GetDlgItem (Wnd, IDC_REDUCE_ANIMATION_COMBO);
 	for (int index = 1; index < 100; index ++) {
-		sprintf (string, "%d", index);
+		_swprintf (string, L"%d", index);
 		ComboBox_AddString (percent_combo, string);
 	}
 
@@ -240,10 +240,10 @@ AnimationCompressionSettingsDialogClass::Initialize_Controls (void)
 	//
 	//	Fill in the error fields
 	//
-	::sprintf (string, "%f", Options->CompressAnimationTranslationError);
+	::_swprintf(string, L"%f", Options->CompressAnimationTranslationError);
 	::SetDlgItemText (Wnd, IDC_MAX_TRANS_ERROR_EDIT, string);
 
-	::sprintf (string, "%f", Options->CompressAnimationRotationError);
+	::_swprintf(string, L"%f", Options->CompressAnimationRotationError);
 	::SetDlgItemText (Wnd, IDC_MAX_ROT_ERROR_EDIT, string);
 	return ;
 }
@@ -278,14 +278,14 @@ AnimationCompressionSettingsDialogClass::Save_Settings (void)
 	//	Read the amount of compression error we'll allow in the translational component
 	//
 	char string[128];
-	::GetDlgItemText (Wnd, IDC_MAX_TRANS_ERROR_EDIT, string, sizeof (string));
+	::GetDlgItemTextA (Wnd, IDC_MAX_TRANS_ERROR_EDIT, string, sizeof (string));
 	float trans_error = ::atof (string);
 	Options->CompressAnimationTranslationError = trans_error;
 
 	//
 	//	Read the amount of compression error we'll allow in the rotational component
 	//
-	::GetDlgItemText (Wnd, IDC_MAX_ROT_ERROR_EDIT, string, sizeof (string));
+	::GetDlgItemTextA (Wnd, IDC_MAX_ROT_ERROR_EDIT, string, sizeof (string));
 	float rot_error = ::atof (string);
 	Options->CompressAnimationRotationError = rot_error;
 	return ;

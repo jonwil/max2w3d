@@ -13,8 +13,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELSPEED_H_
-#define _IPARTICLECHANNELSPEED_H_
+#pragma once
 
 #include "IParticleChannelPoint3.h"
 
@@ -27,4 +26,3 @@
 #define GetParticleChannelSpeedWInterface(obj) ((IParticleChannelPoint3W*)obj->GetInterface(PARTICLECHANNELSPEEDW_INTERFACE)) 
 
 
-#endif // _IPARTICLECHANNELSPEED_H_

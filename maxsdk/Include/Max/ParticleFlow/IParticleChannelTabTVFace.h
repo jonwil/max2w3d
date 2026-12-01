@@ -14,12 +14,12 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELTABTVFACE_H_
-#define _IPARTICLECHANNELTABTVFACE_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
+#include "../tab.h"
+#include "../mesh.h"
 
 #define TabTVFace Tab<TVFace>
 
@@ -41,32 +41,32 @@ public:
       */
 
       /*! \fn virtual bool		IsShared() const = 0;
-      *  \brief Check out if some particles have shared Tab<TVFace>. If it's true then there is no need to get a Tab for each particle.
+      *  \brief Checks whether some particles have shared Tab<TVFace>. If it's true then there is no need to get a Tab for each particle.
       */
 	virtual bool		IsShared() const = 0;
 
       /*! \fn virtual int			GetValueCount() const = 0;
-      *  \brief Get total number of actual Tabs (values) in the channel
+      *  \brief Gets the total number of actual Tabs (values) in the channel.
       */
 	virtual int			GetValueCount() const = 0;
 
       /*! \fn virtual int			GetValueIndex(int particleIndex) const = 0;
-      *  \brief Get the value index of a particle
+      *  \brief Gets the value index of a particle.
       */
 	virtual int			GetValueIndex(int particleIndex) const = 0;
 
       /*! \fn virtual const TabTVFace* GetValueByIndex(int valueIndex) const = 0;
-      *  \brief Get Tab of the valueIndex-th value
+      *  \brief Gets the Tab of the valueIndex-th value.
       */
 	virtual const TabTVFace* GetValueByIndex(int valueIndex) const = 0;
 
       /*! \fn virtual const TabTVFace* GetValue(int particleIndex) const = 0;
-      *  \brief Get Tab for particle with index
+      *  \brief Gets the Tab for the particle specified by particleIndex.
       */
 	virtual const TabTVFace* GetValue(int particleIndex) const = 0;
 
       /*! \fn virtual const TabTVFace* GetValue() const = 0;
-      *  \brief Get global Tab<TVFace> for all particles. The method returns the Tab of the first particle if it is local or shared.
+      *  \brief Gets the global Tab<TVFace> for all particles. This method returns the Tab of the first particle if it is local or shared.
       */
 	virtual const TabTVFace* GetValue() const = 0;
 
@@ -74,43 +74,44 @@ public:
       *  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELTABTVFACER_INTERFACE); }
+    /** @}*/
 };
 
 class IParticleChannelTabTVFaceW : public FPMixinInterface
 {
 public:
 
-      /** @defgroup IParticleChannelTabTVFace IParticleChannelTabTVFace.h
+      /** @addtogroup IParticleChannelTabTVFace
       *  @{
       */
 
       /*! \fn virtual bool	SetValue(int particleIndex, const TabTVFace* value) = 0;
-      *  \brief Copies Tab to be a local value for particle with index "particleIndex". Returns true if successful.
+      *  \brief Copies Tab to be a local value for the particle with index "particleIndex". Returns true if successful.
       */
 	virtual bool	SetValue(int particleIndex, const TabTVFace* value) = 0;
 
       /*! \fn virtual bool	SetValue(Tab<int>& particleIndices, const TabTVFace* value) = 0;
-      *  \brief Copies Tab to be a shared value with indices in "particleIndices". Returns true if successful.
+      *  \brief Copies Tab to be a shared value for particles with indices in "particleIndices". Returns true if successful.
       */
 	virtual bool	SetValue(Tab<int>& particleIndices, const TabTVFace* value) = 0;
 
       /*! \fn virtual bool	SetValue(const TabTVFace* value) = 0;
-      *  \brief Copies Tab to be a global values for all particles. Returns true if successful.
+      *  \brief Copies Tab to be a global value for all particles. Returns true if successful.
       */
 	virtual bool	SetValue(const TabTVFace* value) = 0;
 
       /*! \fn virtual bool	CopyValue(int fromParticle, int toParticle) = 0;
-      *  \brief Copy tab value from fromParticle to toParticle
+      *  \brief Copies tab value from fromParticle to toParticle
       */
 	virtual bool	CopyValue(int fromParticle, int toParticle) = 0;
 
       /*! \fn virtual bool	CopyValue(int fromParticle, Tab<int>& toParticles) = 0;
-      *  \brief Copy tab value from fromParticle to toParticles
+      *  \brief Copies tab value from fromParticle to toParticles.
       */
 	virtual bool	CopyValue(int fromParticle, Tab<int>& toParticles) = 0;
 
       /*! \fn virtual bool	CopyValue(int fromParticle) = 0;
-      *  \brief Copy tab value from fromParticle to all particles
+      *  \brief Copies tab value from fromParticle to all particles.
       */
 	virtual bool	CopyValue(int fromParticle) = 0;
 
@@ -118,8 +119,8 @@ public:
       *  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELTABTVFACEW_INTERFACE); }
+
+    /** @}*/
 };
 
-#endif // _IPARTICLECHANNELTVFACE_H_
 
-/*@}*/

@@ -12,8 +12,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELPOSITION_H_
-#define _IPARTICLECHANNELPOSITION_H_
+#pragma once
 
 #include "IParticleChannelPoint3.h"
 
@@ -26,4 +25,3 @@
 #define GetParticleChannelPositionWInterface(obj) ((IParticleChannelPoint3W*)obj->GetInterface(PARTICLECHANNELPOSITIONW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELPOSITION_H_

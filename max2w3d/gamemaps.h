@@ -89,26 +89,26 @@ public:
 	GameMapsClass()				 												{ Client = NULL; }
 	GameMapsClass(MtlBase *mb)	 												{ Client = mb;	}
 
-	void					DeleteThis()											{ delete this;	}
+	void					DeleteThis() override { delete this; }
 	void					SetClientPtr(MtlBase *mb)							{ Client = mb; }
 	TexmapSlotClass &	operator[](int i) 									{ return TextureSlot[i]; }	
-	Class_ID				ClassID();
-	SClass_ID			SuperClassID() 										{ return REF_MAKER_CLASS_ID; }
-	int					NumSubs()												{ return NTEXMAPS; }
-	Animatable * 		SubAnim(int i)											{ return TextureSlot[i].Map; }
-	TSTR					SubAnimName(int i)									{ return Client->GetSubTexmapTVName(i); }
-	int					NumRefs()												{ return NTEXMAPS; }
-	RefTargetHandle	GetReference(int i)									{ return TextureSlot[i].Map; }
-	void					SetReference(int i, RefTargetHandle rtarg)	{ TextureSlot[i].Map = (Texmap*)rtarg; }
-	int					SubNumToRefNum(int subNum) 						{ return subNum; }
+	Class_ID				ClassID() override;
+	SClass_ID			SuperClassID() override { return REF_MAKER_CLASS_ID; }
+	int					NumSubs() override { return NTEXMAPS; }
+	Animatable * 		SubAnim(int i) override { return TextureSlot[i].Map; }
+	MSTR					SubAnimName(int i, bool localized) override { return Client->GetSubTexmapTVName(i); }
+	int					NumRefs() override { return NTEXMAPS; }
+	RefTargetHandle	GetReference(int i)	override { return TextureSlot[i].Map; }
+	void					SetReference(int i, RefTargetHandle rtarg) override { TextureSlot[i].Map = (Texmap*)rtarg; }
+	int					SubNumToRefNum(int subNum) override						{ return subNum; }
 
 
-	BOOL					AssignController(Animatable *control,int subAnim);
-	RefTargetHandle	Clone(RemapDir &remap);	
-	RefResult			NotifyRefChanged( Interval changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message);
+	BOOL					AssignController(Animatable *control,int subAnim) override;
+	RefTargetHandle	Clone(RemapDir &remap) override;
+	RefResult			NotifyRefChanged(const Interval &changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message, BOOL propagate) override;
 
-	IOResult				Save(ISave * isave);
-	IOResult				Load(ILoad * iload);
+	IOResult				Save(ISave * isave) override;
+	IOResult				Load(ILoad * iload) override;
 };
 
 

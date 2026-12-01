@@ -11,13 +11,12 @@
 
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
-
-#ifndef _IPARTICLECHANNELMAP_H_
-#define _IPARTICLECHANNELMAP_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
+#include "IParticleChannelTabUVVert.h"
+#include "IParticleChannelTabTVFace.h"
 
 // interface for map channel; Mesh Map object may contain several map channels
 // interface ID
@@ -26,9 +25,6 @@
 
 #define GetParticleChannelMapRInterface(obj) ((IParticleChannelMapR*)obj->GetInterface(PARTICLECHANNELMAPR_INTERFACE))
 #define GetParticleChannelMapWInterface(obj) ((IParticleChannelMapW*)obj->GetInterface(PARTICLECHANNELMAPW_INTERFACE))
-
-#include "IParticleChannelTabUVVert.h"
-#include "IParticleChannelTabTVFace.h"
 
 class IParticleChannelMapR : public FPMixinInterface
 {
@@ -115,6 +111,7 @@ public:
 	*  \brief
 	*/
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELMAPR_INTERFACE); }
+	/** @} */
 };
 
 class IParticleChannelMapW : public FPMixinInterface
@@ -267,7 +264,8 @@ public:
 	*  \brief 
 	*/
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELMAPW_INTERFACE); }
+	
+	/** @} */
 };
 
 
-#endif // _IPARTICLECHANNELMESHMAP_H_

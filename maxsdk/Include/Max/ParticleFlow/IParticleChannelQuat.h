@@ -11,12 +11,10 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELQUAT_H_
-#define _IPARTICLECHANNELQUAT_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
 
 // generic particle channel "Quat"
 // interface ID
@@ -53,26 +51,27 @@ public:
     */
 
     /*! \fn virtual const Quat&	GetValue(int index) const = 0;
-    *  \brief Get property for particle with index
+    *  \brief Gets the property for a particle by index.
     */
 	virtual const Quat&	GetValue(int index) const = 0;
 
     /*! \fn virtual bool			IsGlobal() const = 0;
-    *  \brief Verify if the channel is global
+    *  \brief Verifies that the channel is global.
     */
 	virtual bool			IsGlobal() const = 0;
 
     /*! \fn virtual const Quat&	GetValue() const = 0;
-    *  \brief If channel is global, returns the global value. If channel is not global, returns value of the first particle.
+    *  \brief If the channel is global, returns the global value. If the channel is not global, returns the value of the first particle.
     */
 	virtual const Quat&	GetValue() const = 0;
 
-	// returns bounding box for all particles
+	// returns The bounding box for all particles.
 
     /*! \fn FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELQUATR_INTERFACE); } 
     *  \brief 
     */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELQUATR_INTERFACE); }
+	/** @}*/
 };
 
 class IParticleChannelQuatW : public FPMixinInterface
@@ -93,17 +92,17 @@ public:
 
 	END_FUNCTION_MAP
 
-    /** @defgroup IParticleChannelQuat IParticleChannelQuat.h
+    /** @addtogroup IParticleChannelQuat
     *  @{
     */
 
     /*! \fn virtual void	SetValue(int index, const Quat& v) = 0;
-    *  \brief Set property for particle with index
+    *  \brief Sets the property for a particle by index.
     */
 	virtual void	SetValue(int index, const Quat& v) = 0;
 
     /*! \fn virtual void	SetValue(const Quat& v) = 0; 
-    *  \brief Set property for all particles at once thus making the channel global
+    *  \brief Sets the property for all particles at once thus making the channel global.
     */
 	virtual void	SetValue(const Quat& v) = 0;
 
@@ -112,8 +111,7 @@ public:
     */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELQUATW_INTERFACE); }
 
-/*@}*/
+/** @}*/
 
 };
 
-#endif // _IPARTICLECHANNELQUAT_H_

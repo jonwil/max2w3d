@@ -4,14 +4,14 @@
  *		contains public interface defintions for the global manager 
  *		and individual browsers
  *
- *			Copyright © Autodesk, Inc, 2000.  John Wainwright.
+ *			Copyright (c) Autodesk, Inc, 2000.  John Wainwright.
  *
  */
 
-#ifndef _H_IBROWSER
-#define _H_IBROWSER
+#pragma once
 
 #include "iFnPub.h"
+#include "GetCOREInterface.h"
 
 #ifdef BLD_BROWSER
 #	define BrowserExport __declspec( dllexport )
@@ -34,7 +34,7 @@ class IBrowserMgr : public FPStaticInterface
 {
 public:
 	// new browser windows
-	virtual IBrowser*	NewBrowser(TCHAR* rootURL, 
+	virtual IBrowser*	NewBrowser(const MCHAR* rootURL, 
 							BOOL showDirectory=TRUE, BOOL showContent=TRUE,
 							BOOL showToolbar=TRUE, BOOL showMenu=TRUE, 
 							HWND parentWindow=NULL)=0;
@@ -61,9 +61,6 @@ class IBrowser : public FPMixinInterface
 {
 public:
 	// browser control
-#ifdef USE_CUSTOM_MATNAV
-	virtual void	Init()=0;
-#endif
 	virtual void	Close()=0;
 	virtual void	ShowDirectory(BOOL onOff)=0;
 	virtual void	ShowContent(BOOL onOff)=0;
@@ -71,14 +68,11 @@ public:
 	virtual void	ShowToolbar(BOOL onOff)=0;
 
 	// navigation 
-	virtual BOOL	SetRootURL(TCHAR* rootURL)=0;
-	virtual BOOL	BrowseTo(TCHAR* browseURL)=0;
-
+	virtual BOOL	SetRootURL(const MCHAR* rootURL)=0;
+	virtual BOOL	BrowseTo(const MCHAR* browseURL)=0;
+	
 	// interface function IDs 
 	enum { 
-#ifdef USE_CUSTOM_MATNAV	// russom - 10/18/01
-		init,
-#endif
 		close, 
 		showDirectory, 
 		showContent, 
@@ -90,9 +84,6 @@ public:
 
 	// dispatch map
 	BEGIN_FUNCTION_MAP
-#ifdef USE_CUSTOM_MATNAV
-		VFN_0(init,			Init); 
-#endif
 		VFN_0(close,		Close); 
 		VFN_1(showDirectory,ShowDirectory,	TYPE_BOOL); 
 		VFN_1(showContent,	ShowContent,	TYPE_BOOL); 
@@ -106,6 +97,5 @@ public:
 
 };
 
-#endif
 
 

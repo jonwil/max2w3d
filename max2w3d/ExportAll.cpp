@@ -49,11 +49,12 @@
 #include "ExportAllDlg.h"
 
 #undef STRICT
-#include <MaxScrpt.h>
-#include <Arrays.h>
-#include <Strings.h>
-#include <definsfn.h>
-
+#include <maxscript.h>
+#include <foundation\arrays.h>
+#include <maxstring.h>
+#include <macros\define_instantiation_functions.h>
+#include "wwstring.h"
+#include "widestring.h"
 
 /*
 ** Let MAXScript know we're implementing new built-in functions.
@@ -81,15 +82,15 @@ Value * export_tree_settings_cf (Value **arg_list, int count)
 {
 	// We want an array as an argument
 	check_arg_count("wwExportAll", 1, count);
-	type_check(arg_list[0], Array, "Parameter array");
+	type_check(arg_list[0], Array, L"Parameter array");
 
 	// Grab the two values out of the array.
 	// First value is a string whose value is the initial value for the directory.
 	// Second value is a bool, true for a recursive export.
 	ExportAllDlg	dlg(MAXScript_interface);
 	Array *args = (Array*)(arg_list[0]);
-	char *temp = (args->get(1))->to_string();
-	int len = strlen(temp);
+	char *temp = WWStringClass((args->get(1))->to_string()).Peek_Buffer();
+	int len = (int)strlen(temp);
 	if (len < MAX_PATH)
 		strcpy(dlg.m_Directory, temp);
 	else
@@ -106,7 +107,7 @@ Value * export_tree_settings_cf (Value **arg_list, int count)
 	// Create the array we will return to MaxScript.
 	one_typed_value_local(Array *result);
 	vl.result = new Array(2);
-	vl.result->append(new String(dlg.m_Directory));
+	vl.result->append(new String(WideStringClass(dlg.m_Directory)));
 	if (dlg.m_Recursive)
 		vl.result->append(&true_value);
 	else

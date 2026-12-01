@@ -51,16 +51,16 @@
 
 #define NUM_PS2_SHADER_BLEND_PRESETS 7
 
-static char * _PS2ShaderBlendSettingPresetNames[NUM_PS2_SHADER_BLEND_PRESETS + 1] = 
+static const wchar_t * _PS2ShaderBlendSettingPresetNames[NUM_PS2_SHADER_BLEND_PRESETS + 1] = 
 {
-	"Opaque",
-	"Additive",
-	"Source Subtracted",
-	"Destination Subtracted",
-	"Alpha Blend",
-	"Alpha Test",
-	"Alpha Test and Blend",
-	"------ Custom -----"
+	L"Opaque",
+	L"Additive",
+	L"Source Subtracted",
+	L"Destination Subtracted",
+	L"Alpha Blend",
+	L"Alpha Test",
+	L"Alpha Test and Blend",
+	L"------ Custom -----"
 };
 
 struct PS2ShaderBlendSettingPreset
@@ -115,7 +115,7 @@ PS2GameMtlShaderDlg::PS2GameMtlShaderDlg
  * HISTORY:                                                                                    *
  *   10/12/1999MLL: Created.                                                                   *
  *=============================================================================================*/
-BOOL PS2GameMtlShaderDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam) 
+INT_PTR PS2GameMtlShaderDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam) 
 { 
 	int cursel;
 	int i;
@@ -127,7 +127,7 @@ BOOL PS2GameMtlShaderDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam
 
 		case WM_INITDIALOG:
 			for(i = 0; i <= NUM_PS2_SHADER_BLEND_PRESETS; i++) {
-				SendDlgItemMessage(dlg_wnd,IDC_PS2_PRESET_COMBO,CB_ADDSTRING,0,(LONG)_PS2ShaderBlendSettingPresetNames[i]);
+				SendDlgItemMessage(dlg_wnd,IDC_PS2_PRESET_COMBO,CB_ADDSTRING,0,(LPARAM)_PS2ShaderBlendSettingPresetNames[i]);
 			}
 			SendDlgItemMessage(dlg_wnd,IDC_PS2_PRESET_COMBO,CB_SETCURSEL,0,0);
 			break;
@@ -247,7 +247,7 @@ BOOL PS2GameMtlShaderDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam
  *=============================================================================================*/
 void PS2GameMtlShaderDlg::ReloadDialog(void)
 {
-	DebugPrint("GameMtlShaderDlg::ReloadDialog\n");
+	DebugPrint(L"GameMtlShaderDlg::ReloadDialog\n");
 	SendDlgItemMessage(m_hWnd, IDC_PRIGRADIENT_COMBO, CB_SETCURSEL, TheMtl->Get_Pri_Gradient(PassIndex), 0 );
 	SendDlgItemMessage(m_hWnd, IDC_SECGRADIENT_COMBO, CB_SETCURSEL, TheMtl->Get_Sec_Gradient(PassIndex), 0 );
 	SendDlgItemMessage(m_hWnd, IDC_DEPTHCOMPARE_COMBO, CB_SETCURSEL, TheMtl->Get_Depth_Compare(PassIndex), 0 );
@@ -295,9 +295,9 @@ void PS2GameMtlShaderDlg::Apply_Preset(int preset_index)
 	ReloadDialog();
 
 	if (TheMtl->Compute_PC_Shader_From_PS2_Shader(PassIndex))
-		SetWindowText(GetDlgItem(m_hWnd,IDC_COMPATIBLE), "  Compatible");
+		SetWindowText(GetDlgItem(m_hWnd,IDC_COMPATIBLE), L"  Compatible");
 	else
-		SetWindowText(GetDlgItem(m_hWnd,IDC_COMPATIBLE), "  NOT Compatible");
+		SetWindowText(GetDlgItem(m_hWnd,IDC_COMPATIBLE), L"  NOT Compatible");
 
 }
 
@@ -319,9 +319,9 @@ void PS2GameMtlShaderDlg::Set_Preset(void)
 	SendDlgItemMessage(m_hWnd, IDC_PS2_PRESET_COMBO, CB_SETCURSEL, i, 0);
 
 	if (TheMtl->Compute_PC_Shader_From_PS2_Shader(PassIndex))
-		SetWindowText(GetDlgItem(m_hWnd,IDC_COMPATIBLE), "  Compatible");
+		SetWindowText(GetDlgItem(m_hWnd,IDC_COMPATIBLE), L"  Compatible");
 	else
-		SetWindowText(GetDlgItem(m_hWnd,IDC_COMPATIBLE), "  NOT Compatible");
+		SetWindowText(GetDlgItem(m_hWnd,IDC_COMPATIBLE), L"  NOT Compatible");
 }
 
 /***********************************************************************************************

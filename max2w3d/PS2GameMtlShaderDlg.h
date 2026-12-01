@@ -53,12 +53,12 @@ public:
 
 	PS2GameMtlShaderDlg(HWND parent, IMtlParams * imp, GameMtl * m, int pass);
 
-	virtual BOOL		Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam);
+	virtual INT_PTR		Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam) override;
 
-	void					ReloadDialog(void);
+	void					ReloadDialog(void) override;
 
 	// Pure virtual that must be defined.
-	void					ActivateDlg(BOOL onOff) {}
+	void					ActivateDlg(BOOL onOff) override {}
 
 private:
 

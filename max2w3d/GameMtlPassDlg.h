@@ -57,18 +57,18 @@ public:
 	GameMtlPassDlg(HWND hwMtlEdit, IMtlParams *imp, GameMtl *m,int pass); 
 	~GameMtlPassDlg();
 
-	BOOL					DialogProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
+	INT_PTR					DialogProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
 
 	void					Invalidate();		
 	void					UpdateMtlDisplay()						{ IParams->MtlChanged(); }
 
-	void					ReloadDialog();
-	Class_ID				ClassID();
-	void					SetThing(ReferenceTarget* target);
-	ReferenceTarget *	GetThing()									{ return (ReferenceTarget *)TheMtl; }
-	void					DeleteThis()								{ delete this;  }	
-	void					SetTime(TimeValue t);
-	void					ActivateDlg(BOOL onOff);
+	void					ReloadDialog() override;
+	Class_ID				ClassID() override;
+	void					SetThing(ReferenceTarget* target) override;
+	ReferenceTarget *	GetThing() override { return (ReferenceTarget *)TheMtl; }
+	void					DeleteThis() override { delete this;  }
+	void					SetTime(TimeValue t) override;
+	void					ActivateDlg(BOOL onOff) override;
 
 	enum { PAGE_COUNT = 3 };
 

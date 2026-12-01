@@ -69,6 +69,7 @@
 #include "errclass.h"
 #include "exportlog.h"
 #include "resource.h"
+#include "wwstring.h"
 
 bool HierarchySaveClass::TerrainModeEnabled = false;
 extern HINSTANCE					AppInstance;
@@ -98,7 +99,7 @@ HierarchySaveClass::HierarchySaveClass
 	INode * root,
 	TimeValue time,
 	Progress_Meter_Class & treemeter,
-	char * hname,
+	const char * hname,
 	int fixuptype,
 	HierarchySaveClass * fixuptree
 ) : 
@@ -156,7 +157,7 @@ HierarchySaveClass::HierarchySaveClass
 	INodeListClass * rootlist,
 	TimeValue time,
 	Progress_Meter_Class & treemeter,
-	char * hname,
+	const char * hname,
 	int fixuptype,
 	HierarchySaveClass * fixuptree,
 	const Matrix3 & origin_offset
@@ -278,7 +279,7 @@ float HierarchySaveClass::get_relative_visibility(int nodeidx) const
  *=============================================================================================*/
 Matrix3 HierarchySaveClass::Get_Node_Transform(int nodeidx) const
 {
-	Matrix3 tm(1);
+	Matrix3 tm;
 
 	int idx = nodeidx;
 
@@ -310,8 +311,8 @@ Matrix3 HierarchySaveClass::get_relative_transform(int nodeidx) const
 
 	Point3	trans;
 	Quat		rot;
-	Matrix3	tm(true);
-	Matrix3	rtm(true);
+	Matrix3	tm;
+	Matrix3	rtm;
 
 	trans.x = Node[nodeidx].Pivot.Translation.X;
 	trans.y = Node[nodeidx].Pivot.Translation.Y;
@@ -451,7 +452,7 @@ void HierarchySaveClass::Get_Export_Coordinate_System
 	while (!done) {
 
 		char name[W3D_NAME_LEN];
-		Set_W3D_Name(name,pbone->GetName());
+		Set_W3D_Name(name,WWStringClass(pbone->GetName()));
 
 		boneidx = Find_Named_Node(name);
 
@@ -506,7 +507,7 @@ void HierarchySaveClass::Get_Export_Coordinate_System
 int HierarchySaveClass::Get_Bone_Index_For_INode(INode * node)
 {
 	char w3dname[W3D_NAME_LEN];
-	Set_W3D_Name(w3dname,node->GetName());
+	Set_W3D_Name(w3dname,WWStringClass(node->GetName()));
 	int bindex = Find_Named_Node(w3dname);
 
 	if (bindex == -1)
@@ -678,7 +679,7 @@ int HierarchySaveClass::add_node(INode * node,int pidx)
 	Node[CurNode].Pivot.ParentIdx = pidx;
 
 	if (node) {
-		Set_W3D_Name(Node[CurNode].Pivot.Name,node->GetName());
+		Set_W3D_Name(Node[CurNode].Pivot.Name, WWStringClass(node->GetName()));
 	} else {
 		Set_W3D_Name(Node[CurNode].Pivot.Name,"RootTransform");
 	}		
@@ -690,28 +691,28 @@ int HierarchySaveClass::add_node(INode * node,int pidx)
 	if (Find_Named_Node(Node[CurNode].Pivot.Name) != -1) {
 		char buf[MAX_PATH];
 		char format[MAX_PATH];
-		LoadString(AppInstance, IDS_ERROR_DUPNAMES, format, MAX_PATH);
+		LoadStringA(AppInstance, IDS_ERROR_DUPNAMES, format, MAX_PATH);
 		sprintf(buf,format,W3D_NAME_LEN,Node[CurNode].Pivot.Name);
 		throw ErrorClass(buf);
 	}
 //Moumine 3/18/2002    5:01:10 PM
-	DebugPrint("\nadding node %s\n",Node[CurNode].Pivot.Name);
+	DebugPrint(L"\nadding node %S\n",Node[CurNode].Pivot.Name);
 //End Moumine
 	
 	/*
 	** Compute the transformation for this node
 	*/
-	Matrix3		maxnodeTM(1);
-	Matrix3		ournodeTM(1);
-	Matrix3		fixupTM(1);
+	Matrix3		maxnodeTM;
+	Matrix3		ournodeTM;
+	Matrix3		fixupTM;
 	Point3		trans(0,0,0);
-	Quat			rot(1);
+	Quat			rot;
 	Point3		scale(1,1,1);
 
 	if (node) {
 		maxnodeTM = node->GetNodeTM(CurTime) * OriginOffsetTransform;
 	} else {
-		maxnodeTM = Matrix3(1);
+		maxnodeTM = Matrix3();
 	}
 
 	/*
@@ -839,7 +840,7 @@ Matrix3 HierarchySaveClass::Get_Fixup_Transform(int node) const
 Matrix3 HierarchySaveClass::fixup_matrix(const Matrix3 & csrc) const
 {
 	Matrix3	src = csrc;	// the GetTrans function is not const correct...
-	Matrix3	newtm(1);
+	Matrix3	newtm;
 	Point3	trans;
 	Quat		rot;
 	Point3	scale;
@@ -993,7 +994,7 @@ bool HierarchySaveClass::load_header(ChunkLoadClass & cload)
 	for (unsigned i=0; i < HierarchyHeader.NumPivots; i++) {
 		memset(&(Node[i]),0,sizeof(HierarchyNodeStruct));
 
-		Matrix3 ident(1);
+		Matrix3 ident;
 		for (int j=0; j<3; j++) {
 			Point3 row = ident.GetRow(j);
 			Node[i].Fixup.TM[j][0] = row.x;

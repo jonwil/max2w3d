@@ -16,8 +16,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELMATERIALINDEX_H_
-#define _IPARTICLECHANNELMATERIALINDEX_H_
+#pragma once
 
 #include "IParticleChannelInt.h"
 
@@ -30,4 +29,3 @@
 #define GetParticleChannelMtlIndexWInterface(obj) ((IParticleChannelIntW*)obj->GetInterface(PARTICLECHANNELMTLINDEXW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELMTLINDEX_H_

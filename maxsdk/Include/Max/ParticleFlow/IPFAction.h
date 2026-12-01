@@ -11,18 +11,26 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPFACTION_H_
-#define _IPFACTION_H_
+#pragma once
 
-#include "ParticleChannelMask.h"
 #include "PFExport.h"
-
-#include "Max.h"
+#include "ParticleChannelMask.h"
+#include "../ifnpub.h"
+#include "../object.h"
+// forward declarations
+class IParamBlock2;
 
 PFExport Object* GetPFObject(Object* obj);
 // interface ID
 #define PFACTION_INTERFACE Interface_ID(0x74f93d00, 0x1eb34500) 
 #define GetPFActionInterface(obj) ((IPFAction*)((GetPFObject(obj))->GetInterface(PFACTION_INTERFACE))) 
+
+// The propID is used by a particle group to define "final update time"
+// in particle actions; particle group sets object property with this id
+// to define the time value; later a particle action (operator or test)
+// can find out what is the final time of a particle system evaluation
+// and skip some steps in order to improve performance
+#define PROPID_FINALUPDATETIME	0x00635690
 
 class IPFAction : public FPMixinInterface
 {
@@ -49,27 +57,29 @@ public:
 
 	// Function Map for Function Publish System 
 	//***********************************
+	#pragma warning(push)
+	#pragma warning(disable:4239 4238)
 	BEGIN_FUNCTION_MAP
 
-	FN_5(kInit, TYPE_bool, Init, TYPE_IOBJECT, TYPE_OBJECT, TYPE_INODE, TYPE_OBJECT_TAB_BR, TYPE_INODE_TAB_BR);
-	FN_1(kRelease, TYPE_bool, Release, TYPE_IOBJECT);
-	VFN_2(kChannelsUsed, ChannelsUsed, TYPE_INTERVAL_BR, TYPE_FPVALUE); // reserved for future use
-	FN_0(kActivityInterval, TYPE_INTERVAL_BV, ActivityInterval);
-	FN_0(kIsFertile, TYPE_bool, IsFertile);
-	FN_0(kIsNonExecutable, TYPE_bool, IsNonExecutable);
-	FN_0(kSupportRand, TYPE_bool, SupportRand);
-	FN_0(kGetRand, TYPE_INT, GetRand);
-	VFN_1(kSetRand, SetRand, TYPE_INT);
-	FN_0(kNewRand, TYPE_INT, NewRand);
-	FN_0(kIsMaterialHolder, TYPE_bool, IsMaterialHolder);
-	FN_0(kGetMaterial, TYPE_MTL, GetMaterial);
-	FN_1(kSetMaterial, TYPE_bool, SetMaterial, TYPE_MTL);
-	FN_0(kSupportScriptWiring, TYPE_bool, SupportScriptWiring);
-	FN_0(kGetUseScriptWiring, TYPE_bool, GetUseScriptWiring);
-	VFN_1(kSetUseScriptWiring, SetUseScriptWiring, TYPE_bool);
+		FN_5(kInit, TYPE_bool, Init, TYPE_IOBJECT, TYPE_OBJECT, TYPE_INODE, TYPE_OBJECT_TAB_BR, TYPE_INODE_TAB_BR);
+		FN_1(kRelease, TYPE_bool, Release, TYPE_IOBJECT);
+		VFN_2(kChannelsUsed, ChannelsUsed, TYPE_INTERVAL_BR, TYPE_FPVALUE); // reserved for future use
+		FN_0(kActivityInterval, TYPE_INTERVAL_BV, ActivityInterval);
+		FN_0(kIsFertile, TYPE_bool, IsFertile);
+		FN_0(kIsNonExecutable, TYPE_bool, IsNonExecutable);
+		FN_0(kSupportRand, TYPE_bool, SupportRand);
+		FN_0(kGetRand, TYPE_INT, GetRand);
+		VFN_1(kSetRand, SetRand, TYPE_INT);
+		FN_0(kNewRand, TYPE_INT, NewRand);
+		FN_0(kIsMaterialHolder, TYPE_bool, IsMaterialHolder);
+		FN_0(kGetMaterial, TYPE_MTL, GetMaterial);
+		FN_1(kSetMaterial, TYPE_bool, SetMaterial, TYPE_MTL);
+		FN_0(kSupportScriptWiring, TYPE_bool, SupportScriptWiring);
+		FN_0(kGetUseScriptWiring, TYPE_bool, GetUseScriptWiring);
+		VFN_1(kSetUseScriptWiring, SetUseScriptWiring, TYPE_bool);
 
 	END_FUNCTION_MAP
-
+	#pragma warning(pop)
     	/** @defgroup IPFAction IPFAction.h
     	*  @{
     	*/
@@ -166,10 +176,10 @@ public:
         */
 	PFExport int	NewRand(); 
 
-    	/*! \fn PFExport static int NewRand(IParamBlock2* pblock, int randomSeedParamID);
+    	/*! \fn PFExport static int NewRand(IParamBlock2* pblock, ParamID randomSeedParamID);
     	*  \brief Alternative for PFExport int NewRand(); but not in FnPub interface
         */
-	PFExport static int NewRand(IParamBlock2* pblock, int randomSeedParamID);
+	PFExport static int NewRand(IParamBlock2* pblock, ParamID randomSeedParamID);
 
     	/*! \fn virtual bool	IsMaterialHolder() const	{ return false; }
     	*  \brief If the Action may potentically change particle material, then return true
@@ -180,7 +190,8 @@ public:
     	*  \brief Returns a material for particles
         */
 	virtual Mtl*	GetMaterial()				{ return NULL; }
-
+#pragma warning(push)
+#pragma warning(disable:4100)
     	/*! \fn virtual bool	SetMaterial(Mtl* mtl)		{ return false; }
     	*  \brief Return true if material was set successfully
         */
@@ -231,7 +242,7 @@ public:
     	*  \brief Sets the state of the action to the given state
       */
 	virtual void SetCurrentState(IObject* actionState, IObject* pContainer) { ; }
-
+#pragma warning(pop)
     	/*! \fn FPInterfaceDesc* GetDesc() { return GetDescByID(PFACTION_INTERFACE); }
     	*  \brief 
       */
@@ -290,7 +301,15 @@ The method returns the state of the action.
 */
 PFExport int IsPFActionActive(INode* actionNode);
 
-#endif // _IPFACTION_H_
+/*! \fn PFExport bool IsUndefinedPFAction(INode* actionNode);
+*  \brief A scene can be saved with third-party PFlow operators / tests
+          that are currently unavailable. In such situation a PFlow
+		  operator is shown with "Undefined" icon (question mark)
+		  and it does not affect PFlow calculations. The operator / test
+		  stub is kept with the scene. A user can delete it but
+		  it cannot be copied or moved to different PFlow events.
+*/
+PFExport bool IsUndefinedPFAction(INode* actionNode);
 
 /*@}*/
 

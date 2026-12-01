@@ -43,7 +43,7 @@
 class ErrorClass
 {
 public:
-	ErrorClass(char * format,...);
+	ErrorClass(const char * format,...);
 	ErrorClass(const ErrorClass & that);
 	~ErrorClass(void) { if (error_message != NULL) free(error_message); }
 
@@ -52,7 +52,7 @@ public:
 	char * error_message;
 };
 
-inline ErrorClass::ErrorClass(char * format,...)
+inline ErrorClass::ErrorClass(const char * format,...)
 {
 	va_list va;
 	char tmp[1024];

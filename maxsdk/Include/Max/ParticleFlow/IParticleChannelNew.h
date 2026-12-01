@@ -13,9 +13,8 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELNEW_H_
-#define _IPARTICLECHANNELNEW_H_
-
+#pragma once
+#include "../ifnpub.h"
 
 // standard particle channel "New"
 // interface ID
@@ -57,17 +56,17 @@ public:
 
 	// get particle property
 	/*!  \fn virtual bool	IsNew(int index) const = 0;
-	*  \brief Checks if particle with index is new
+	*  \brief Checks whether the particle specified by index is new.
 	*/
 	virtual bool	IsNew(int index) const = 0; // is particle with the index is new
 
 	/*!  \fn virtual bool	IsAllNew() const = 0;
-	*  \brief Checks if all particles are new
+	*  \brief Checks whether all particles are new.
 	*/
 	virtual bool	IsAllNew() const = 0; // all particles are new
 
 	/*!  \fn virtual bool	IsAllOld() const = 0;
-	*  \brief Checks if all particles are old
+	*  \brief Checks whether all particles are old.
 	*/
 	virtual bool	IsAllOld() const = 0; // all particles are old
 
@@ -75,6 +74,7 @@ public:
 	*  \brief 
 	*/
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELNEWR_INTERFACE); }
+	/** @}*/
 };
 
 class IParticleChannelNewW : public FPMixinInterface
@@ -91,28 +91,28 @@ END_FUNCTION_MAP
 
 public:
 
-    /** @defgroup IParticleChannelNew IParticleChannelNew.h
+    /** @addtogroup IParticleChannelNew 
     *  @{
     */
 
 	// get/set particle property
 	/*!  \fn virtual void	SetNew(int index) = 0;
-	*  \brief Sets particle as new, returns true if success
+	*  \brief Sets particle as new, returns true on success.
 	*/
 	virtual void	SetNew(int index) = 0; 
 
 	/*!  \fn virtual void	SetOld(int index) = 0;
-	*  \brief Sets particle as old, returns true if success 
+	*  \brief Sets particle as old, returns true on success.
 	*/
 	virtual void	SetOld(int index) = 0; 
 
 	/*!  \fn virtual void	SetAllNew() = 0;
-	*  \brief Sets all particles as "new"
+	*  \brief Sets all particles as "new".
 	*/
 	virtual void	SetAllNew() = 0; 
 
 	/*!  \fn virtual void	SetAllOld() = 0;
-	*  \brief Sets all particles as "old"
+	*  \brief Sets all particles as "old".
 	*/
 	virtual void	SetAllOld() = 0; 
 
@@ -124,7 +124,7 @@ public:
 	*  \brief 
 	*/
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELNEWW_INTERFACE); }
+	/** @}*/
 };
 
 
-#endif // _IPARTICLECHANNELNEW_H_

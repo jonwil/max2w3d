@@ -48,8 +48,8 @@
 
 FastCriticalSectionClass WWStringClass::m_Mutex;
 
-TCHAR		WWStringClass::m_NullChar					= 0;
-TCHAR *	WWStringClass::m_EmptyString				= &m_NullChar;
+char		WWStringClass::m_NullChar					= 0;
+char*	WWStringClass::m_EmptyString				= &m_NullChar;
 
 //
 // A trick to optimize strings that are allocated from the stack and used only temporarily
@@ -72,7 +72,7 @@ WWStringClass::Get_String (int length, bool is_temp)
 		return;
 	}
 
-	TCHAR *string = NULL;
+	char*string = NULL;
 
 	//
 	//	Should we attempt to use a temp buffer for this string?
@@ -101,12 +101,11 @@ WWStringClass::Get_String (int length, bool is_temp)
 				//
 				//	Grab this unused buffer for our string
 				//
-				unsigned temp_string=reinterpret_cast<unsigned>(m_TempStrings);
+				char* temp_string = m_TempStrings;
 				temp_string+=MAX_TEMP_BYTES*MAX_TEMP_STRING;
-				temp_string&=~(MAX_TEMP_BYTES*MAX_TEMP_STRING-1);
 				temp_string+=index*MAX_TEMP_BYTES;
 				temp_string+=sizeof(_HEADER);	// The buffer contains header as well, and it needs to be at the start
-				string=reinterpret_cast<char*>(temp_string);
+				string = temp_string;
 
 				Set_Buffer_And_Allocated_Length (string, MAX_TEMP_LEN);
 				break;
@@ -143,8 +142,8 @@ WWStringClass::Resize (int new_len)
 		//	Allocate the new buffer and copy the contents of our current
 		// string.
 		//
-		TCHAR *new_buffer = Allocate_Buffer (new_len);
-		_tcscpy (new_buffer, m_Buffer);
+		char*new_buffer = Allocate_Buffer (new_len);
+		strcpy (new_buffer, m_Buffer);
 
 		//
 		//	Switch to the new buffer
@@ -170,7 +169,7 @@ WWStringClass::Uninitialised_Grow (int new_len)
 		//
 		//	Switch to a newly allocated buffer
 		//
-		TCHAR *new_buffer = Allocate_Buffer (new_len);
+		char*new_buffer = Allocate_Buffer (new_len);
 		Set_Buffer_And_Allocated_Length (new_buffer, new_len);	
 	}
 		
@@ -192,10 +191,10 @@ WWStringClass::Free_String (void)
 {
 	if (m_Buffer != m_EmptyString) {
 
-		unsigned buffer_base=reinterpret_cast<unsigned>(m_Buffer-sizeof (WWStringClass::_HEADER));
-		unsigned temp_base=reinterpret_cast<unsigned>(m_TempStrings+MAX_TEMP_BYTES*MAX_TEMP_STRING);
+		char* buffer_base = reinterpret_cast<char*>(m_Buffer) - sizeof(WWStringClass::_HEADER);
+		char* temp_base = m_TempStrings + MAX_TEMP_BYTES * MAX_TEMP_STRING;
 
-		if ((buffer_base>>11)==(temp_base>>11)) {
+		if (temp_base <= buffer_base && buffer_base < reinterpret_cast<char*>(m_TempStrings) + sizeof(m_TempStrings)) {
 			m_Buffer[0] = 0;
 
 			//
@@ -204,7 +203,7 @@ WWStringClass::Free_String (void)
 			//
 			FastCriticalSectionClass::LockClass m(m_Mutex);
 
-			unsigned index=(buffer_base/MAX_TEMP_BYTES)&(MAX_TEMP_STRING-1);
+			unsigned index = unsigned(buffer_base - temp_base) / MAX_TEMP_BYTES;
 			unsigned mask=1<<index;
 			ReservedMask&=~mask;
 		}
@@ -233,22 +232,18 @@ WWStringClass::Free_String (void)
 //
 ///////////////////////////////////////////////////////////////////
 int _cdecl
-WWStringClass::Format_Args (const TCHAR *format, const va_list & arg_list )
+WWStringClass::Format_Args (const char*format, const va_list & arg_list )
 {
 	//
 	// Make a guess at the maximum length of the resulting string
 	//
-	TCHAR temp_buffer[512] = { 0 };
+	char temp_buffer[512] = { 0 };
 	int retval = 0;
 
 	//
 	//	Format the string
 	//
-	#ifdef _UNICODE
-		retval = _vsnwprintf (temp_buffer, 512, format, arg_list);
-	#else
-		retval = _vsnprintf (temp_buffer, 512, format, arg_list);
-	#endif
+	retval = _vsnprintf (temp_buffer, 512, format, arg_list);
 	
 	//
 	//	Copy the string into our buffer
@@ -265,7 +260,7 @@ WWStringClass::Format_Args (const TCHAR *format, const va_list & arg_list )
 //
 ///////////////////////////////////////////////////////////////////
 int _cdecl
-WWStringClass::Format (const TCHAR *format, ...)
+WWStringClass::Format (const char*format, ...)
 {
 	va_list arg_list;
 	va_start (arg_list, format);
@@ -273,17 +268,13 @@ WWStringClass::Format (const TCHAR *format, ...)
 	//
 	// Make a guess at the maximum length of the resulting string
 	//
-	TCHAR temp_buffer[512] = { 0 };
+	char temp_buffer[512] = { 0 };
 	int retval = 0;
 
 	//
 	//	Format the string
 	//
-	#ifdef _UNICODE
-		retval = _vsnwprintf (temp_buffer, 512, format, arg_list);
-	#else
-		retval = _vsnprintf (temp_buffer, 512, format, arg_list);
-	#endif
+	retval = _vsnprintf (temp_buffer, 512, format, arg_list);
 	
 	//
 	//	Copy the string into our buffer

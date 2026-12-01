@@ -12,12 +12,11 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPFARROW_H_
-#define _IPFARROW_H_
-
-#include "Max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
+#include "../object.h"
 
 PFExport Object* GetPFObject(Object* obj);
 // interface ID
@@ -127,4 +126,3 @@ inline IPFArrow* PFArrowInterface(INode* node) {
 
 /*@}*/
 
-#endif // _IPFARROW_H_

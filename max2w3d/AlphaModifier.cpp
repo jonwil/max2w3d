@@ -210,7 +210,7 @@ void AlphaModifierClass::ModifyObject(TimeValue t, ModContext &mc, ObjectState *
  |	We can find out how it was changed by checking partID and message
 \*===========================================================================*/
 
-void AlphaModifierClass::NotifyInputChanged(Interval changeInt, PartID partID, RefMessage message, ModContext *mc)
+void AlphaModifierClass::NotifyInputChanged(const Interval &changeInt, PartID partID, RefMessage message, ModContext *mc)
 {
 	if( (partID&PART_TOPO) || (partID&PART_GEOM) || (partID&PART_SELECT) )
 	{
@@ -228,6 +228,7 @@ class AlphaClassDesc : public ClassDesc2 {
 	int 			IsPublic()					{ return TRUE; }
 	void *			Create( BOOL loading )		{ return new AlphaModifierClass; }
 	const TCHAR *	ClassName()					{ return Get_String(IDS_ALPHA_MODIFIER_CLASS); }
+	const TCHAR *	NonLocalizedClassName()		{ return Get_String(IDS_ALPHA_MODIFIER_CLASS); }
 	SClass_ID		SuperClassID()				{ return OSM_CLASS_ID; }
 	Class_ID 		ClassID()					{ return ALPHA_MODIFIER_CLASSID; }
 	const TCHAR* 	Category()					{ return _T("");  }
@@ -256,23 +257,23 @@ static ParamBlockDesc2 alpha_param_blk
 		p_default,		0.0f,
 		p_range, 		0.0f, 100.0f, 
 		p_ui,			TYPE_SPINNER, EDITTYPE_FLOAT, IDC_ALPHA_EDIT, IDC_ALPHA_SPIN, 1.0f,
-		end,
+		p_end,
 
 		DL_FIND_CHECK_BOX,	_T("1 Custom Data Value"),	TYPE_BOOL,	0,	IDS_ALPHA_MODIFIER_CLASS,
 		p_default,		FALSE,
 		p_ui,			TYPE_SINGLECHEKBOX, IDC_ALPHA_CHECKBOX,
 		p_enabled,		TRUE,
-		end,
+		p_end,
 
 /*
 		DL_EDIT_PASS,	_T("2 Custom Data Value"),	TYPE_INT,	P_ANIMATABLE,	IDS_ALPHA_MODIFIER_CLASS,
 		p_default,		1,
 		p_range, 		1, 4, 
 		p_ui,			TYPE_SPINNER, EDITTYPE_INT, IDC_ALPHA_EDIT2, IDC_ALPHA_SPIN2, 1.0,
-		end,
+		p_end,
 */
 
-	end
+	p_end
 );
 
 
@@ -280,7 +281,7 @@ static ParamBlockDesc2 alpha_param_blk
  |	Basic implementation of a dialog handler
 \*===========================================================================*/
 
-BOOL AlphaModDlgProc::DlgProc(TimeValue t, IParamMap2 *map, HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+INT_PTR AlphaModDlgProc::DlgProc(TimeValue t, IParamMap2 *map, HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	int id = LOWORD(wParam);
 	int code = HIWORD(wParam);
@@ -402,7 +403,7 @@ Animatable* AlphaModifierClass::SubAnim(int i)
 	}
 }
 
-TSTR AlphaModifierClass::SubAnimName(int i) 
+MSTR AlphaModifierClass::SubAnimName(int i, bool localized)
 {
 	switch (i) 
 	{
@@ -435,10 +436,11 @@ void AlphaModifierClass::SetReference(int i, RefTargetHandle rtarg)
 
 RefResult AlphaModifierClass::NotifyRefChanged
 (
-		Interval changeInt, 
+		const Interval &changeInt, 
 		RefTargetHandle hTarget,
 		PartID& partID,  
-		RefMessage message
+		RefMessage message,
+		BOOL propagate
 ) 
 {
 	switch (message) 

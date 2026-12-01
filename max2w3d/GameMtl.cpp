@@ -83,33 +83,18 @@
 *****************************************************************/
 Class_ID GameMaterialClassID(GAMEMTL_ID_PARTA, GAMEMTL_ID_PARTB);
 
-class GameMaterialClassDesc:public ClassDesc {
+class GameMaterialClassDesc:public ClassDesc2 {
 
-#if defined W3D_GMAXDEV
-protected:
-	GameMtl* TheMtl; 
-	GameMtlActionCB* Game_mtl_actionCB;
 public:
-
-	int NumActionTables() { return 1; }
-	ActionTable* GetActionTable(int action_index);
-	void *Create(BOOL loading)	{ 
-		TheMtl =  new GameMtl(loading); //Do not call createNew GameMtl() since the system should take care of the 
-												//additionla stuff in that function
-		Game_mtl_actionCB = new GameMtlActionCB (TheMtl);
-		IActionManager* am = GetCOREInterface()->GetActionManager();
-		am->ActivateActionTable(Game_mtl_actionCB, kGameMtlActions);
-		return TheMtl;
-	}
-#else
-public:
-	void *			Create(BOOL loading)	{ return  new GameMtl(loading);}
-#endif
-	int				IsPublic()					{ return 1; }
-	const TCHAR *	ClassName()					{ return Get_String(IDS_GAMEMTL); }
-	SClass_ID		SuperClassID()				{ return MATERIAL_CLASS_ID; }
-	Class_ID 		ClassID()					{ return GameMaterialClassID; }
-	const TCHAR* 	Category()					{ return _T("");  }
+	void *			Create(BOOL loading) override { return  new GameMtl(loading);}
+	int				IsPublic() override { return 1; }
+	const TCHAR *	ClassName() override { return _T("W3D"); }
+	const TCHAR *	NonLocalizedClassName() override { return _T("W3D"); }
+	SClass_ID		SuperClassID() override { return MATERIAL_CLASS_ID; }
+	Class_ID 		ClassID() override { return GameMaterialClassID; }
+	const TCHAR* 	Category() override { return _T("");  }
+	const TCHAR* InternalName() override { return _T("W3DMaterial"); }
+	HINSTANCE		HInstance() override { return AppInstance; }
 };
 
 static GameMaterialClassDesc _GameMaterialCD;
@@ -128,7 +113,7 @@ public:
 	GameMtl *m;
 	
 	GameMtlPostLoad(GameMtl *b)		{ m=b; IsOld = false;}
-	void proc(ILoad *iload);
+	void proc(ILoad *iload) override;
 
 	/*
 	** Data from the previous version of GameMtl
@@ -869,7 +854,7 @@ SClass_ID GameMtl::SuperClassID()
  * HISTORY:                                                                                    *
  *   11/23/98   GTH : Created.                                                                 *
  *=============================================================================================*/
-void GameMtl::GetClassName(TSTR& s)
+void GameMtl::GetClassName(MSTR& s, bool localized) const
 {
 	if (ShaderType == STE_PC_SHADER) {
 		s = Get_String(IDS_GAMEMTL);
@@ -910,7 +895,7 @@ int GameMtl::NumSubs()
  * HISTORY:                                                                                    *
  *   11/23/98   GTH : Created.                                                                 *
  *=============================================================================================*/
-TSTR GameMtl::SubAnimName(int i) 
+MSTR GameMtl::SubAnimName(int i, bool localized)
 { 
 	return _T("");
 }		
@@ -948,7 +933,7 @@ Animatable* GameMtl::SubAnim(int i)
  *=============================================================================================*/
 RefTargetHandle GameMtl::Clone(RemapDir &remap) 
 {
-	DebugPrint("GameMtl::Clone\n");
+	DebugPrint(L"GameMtl::Clone\n");
 
 	GameMtl *mnew = new GameMtl(FALSE);
 	*((MtlBase*)mnew) = *((MtlBase*)this);  // copy superclass stuff
@@ -975,7 +960,8 @@ RefTargetHandle GameMtl::Clone(RemapDir &remap)
 
 		for (int stage=0; stage < W3dMaterialClass::MAX_STAGES; stage++) {
 			if (Texture[pass][stage]) {
-				mnew->ReplaceReference(texture_ref_index(pass,stage),Texture[pass][stage]->Clone());
+				DefaultRemapDir remap{};
+				mnew->ReplaceReference(texture_ref_index(pass,stage),Texture[pass][stage]->Clone(remap));
 			} else {
 				mnew->ReplaceReference(texture_ref_index(pass,stage),NULL);			
 			}
@@ -1011,10 +997,11 @@ RefTargetHandle GameMtl::Clone(RemapDir &remap)
  *=============================================================================================*/
 RefResult GameMtl::NotifyRefChanged
 (
-	Interval					changeInt,
+	const Interval&					changeInt,
 	RefTargetHandle		hTarget,
 	PartID &					partID,
-	RefMessage				message
+	RefMessage				message,
+	BOOL propagate
 ) 
 {
 	switch (message) {
@@ -1033,7 +1020,8 @@ RefResult GameMtl::NotifyRefChanged
 			return REF_STOP; 
 		}
 
-		case REFMSG_GET_PARAM_NAME: 
+		case REFMSG_GET_PARAM_NAME_NONLOCALIZED:
+		case REFMSG_GET_PARAM_NAME_LOCALIZED:
 		{
 			GetParamName *gpn = (GetParamName*)partID;
 			bool pass_parameter = false;
@@ -1247,11 +1235,7 @@ Texmap * GameMtl::GetSubTexmap(int i)
  *=============================================================================================*/
 ParamDlg * GameMtl::CreateParamDlg(HWND hwnd_mtl_edit, IMtlParams *imp) 
 {
-#if defined W3D_GMAXDEV
-	GMaxMtlDlg *dlg = new GMaxMtlDlg(hwnd_mtl_edit, imp, this);
-#else
 	GameMtlDlg *dlg = new GameMtlDlg(hwnd_mtl_edit, imp, this);
-#endif
 	SetParamDlg(dlg);
 	return dlg;	
 }
@@ -1292,7 +1276,7 @@ void GameMtl::Notify_Changed(void)
  *=============================================================================================*/
 void GameMtl::Reset() 
 {
-	DebugPrint("GameMtl::Reset()\n");
+	DebugPrint(L"GameMtl::Reset()\n");
 	
 	ReplaceReference(REF_MAIN,CreateParameterBlock(MainParameterBlockDesc,1,CURRENT_VERSION));
 
@@ -1731,13 +1715,13 @@ IOResult GameMtl::Save(ISave *isave)
 		char *buffer = Get_Mapping_Arg_Buffer(pass, 0);
 		if (buffer) {
 			isave->BeginChunk(GAMEMTL_PASS0_STAGE0_MAPPER_ARGS + pass);
-			isave->Write(buffer, strlen(buffer) + 1, &nb);
+			isave->Write(buffer, (ULONG)strlen(buffer) + 1, &nb);
 			isave->EndChunk();
 		}
 		buffer = Get_Mapping_Arg_Buffer(pass, 1);
 		if (buffer) {
 			isave->BeginChunk(GAMEMTL_PASS0_STAGE1_MAPPER_ARGS + pass);
-			isave->Write(buffer, strlen(buffer) + 1, &nb);
+			isave->Write(buffer, (ULONG)strlen(buffer) + 1, &nb);
 			isave->EndChunk();
 		}
 	}
@@ -1820,7 +1804,8 @@ void GameMtl::Shade(ShadeContext& sc)
 			float diffuse_coef;
 
 			LightDesc * light = sc.Light(light_index);
-			if(light->Illuminate(sc, sc.Normal(), light_color, light_dir, dot_nl, diffuse_coef)) {
+			Point3 p = sc.Normal();
+			if(light->Illuminate(sc, p, light_color, light_dir, dot_nl, diffuse_coef)) {
 				
 				//ambient += light_color;
 				if (dot_nl > 0.0f) diffuse += dot_nl * light_color;
@@ -2056,7 +2041,8 @@ void GameMtl::ps2_shade(ShadeContext& sc)
 			LightDesc * light = sc.Light(light_index);
 
 			assert(light);
-			if(light->Illuminate(sc, sc.Normal(), light_color, light_dir, dot_nl, diffuse_coef)) {
+			Point3 p = sc.Normal();
+			if(light->Illuminate(sc, p, light_color, light_dir, dot_nl, diffuse_coef)) {
 				
 				if (dot_nl > 0.0f) diffuse += dot_nl * light_color;
 				
@@ -3245,7 +3231,7 @@ void GameMtl::Set_Map_Channel(int pass,int stage,int val)
 
 
 
-char *MapperTemplates[]=
+const char *MapperTemplates[]=
 {
 	"",
 	"",
@@ -3293,7 +3279,7 @@ char * GameMtl::Get_Mapping_Arg_Buffer(int pass, int stage, unsigned int len)
 
 
 		if (MapperVal[pass][stage] != val)
-			len = strlen(MapperTemplates[val]);
+			len = (unsigned int)strlen(MapperTemplates[val]);
 
 		if (MapperArgLen[pass][stage] < len)
 		{
@@ -3430,122 +3416,3 @@ void GameMtlPostLoad::proc(ILoad *iload)
 	
 	delete this; 
 }
-#if defined W3D_GMAXDEV 
-//============================================================================================
-static ActionDescription spActions[] = {
-	IDA_GAMEMTL_DODLG,
-    IDS_GAMEMTL_DODLG,
-    IDS_GAMEMTL_DODLG,
-    IDS_GAMEMTL,
-	};
-//============================================================================================
-GameMtlActionCB* Game_Mtl_ActionCB	= NULL;
-GMaxMtlDlg		* GMaxMaterialDialog			= NULL;
-//============================================================================================
-static void GmaxStartupNotificationProc( void* param, NotifyInfo* notify_info){
-	GetCOREInterface()
-		->GetActionManager()->ActivateActionTable(Game_Mtl_ActionCB, kGameMtlActions);
-}
-//============================================================================================
-static void GmaxResetNotificationProc( void* param, NotifyInfo* notify_info){
-	if(GMaxMaterialDialog){
-		GMaxMaterialDialog->DestroyDialog();
-		GMaxMaterialDialog = NULL;
-	}
-}
-//============================================================================================
-static void GmaxPreOpenNotificationProc( void* param, NotifyInfo* notify_info){
-	if(GMaxMaterialDialog){
-		GMaxMaterialDialog->DestroyDialog();
-		GMaxMaterialDialog = NULL;
-	}
-}
-//============================================================================================
-static void GmaxPreDeleteNotificationProc( void* param, NotifyInfo* notify_info){
-	if(GMaxMaterialDialog){
-		INode* node = (INode*)notify_info->callParam;
-		if(node && node->GetMtl() == GMaxMaterialDialog->GetMtl()){
-			GMaxMaterialDialog->DestroyDialog();
-			GMaxMaterialDialog = NULL;
-		}
-	}
-}
-//============================================================================================
-ActionTable* GameMaterialClassDesc::GetActionTable(int action_index)
-{
-    TSTR name = Get_String(IDS_GAMEMTL);
-    HACCEL hAccel = LoadAccelerators(AppInstance,MAKEINTRESOURCE(IDR_GAMEMTL_SHORTCUTS));
-    int numOps = NumElements(spActions);
-    ActionTable* pTab;
-    pTab = new ActionTable(kGameMtlActions, kGameMtlContext, name, hAccel, numOps, spActions, AppInstance);        
-    if(! GetCOREInterface()->GetActionManager()->RegisterActionContext(kGameMtlContext, name.data())){
-		 MessageBox(NULL, "W3D Action Registration Error", "W3D Error", MB_OK);
-		 return NULL;
-	 }
-	 //Create a dummy material to activate the ActionTable. Will stay around forever
-	GameMtl* pmtl = new GameMtl(true);//CreateNewGameMtl();//; 
-	Game_Mtl_ActionCB = new GameMtlActionCB (pmtl);
-	RegisterNotification(GmaxStartupNotificationProc,NULL,NOTIFY_SYSTEM_STARTUP);
-	RegisterNotification(GmaxResetNotificationProc,NULL,NOTIFY_SYSTEM_POST_RESET);
-	RegisterNotification(GmaxPreOpenNotificationProc,NULL,NOTIFY_FILE_PRE_OPEN);
-	RegisterNotification(GmaxPreDeleteNotificationProc,NULL,NOTIFY_SCENE_PRE_DELETED_NODE);
-	RegisterNotification(GmaxPreOpenNotificationProc,NULL,NOTIFY_SYSTEM_PRE_NEW);
-	return pTab;
-}
-//============================================================================================
-BOOL GameMtlActionCB::ExecuteAction(int id) {
-	Interface* ip = GetCOREInterface();
-	switch(id){
-		case IDA_GAMEMTL_DODLG:{
-			if(GMaxMaterialDialog && GMaxMaterialDialog->IsVisible()){
-				return TRUE;// Already displayed
-			}
-			HWND hParent = ip->GetMAXHWnd();
-			bool found_gamemtl(false);
-			Mtl* mtl = NULL;
-			if(ip->GetSelNodeCount() < 1){ //No Selection
-				game_mtl = (GameMtl*)_GameMaterialCD.Create(FALSE);
-			}else{ //Selection exists
-				INode* node = ip->GetSelNode(0);
-				mtl = node->GetMtl();
-				if(NULL == mtl){// Node has no mtl
-					game_mtl = (GameMtl*)_GameMaterialCD.Create(FALSE);
-				}else{ //Selection has material
-					int n_subs = mtl->NumSubMtls() ;
-					if(n_subs > 0){ //MultiMtl
-						for(int sub_i(0); sub_i < n_subs && ! found_gamemtl; sub_i ++){
-							if(mtl->GetSubMtl(sub_i)->ClassID() == GameMaterialClassID){
-								found_gamemtl = true;
-								game_mtl = (GameMtl*)(mtl->GetSubMtl(sub_i));
-							}
-						}
-						if(! found_gamemtl){ //multiMtl but no gamemtl
-							game_mtl = (GameMtl*)_GameMaterialCD.Create(FALSE);
-						}
-					}else{ //single mtl
-						if(mtl && mtl->ClassID() == GameMaterialClassID){
-							game_mtl = (GameMtl*) mtl;
-						}else{
-							game_mtl = (GameMtl*)_GameMaterialCD.Create(FALSE);
-						}
-					}
-				}
-			}//
-			IMtlParams* mtl_params = NULL;
-			if(found_gamemtl){ //pass the multiMtl to the dialog
-				mtl_params = new FakeIMtlParams;
-				((FakeIMtlParams*)mtl_params)->Multi_mtl_list = mtl;
-			}
-			if(NULL == GMaxMaterialDialog){
-				 GMaxMaterialDialog = (GMaxMtlDlg *)game_mtl->CreateParamDlg(hParent,mtl_params);
-			}else{
-				GMaxMaterialDialog->Reset(game_mtl);
-			}
-			return TRUE;
-		}
-	}
-	return FALSE;
-}
-#endif
-
-

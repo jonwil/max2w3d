@@ -52,10 +52,10 @@ public:
 	GameMtlVertexMaterialDlg(HWND parent, IMtlParams * imp, GameMtl * m, int pass);
 	~GameMtlVertexMaterialDlg();
 
-	virtual BOOL		Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam);
+	virtual INT_PTR		Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam) override;
 
-	void					ActivateDlg(BOOL onoff);
-	void					ReloadDialog(void);
+	void					ActivateDlg(BOOL onoff) override;
+	void					ReloadDialog(void) override;
 
 private:
 

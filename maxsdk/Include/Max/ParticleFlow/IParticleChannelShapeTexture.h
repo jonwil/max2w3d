@@ -12,8 +12,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELSHAPETEXTURE_H_
-#define _IPARTICLECHANNELSHAPETEXTURE_H_
+#pragma once
 
 #include "IParticleChannelMeshMap.h"
 
@@ -26,4 +25,3 @@
 #define GetParticleChannelShapeTextureWInterface(obj) ((IParticleChannelMeshMapW*)obj->GetInterface(PARTICLECHANNELSHAPETEXTUREW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELSHAPETEXTURE_H_

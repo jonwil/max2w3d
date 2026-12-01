@@ -12,8 +12,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELSELECTION_H_
-#define _IPARTICLECHANNELSELECTION_H_
+#pragma once
 
 #include "IParticleChannelBool.h"
 
@@ -26,4 +25,3 @@
 #define GetParticleChannelSelectionWInterface(obj) ((IParticleChannelBoolW*)obj->GetInterface(PARTICLECHANNELSELECTIONW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELSELECTION_H_

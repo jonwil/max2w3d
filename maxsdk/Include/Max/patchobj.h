@@ -1,27 +1,34 @@
-/**********************************************************************
- *<
-	FILE: patchobj.h
+//**************************************************************************/
+// Copyright (c) 1998-2006 Autodesk, Inc.
+// All rights reserved.
+// 
+//  Use of this software is subject to the terms of the Autodesk license 
+//  agreement provided at the time of installation or download, or which 
+//  otherwise accompanies this software in either electronic or hard copy form.
+//**************************************************************************/
+// FILE:        patchobj.h
+// DESCRIPTION: Defines Patch Mesh Object
+// AUTHOR:      Tom Hudson
+// HISTORY:     created 21 June 1995
+//**************************************************************************/
 
-	DESCRIPTION:  Defines Patch Mesh Object
-
-	CREATED BY: Tom Hudson
-
-	HISTORY: created 21 June 1995
-
- *>	Copyright (c) 1995, All Rights Reserved.
- **********************************************************************/
-
-#ifndef __PATCHOBJ__ 
-
-#define __PATCHOBJ__
-
-#include "Max.h"
-#include "namesel.h"
-#include "meshlib.h"
-#include "patchlib.h"
-#include "snap.h"
+#pragma once
+#include "coreexp.h"
+#include "maxheap.h"
+#include "maxtypes.h"
+#include "mouseman.h"
+#include <Geom/bitarray.h>
+#include "maxapi.h"
+#include "objmode.h"
+#include "object.h"
 #include "istdplug.h"
 #include "sbmtlapi.h"
+#include "patch.h"
+#include "Graphics/IMeshDisplay2.h"
+// forward declarations
+class IObjParam;
+class HitRecord;
+
 
 extern CoreExport Class_ID patchObjectClassID;
 
@@ -60,7 +67,7 @@ extern HINSTANCE hInstance;
 #define EP_DISP_RESULT 0x0100
 
 // References
-#define EP_MASTER_CONTROL_REF 0
+#define EP_POINT_CTRL_CONTAINER_REF 0
 #define EP_VERT_BASE_REF 1
 
 class PatchObject;
@@ -296,7 +303,7 @@ public:
 	int fromVert, toVert;
 	IPoint2 anchor, lastPoint;
 
-	EP_VertWeldMouseProc(PatchObject* mod, IObjParam *i){po=mod;mpIP=i;}
+	EP_VertWeldMouseProc(PatchObject* mod, IObjParam *i) : toVert(0), fromVert(0) {po=mod;mpIP=i;}
 	BOOL HitTest( ViewExp *vpt, IPoint2 *p, int type, int flags, int subType );
 	BOOL HitAVert(ViewExp *vpt, IPoint2 *p, int& vert);
 
@@ -423,18 +430,59 @@ class POPickPatchAttach :
 		
 		PickNodeCallback *GetFilter() {return this;}
 
-		BOOL RightClick(IObjParam *ip,ViewExp *vpt)	{return TRUE;}
+		BOOL RightClick(IObjParam* ip,ViewExp* vpt)	{ UNUSED_PARAM(ip); UNUSED_PARAM(vpt); return TRUE;}
 	};
 
 
 class SingleRefMakerPatchNode;
 class SingleRefMakerPatchMtl;
 
+#pragma warning(push)
+#pragma warning(disable:4239)
+
 // The Base Patch class
+/*! \sa  Class GeomObject, Class IPatchOps, Class IPatchSelect, Class IPatchSelectData, Class ISubMtlAPI, Class AttachMatDlgUser, Class PatchMesh, Class Patch,  Class Mesh,  Class TessApprox, ~{ Patches and Faces }~.\n\n
+class PatchObject : public GeomObject, IPatchOps, IPatchSelect,
+IPatchSelectData, ISubMtlAPI, AttachMatDlgUser
+\par Description:
+This class is the base class for the creation of Patch objects. This class
+stores an instance of a <b>PatchMesh</b> that holds all the Patches that make
+up this patch object. This class also maintains a <b>Mesh</b> cache. All
+methods of this class are implemented by the system.
+\par Data Members:
+<b>PatchMesh patch;</b>\n\n
+The patch mesh for this patch object.\n\n
+<b>Mesh mesh;</b>\n\n
+The Mesh cache.\n\n
+<b>BOOL meshValid;</b>\n\n
+Indicates if the mesh cache is valid.\n\n
+<b>BOOL showMesh;</b>\n\n
+Indicates if the mesh is shown in the viewports\n\n
+<b>GenericNamedSelSetList vselSet;</b>\n\n
+This data member is available in release 3.0 and later only.\n\n
+Vertex level named selection sets.\n\n
+<b>GenericNamedSelSetList eselSet;</b>\n\n
+This data member is available in release 3.0 and later only.\n\n
+Edge level named selection sets.\n\n
+<b>GenericNamedSelSetList pselSet;</b>\n\n
+This data member is available in release 3.0 and later only.\n\n
+Patch level named selection sets.\n\n
+<b>int patchSelSubType;</b>\n\n
+This data member is available in release 4.0 and later only.\n\n
+The sub-object selection level, defined by;\n\n
+<b>PO_PATCH</b>\n\n
+Patch sub-object level. When SetSubobjectLevel(PO_PATCH) is called, both the
+PatchMesh selection\n\n
+level and patchSelSubType are set to PO_PATCH.\n\n
+<b>PO_ELEMENT</b>\n\n
+Element sub-object level. When SetSubobjectLevel(PO_ELEMENT) is called, the
+PatchMesh selection level is set to PO_PATCH and patchSelSubType is set to
+PO_ELEMENT.  */
 class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData, ISubMtlAPI, AttachMatDlgUser {
 	friend class PatchObjectRestore;
 	friend class POXFormProc;
 	friend class POPickPatchAttach;
+	MaxSDK::Graphics::IMeshDisplay2* mpMeshDisplay;
 	public:
 		static HWND hSelectPanel, hOpsPanel, hSurfPanel, hSoftSelPanel;
 		static BOOL rsSel, rsOps, rsSurf;	// rollup states (FALSE = rolled up)
@@ -472,10 +520,8 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		static ISpinnerControl *weldSpin;
 		static ISpinnerControl *targetWeldSpin;
 		static ISpinnerControl *stepsSpin;
-#ifndef NO_OUTPUTRENDERER
 		//3-18-99 watje to support render steps
 		static ISpinnerControl *stepsRenderSpin;
-#endif // NO_OUTPUTRENDERER
 // 7/20/00 TH -- Relax controls
 		static ISpinnerControl *relaxSpin;
 		static ISpinnerControl *relaxIterSpin;
@@ -497,12 +543,11 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		Interval topoValid;
 		Interval texmapValid;
 		Interval selectValid;
-		DWORD_PTR validBits; // for the remaining constant channels
-			// WIN64 Cleanup: Shuler
+		ChannelMask validBits; // for the remaining constant channels
 		void CopyValidity(PatchObject *fromOb, ChannelMask channels);
 
 		//  inherited virtual methods for Reference-management
-		RefResult NotifyRefChanged(Interval changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message );
+		RefResult NotifyRefChanged(const Interval& changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message, BOOL propagate );
 
 		static IObjParam *ip;		
 		static PatchObject *editObj;
@@ -510,7 +555,7 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		PatchMesh patch;
 		int patchSelSubType;		// PO_PATCH or PO_ELEMENT
 
-		MasterPointControl	*masterCont;		// Master track controller
+		PointControllerContainer	*pointCtrlContainer;		// Point controller container track
 		Tab<Control*> vertCont;
 		Tab<Control*> vecCont;
 
@@ -544,18 +589,53 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		SingleRefMakerPatchNode* noderef;                  
 		SingleRefMakerPatchMtl* mtlref; 
 
+		/*! \remarks Constructor. */
 		CoreExport PatchObject();
 		CoreExport PatchObject(PatchObject &from);
 
 		CoreExport void PatchObjectInit();	// Constructor helper
 
+		/*! \remarks Destructor. */
 		CoreExport ~PatchObject();
+
+		// display functions from BaseObject		
+		CoreExport virtual unsigned long GetObjectDisplayRequirement() const;
+		CoreExport virtual bool PrepareDisplay(
+			const MaxSDK::Graphics::UpdateDisplayContext& prepareDisplayContext);
+		CoreExport virtual bool UpdatePerNodeItems(
+			const MaxSDK::Graphics::UpdateDisplayContext& updateDisplayContext,
+			MaxSDK::Graphics::UpdateNodeContext& nodeContext,
+			MaxSDK::Graphics::IRenderItemContainer& targetRenderItemContainer);
 
 		CoreExport PatchObject &operator=(PatchObject &from);
 
 		// Flag methods.
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method sets or clears the status of the Show End Result flag.
+		\par Parameters:
+		<b>DWORD fl</b>\n\n
+		The flag you wish to set or clear. Currently the only flag defined is
+		the Show End Result flag <b>EP_DISP_RESULT</b><b>.</b>\n\n
+		<b>BOOL val</b>\n\n
+		Specifies if the given flag should be set or cleared. */
 		void SetFlag (DWORD fl, BOOL val=TRUE) { if (val) epFlags |= fl; else epFlags &= ~fl; }
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method clears the status of the Show End Result flag.
+		\par Parameters:
+		<b>DWORD fl</b>\n\n
+		The flag you wish to set or clear. Currently the only flag defined is
+		the Show End Result flag <b>EP_DISP_RESULT</b><b>.</b> */
 		void ClearFlag (DWORD fl) { epFlags &= (~fl); }
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This methods allows you to obtain the status of the Show End Result
+		flag.
+		\par Parameters:
+		<b>DWORD fl</b>\n\n
+		The flag you wish to set or clear. Currently the only flag defined is
+		the Show End Result flag <b>EP_DISP_RESULT</b><b>.</b> */
 		bool GetFlag (DWORD fl) { return (epFlags&fl) ? TRUE : FALSE; }
 
 		//  inherited virtual methods:
@@ -566,25 +646,60 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		CoreExport int Display(TimeValue t, INode* inode, ViewExp *vpt, int flags);
 		CoreExport void Snap(TimeValue t, INode* inode, SnapInfo *snap, IPoint2 *p, ViewExp *vpt);
 		CoreExport CreateMouseCallBack* GetCreateMouseCallBack();
-		CoreExport RefTargetHandle Clone(RemapDir& remap = NoRemap());
+		CoreExport RefTargetHandle Clone(RemapDir& remap);
+        CoreExport int GetSubObjectLevel() override { return GetSubobjectLevel(); }
+
 		// Gizmo versions:
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method is used to display the gizmo version of the patch mesh.
+		\par Parameters:
+		<b>TimeValue t</b>\n\n
+		The time to display the object.\n\n
+		<b>INode* inode</b>\n\n
+		The node to display.\n\n
+		<b>ViewExp* vpt</b>\n\n
+		An interface pointer that may be used to call methods associated with
+		the viewports.\n\n
+		<b>int flags</b>\n\n
+		The display flags. See 
+		\ref Display_Flags
+		for more information.\n\n
+		<b>ModContext* mc</b>\n\n
+		A pointer to the modifiers ModContext. */
 		CoreExport int Display(TimeValue t, INode* inode, ViewExp *vpt, int flags, ModContext *mc);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method returns the world space bounding box for the gizmo version
+		of the patch mesh.
+		\par Parameters:
+		<b>TimeValue t</b>\n\n
+		The time to compute the bounding box.\n\n
+		<b>INode* inode</b>\n\n
+		The node to calculate the bounding box for.\n\n
+		<b>ViewExp* vpt</b>\n\n
+		An interface pointer that may be used to call methods associated with
+		the viewports.\n\n
+		<b>Box3\& box</b>\n\n
+		The bounding box which was computed.\n\n
+		<b>ModContext* mc</b>\n\n
+		A pointer to the modifiers ModContext. */
 		CoreExport void GetWorldBoundBox (TimeValue t, INode * inode, ViewExp* vp, Box3& box, ModContext *mc);
 
 		// NS: New SubObjType API
-		int NumSubObjTypes();
-		ISubObjType *GetSubObjType(int i);
+		CoreExport int NumSubObjTypes();
+		CoreExport ISubObjType *GetSubObjType(int i);
 
 		// From Object			 
 		CoreExport Interval ObjectValidity(TimeValue t);
-		CoreExport BOOL GetExtendedProperties(TimeValue t, TSTR &prop1Label, TSTR &prop1Data, TSTR &prop2Label, TSTR &prop2Data);
+		CoreExport BOOL GetExtendedProperties(TimeValue t, MSTR &prop1Label, MSTR &prop1Data, MSTR &prop2Label, MSTR &prop2Data);
         CoreExport BOOL PolygonCount(TimeValue t, int& numFaces, int& numVerts);
 
 		// get and set the validity interval for the nth channel
 	   	CoreExport Interval ChannelValidity(TimeValue t, int nchan);
 		CoreExport void SetChannelValidity(int i, Interval v);
 		CoreExport void InvalidateChannels(ChannelMask channels);
-		CoreExport void TopologyChanged(); // mjm - 5.6.99
+		CoreExport void TopologyChanged();
 
 		// Convert-to-type validity
 		CoreExport Interval ConvertValidity(TimeValue t);
@@ -613,7 +728,7 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 
 		CoreExport int CanConvertToType(Class_ID obtype);
 		CoreExport Object* ConvertToType(TimeValue t, Class_ID obtype);
-		CoreExport void GetCollapseTypes(Tab<Class_ID> &clist,Tab<TSTR*> &nlist);
+		CoreExport void GetCollapseTypes(Tab<Class_ID> &clist,Tab<MSTR*> &nlist);
 		CoreExport void FreeChannels(ChannelMask chan);
 		CoreExport Object *MakeShallowCopy(ChannelMask channels);
 		CoreExport void ShallowCopy(Object* fromOb, ChannelMask channels);
@@ -633,22 +748,22 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 
 		// Animatable methods
 
-		virtual void DeleteThis() { delete this; }
+		CoreExport virtual void DeleteThis();
 		virtual void FreeCaches() {patch.InvalidateGeomCache(); }
 		virtual Class_ID ClassID() { return Class_ID(PATCHOBJ_CLASS_ID,0); }
 		CoreExport BOOL IsSubClassOf(Class_ID classID);
-		CoreExport virtual void GetClassName(TSTR& s);
+		CoreExport virtual void GetClassName(MSTR& s, bool localized = true) const override;
         
         using GeomObject::GetInterface;
 		CoreExport void* GetInterface(ULONG id);
 		
 		// This is the name that will appear in the history browser.
-		CoreExport virtual TCHAR *GetObjectName();
+		CoreExport virtual const MCHAR *GetObjectName(bool localized = true) const override;
 
 		// Controller stuff for animatable points
-		int NumSubs()  { return 1; }	// Just tell it about the master point controller
+		int NumSubs()  { return 1; }	// Just tell it about the Point Controller Container
 		CoreExport Animatable* SubAnim(int i);
-		CoreExport TSTR SubAnimName(int i);
+		CoreExport MSTR SubAnimName(int i, bool localized = true) override;
 		CoreExport BOOL AssignController(Animatable *control,int subAnim);
 		int SubNumToRefNum(int subNum) {return subNum;}
 		CoreExport BOOL SelectSubAnim(int subNum);
@@ -656,9 +771,11 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 
 		// Reference methods
 		CoreExport void RescaleWorldUnits(float f);
-		int NumRefs() {return vertCont.Count() + vecCont.Count() + 1;}	// vert conts + vec conts + master
+		int NumRefs() {return vertCont.Count() + vecCont.Count() + 1;}	// vert conts + vec conts + Point Controller Container
 		CoreExport RefTargetHandle GetReference(int i);
-		CoreExport void SetReference(int i, RefTargetHandle rtarg);
+protected:
+		CoreExport virtual void SetReference(int i, RefTargetHandle rtarg);
+public:
 		CoreExport int RemapRefOnLoad(int iref);
 		CoreExport void PlugControllersSel(TimeValue t);
 		CoreExport void AllocVertContArray(int count);
@@ -679,20 +796,59 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		CoreExport IOResult Load(ILoad *iload);
 
 		// PatchObject-specific methods
+		/*! \remarks This method is available in release 2.0 and later
+		only.\n\n
+		This should be implemented by classes derived from PatchObject whose
+		patches change over time.
+		\par Parameters:
+		<b>TimeValue t</b>\n\n
+		The time to update the patch mesh.
+		\par Default Implementation:
+		<b>{}</b> */
 		CoreExport virtual void UpdatePatchMesh(TimeValue t);
+		/*! \remarks This method checks to see if the mesh cache is up to
+		date, and if not, it generates it.
+		\par Parameters:
+		<b>TimeValue t</b>\n\n
+		This parameter is available in release 2.0 and later only.\n\n
+		The mesh cache should be generated to reflect this time. */
 		CoreExport void PrepareMesh(TimeValue t);
 		CoreExport Mesh& GetUnrelaxedMesh(TimeValue t);	// Ignore relax!
+		/*! \remarks Returns TRUE if the patch lattice is displayed; otherwise
+		FALSE. */
 		CoreExport BOOL ShowLattice() { return patch.GetDispFlag(DISP_LATTICE) ? TRUE : FALSE; }
+		/*! \remarks Returns TRUE if the patch vertices are shown; otherwise
+		FALSE. */
 		CoreExport BOOL ShowVerts() { return patch.GetDispFlag(DISP_VERTS) ? TRUE : FALSE; }
+		/*! \remarks Sets the state of the lattice display switch.
+		\par Parameters:
+		<b>BOOL sw</b>\n\n
+		TRUE to turn on the lattice display; FALSE to turn it off. */
 		CoreExport void SetShowLattice(BOOL sw) { if(sw) patch.SetDispFlag(DISP_LATTICE); else patch.ClearDispFlag(DISP_LATTICE); }
+		/*! \remarks Sets the state of the vertex display switch
+		\par Parameters:
+		<b>BOOL sw</b>\n\n
+		TRUE to turn on the vertex display; FALSE to turn it off. */
 		CoreExport void SetShowVerts(BOOL sw) { if(sw) patch.SetDispFlag(DISP_VERTS); else patch.ClearDispFlag(DISP_VERTS); }
+		/*! \remarks Sets the number of mesh steps (viewport).
+		\par Parameters:
+		<b>int steps</b>\n\n
+		The number of steps to set. */
 		CoreExport void SetMeshSteps(int steps);
+		/*! \remarks Returns the number of mesh steps (viewport). */
 		CoreExport int GetMeshSteps();
-#ifndef NO_OUTPUTRENDERER
 		//3-18-99 watje to support render steps
+		/*! \remarks This method is available in release 3.0 and later
+		only.\n\n
+		Sets the Surface Render Steps setting.
+		\par Parameters:
+		<b>int steps</b>\n\n
+		The value to set. */
 		CoreExport void SetMeshStepsRender(int steps);
+		/*! \remarks This method is available in release 3.0 and later
+		only.\n\n
+		Returns the Surface Render Steps setting. */
 		CoreExport int GetMeshStepsRender();
-#endif // NO_OUTPUTRENDERER
 		CoreExport BOOL Relaxing();		// returns TRUE if Relax && RelaxValue != 0 && RelaxIter != 0
 		CoreExport void SetRelax(BOOL v);
 		CoreExport void SetRelaxViewports(BOOL v);
@@ -707,43 +863,125 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		BOOL GetRelaxBoundary() { return patch.GetRelaxBoundary(); }
 		BOOL GetRelaxSaddle() { return patch.GetRelaxSaddle(); }
 
+		/*! \remarks This method is available in release 3.0 and later
+		only.\n\n
+		Sets the 'Show Interior Edges' value.
+		\par Parameters:
+		<b>BOOL si</b>\n\n
+		TRUE for on; FALSE for off. */
 		CoreExport void SetShowInterior(BOOL si);
+		/*! \remarks This method is available in release 3.0 and later
+		only.\n\n
+		Returns the 'Show Interior Edge' setting; TRUE if on; FALSE if off. */
 		CoreExport BOOL GetShowInterior();
 
 		CoreExport void SetUsePatchNormals(BOOL usePatchNorm);
 		CoreExport BOOL GetUsePatchNormals();
 
+		/*! \remarks Sets the state of the adaptive switch.
+		\par Parameters:
+		<b>BOOL sw</b>\n\n
+		TRUE to turn on; FALSE to turn off. */
 		CoreExport void SetAdaptive(BOOL sw);
+		/*! \remarks Returns the state of the adaptive switch. TRUE is on;
+		FALSE is off. */
 		CoreExport BOOL GetAdaptive();
+		/*! \remarks Sets the tesselation approximation object used for
+		viewport rendering.
+		\par Parameters:
+		<b>TessApprox tess</b>\n\n
+		The tesselation approximation object to be used for viewport rendering.
+		*/
 		CoreExport void SetViewTess(TessApprox tess);
+		/*! \remarks Returns the tesselation approximation object used for
+		rendering in the viewports. */
 		CoreExport TessApprox GetViewTess();
+		/*! \remarks Sets the tesselation approximation object used for
+		production rendering.
+		\par Parameters:
+		<b>TessApprox tess</b>\n\n
+		The tesselation approximation object to be used for production
+		rendering. */
 		CoreExport void SetProdTess(TessApprox tess);
+		/*! \remarks Returns the tesselation approximation object used for
+		production rendering. */
 		CoreExport TessApprox GetProdTess();
+		/*! \remarks Sets the tesselation approximation object used for
+		display in the viewports.
+		\par Parameters:
+		<b>TessApprox tess</b>\n\n
+		The tesselation approximation object to be used for the viewports. */
 		CoreExport void SetDispTess(TessApprox tess);
+		/*! \remarks Returns the tesselation approximation object used for
+		display in the viewports. */
 		CoreExport TessApprox GetDispTess();
+		/*! \remarks Returns TRUE if normals are used from the viewport
+		tesselator; otherwise FALSE. */
 		CoreExport BOOL GetViewTessNormals();
+		/*! \remarks Sets if normals are used from the viewport tesselator.
+		\par Parameters:
+		<b>BOOL use</b>\n\n
+		TRUE to use normals; FALSE to not use them. */
 		CoreExport void SetViewTessNormals(BOOL use);
+		/*! \remarks Returns TRUE if normals are used from the production
+		renderer tesselator; otherwise FALSE. */
 		CoreExport BOOL GetProdTessNormals();
+		/*! \remarks Sets if normals are used from the production renderer
+		tesselator.
+		\par Parameters:
+		<b>BOOL use</b>\n\n
+		TRUE to use normals; FALSE to not use them. */
 		CoreExport void SetProdTessNormals(BOOL use);
+		/*! \remarks Returns TRUE if the viewport mesh is welded after
+		tesselation; otherwise FALSE. */
 		CoreExport BOOL GetViewTessWeld();
+		/*! \remarks Sets if the viewport mesh is welded after tesselation;
+		otherwise FALSE.
+		\par Parameters:
+		<b>BOOL weld</b>\n\n
+		TRUE to weld; FALSE to not weld. */
 		CoreExport void SetViewTessWeld(BOOL weld);
+		/*! \remarks Returns TRUE if the production renderer mesh is welded
+		after tesselation; otherwise FALSE. */
 		CoreExport BOOL GetProdTessWeld();
+		/*! \remarks Sets if the production renderer mesh is welded after
+		tesselation; otherwise FALSE.
+		\par Parameters:
+		<b>BOOL weld</b>\n\n
+		TRUE to weld; FALSE to not weld. */
 		CoreExport void SetProdTessWeld(BOOL weld);
+		/*! \remarks Invalidates the mesh cache. */
 		CoreExport void InvalidateMesh();
 		CoreExport void InvalidateRelaxedMesh();
 
 		// Editable patch stuff follows...
-		CoreExport virtual void BeginEditParams( IObjParam  *ip, ULONG flags,Animatable *prev);
-		CoreExport virtual void EndEditParams( IObjParam *ip, ULONG flags,Animatable *next);
+		CoreExport virtual void BeginEditParams( IObjParam *objParam, ULONG flags,Animatable *prev);
+		CoreExport virtual void EndEditParams( IObjParam *objParam, ULONG flags,Animatable *next);
 		CoreExport int GetSubobjectLevel();
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method goes hand-in-hand with <b>GetSubobjectLevel()</b>, except
+		that this method returns the type of geometry that is actually being
+		acted upon.
+		\return  The sub-object type, either <b>PO_PATCH</b> or
+		<b>PO_ELEMENT</b>. */
 		CoreExport int GetSubobjectType();	// returns PO_PATCH for PO_ELEMENT level
 		CoreExport void SetSubobjectLevel(int level);
 		CoreExport void ActivateSubobjSel(int level, XFormModes& modes );
 		CoreExport int SubObjectIndex(HitRecord *hitRec);
 		CoreExport void GetSubObjectTMs(SubObjAxisCallback *cb,TimeValue t,INode *node,ModContext *mc);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method is called by the system then the status of the Show End
+		Result function changes (ie. the Show End Results button has been
+		toggled on or off). Note that setting the state of the Show End Result
+		is done through the <b>Interface::SetShowEndResult()</b> method.
+		\par Parameters:
+		<b>BOOL showEndResult</b>\n\n
+		This flag specifies the Show End Result status, which is TRUE if on;
+		FALSE if off. */
 		CoreExport void ShowEndResultChanged (BOOL showEndResult);
 		CoreExport void GetSubObjectCenters(SubObjAxisCallback *cb,TimeValue t,INode *node,ModContext *mc);
-		int NeedUseSubselButton() { return 0; }
 		CoreExport void SelectSubComponent( HitRecord *hitRec, BOOL selected, BOOL all, BOOL invert );
 		CoreExport void ClearSelection(int selLevel);
 		CoreExport void SelectAll(int selLevel);
@@ -787,15 +1025,15 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		CoreExport ObjectState Eval(TimeValue t);
 
 		BOOL SupportsNamedSubSels() {return TRUE;}
-		CoreExport void ActivateSubSelSet(TSTR &setName);
-		CoreExport void NewSetFromCurSel(TSTR &setName);
-		CoreExport void RemoveSubSelSet(TSTR &setName);
+		CoreExport void ActivateSubSelSet(MSTR &setName);
+		CoreExport void NewSetFromCurSel(MSTR &setName);
+		CoreExport void RemoveSubSelSet(MSTR &setName);
 		CoreExport void SetupNamedSelDropDown();
 		CoreExport int NumNamedSelSets();
-		CoreExport TSTR GetNamedSelSetName(int i);
-		CoreExport void SetNamedSelSetName(int i,TSTR &newName);
-		CoreExport void NewSetByOperator(TSTR &newName,Tab<int> &sets,int op);
-		CoreExport BOOL GetUniqueSetName(TSTR &name);
+		CoreExport MSTR GetNamedSelSetName(int i);
+		CoreExport void SetNamedSelSetName(int i,MSTR &newName);
+		CoreExport void NewSetByOperator(MSTR &newName,Tab<int> &sets,int op);
+		CoreExport BOOL GetUniqueSetName(MSTR &name);
 		CoreExport int SelectNamedSet();
 		CoreExport void NSCopy();
 		CoreExport void NSPaste();
@@ -809,16 +1047,44 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		CoreExport void SetSoftSelDlgEnables( HWND hSoftSel = NULL );
 
 		// from AttachMatDlgUser
-		int GetAttachMat() { return attachMat; }
-		void SetAttachMat(int value) { attachMat = value; }
-		BOOL GetCondenseMat() { return condenseMat; }
-		void SetCondenseMat(BOOL sw) { condenseMat = sw; }
+		CoreExport int GetAttachMat();
+		CoreExport void SetAttachMat(int value);
+		CoreExport BOOL GetCondenseMat();
+		CoreExport void SetCondenseMat(BOOL sw);
 
 		CoreExport void DoAttach(INode *node, PatchMesh *attPatch, bool & canUndo);
 		CoreExport void SetTessUI(HWND hDlg, TessApprox *tess);
 		// 'interactive' in the following records Undo information, displays prompts, notifies
 		// dependents and redraws when TRUE
+		/*! \remarks This method is available in release 3.0 and later
+		only.\n\n
+		This method will delete the selected patches, exactly like the
+		DeleteMesh modifier does.
+		\par Parameters:
+		<b>BOOL interactive</b>\n\n
+		This parameter is available in release 4.0 and later only.\n\n
+		If this parameter is set to TRUE it will cause the method to display
+		the appropriate prompts, create an undo object, and notifies the
+		dependents. */
 		CoreExport void DoDeleteSelected(BOOL interactive=TRUE);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		In vertex mode, this method examines selected vertices, and if any of
+		the vertices that are part of the selection set are used by more than
+		one patch, those vertices (and any attached vectors) are duplicated
+		into separate geometry for each patch using it.\n\n
+		In edge mode, this method examines the selected edges and any vectors
+		on the selected edges that are used by more than one patch are
+		duplicated into separate geometry for each patch using them. Any
+		vertices used by more than one selected edge are duplicated as well for
+		patches on opposite sides of the edge.\n\n
+		Note: If the vertices and vectors involved have controllers attached,
+		they are removed by this operation.
+		\par Parameters:
+		<b>BOOL interactive</b>\n\n
+		If this parameter is set to TRUE it will cause the method to display
+		the appropriate prompts, create an undo object, and notifies the
+		dependents. */
 		CoreExport void DoBreak(BOOL interactive=TRUE);
 		CoreExport void ResolveTopoChanges();
 		CoreExport void DeletePatchParts(BitArray &delVerts, BitArray &delPatches);
@@ -843,6 +1109,13 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		// Welding
 		CoreExport void DoVertWeld();
 		CoreExport void DoVertWeld(int fromVert, int toVert);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method will perform the edge weld function on the patch object.
+		Note that this does not take into account any threshold but welds edges
+		only if they use the same two vertices as endpoints. When two or more
+		edges are welded, the locations of the edge vectors are averaged to
+		create the new edge. */
 		CoreExport void DoEdgeWeld();
 		// CAL-06/02/03: copy/paste tangent. (FID #827)
 		CoreExport void StartCopyTangentMode();
@@ -863,14 +1136,58 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		CoreExport void DoAddHook(int vert1, int seg1) ;
 		CoreExport void DoRemoveHook() ;
 //watje bevel and extrusion stuff
+		/*! \remarks When called with the Animate state active and on a
+		nonzero TimeValue, this method will prepare the controllers for the
+		geometry that is being created. The program can then fill in the
+		animated vertex values later.
+		\par Parameters:
+		<b>TimeValue t</b>\n\n
+		This parameter is available in release 4.0 and later only.\n\n
+		The time at which to prepare and execute the extrude operation. */
 		CoreExport void DoExtrude(TimeValue t) ;
 		CoreExport void BeginExtrude(TimeValue t); 	
 		CoreExport void EndExtrude (TimeValue t, BOOL accept=TRUE);		
 		CoreExport void Extrude( TimeValue t, float amount, BOOL useLocalNorm );
 
+		/*! \remarks		This method flips the normals of a specified patch or all selected patches.
+		This method will save undo information and displays a prompt if <b>patchIndex
+		\< 0</b> while there are no patches selected.
+		\par Parameters:
+		<b>int patchIndex</b>\n\n
+		The index of the patch for which to flip the normal. If this parameter is \< 0,
+		the normals of all selected patches will be flipped (if there are any
+		selected).\n\n
+		Any vertices set to <b>PVERT_COPLANAR</b> that lie on the boundary between
+		flipped and unflipped patches will have their type set to <b>PVERT_CORNER</b>.
+		This is because attempting to compute normals of neighboring patches with
+		opposite normals in order to get a proper plane often results in invalid
+		normals being generated. Making the vertex a corner type prevents the problem.
+		Any vertices not on the boundary between flipped and unflipped patches are left
+		as is. */
 		CoreExport void DoFlipNormals(int patchIndex = -1);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method examines the selected patch set and attempts to make them
+		all face the same direction. Preferred direction is arbitrary; the
+		first selected patch encountered in each contiguous group determines
+		the direction all patches in that group will attain.\n\n
+		Any vertices set to <b>PVERT_COPLANAR</b> that lie on the boundary
+		between flipped and unflipped patches will have their type set to
+		<b>PVERT_CORNER</b>. This is because attempting to compute normals of
+		neighboring patches with opposite normals in order to get a proper
+		plane often results in invalid normals being generated. Making the
+		vertex a corner type prevents the problem. Any vertices not on the
+		boundary between flipped and unflipped patches are left as is. */
 		CoreExport void DoUnifyNormals();
 		
+		/*! \remarks When called with the Animate state active and on a
+		nonzero TimeValue, this method will prepare the controllers for the
+		geometry that is being created. The program can then fill in the
+		animated vertex values later.
+		\par Parameters:
+		<b>TimeValue t</b>\n\n
+		This parameter is available in release 4.0 and later only.\n\n
+		The time at which to prepare and execute the bevel operation. */
 		CoreExport void DoBevel(TimeValue t) ;
 		CoreExport void BeginBevel(TimeValue t); 	
 		CoreExport void EndBevel (TimeValue t, BOOL accept=TRUE);		
@@ -890,10 +1207,60 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 
 // LAM: added 9/3/00
 	// UI controls access
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method allows you to get the edit patch parameters from the
+		command panel. Currently not in use.
+		\par Parameters:
+		<b>patchUIParam uiCode</b>\n\n
+		This enum is currently empty.\n\n
+		<b>int \&ret</b>\n\n
+		The returned value.
+		\par Default Implementation:
+		<b>{ }</b> */
 		CoreExport void GetUIParam (patchUIParam uiCode, int & ret);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method allows you to set the edit patch parameters from the
+		command panel. Currently not in use.
+		\par Parameters:
+		<b>patchUIParam uiCode</b>\n\n
+		This enum is currently empty.\n\n
+		<b>int val</b>\n\n
+		The value to set.
+		\par Default Implementation:
+		<b>{ }</b> */
 		CoreExport void SetUIParam (patchUIParam uiCode, int val);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method allows you to get the edit patch parameters from the
+		command panel. Currently not in use.
+		\par Parameters:
+		<b>patchUIParam uiCode</b>\n\n
+		This enum is currently empty.\n\n
+		<b>float \&ret</b>\n\n
+		The returned value.
+		\par Default Implementation:
+		<b>{ }</b> */
 		CoreExport void GetUIParam (patchUIParam uiCode, float & ret);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method allows you to set the edit patch parameters from the
+		command panel. Currently not in use.
+		\par Parameters:
+		<b>patchUIParam uiCode</b>\n\n
+		This enum is currently empty.\n\n
+		<b>float val</b>\n\n
+		The value to set.
+		\par Default Implementation:
+		<b>{ }</b> */
 		CoreExport void SetUIParam (patchUIParam uiCode, float val);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method will return TRUE if the SplineShape object or Edit Spline
+		modifier is active in the command panel.
+		\par Default Implementation:
+		<b>{ return (ip \&\& (editObj==this)) ? TRUE : FALSE; }</b> */
 		bool Editing () { return (ip && (editObj==this)) ? TRUE : FALSE; }
 
 		CoreExport DWORD GetSelLevel();
@@ -916,11 +1283,74 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		CoreExport GenericNamedSelSetList& GetNamedPatchSelList();
 
 		// Vertex Color Support...
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method returns the common color for all selected vertices. If no
+		vertices are selected then white (1,1,1) will be returned, however, if
+		multiple vertices with different colors are selected, then black
+		(0,0,0) will be returned.
+		\par Parameters:
+		<b>int mp=0</b>\n\n
+		The map channel.\n\n
+		<b>bool *differs=NULL</b>\n\n
+		This parameter is returned to indicate if there were any
+		differences.\n\n
+		  */
 		CoreExport Color GetVertColor(int mp=0, bool *differs=NULL);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method will set all selected vertices to the specified color.
+		\par Parameters:
+		<b>Color clr</b>\n\n
+		The color you wish to apply to all the selected vertices.\n\n
+		<b>int mp=0</b>\n\n
+		The map channel. */
 		CoreExport void SetVertColor(Color clr, int mp=0);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method will select all vertices which fall into a specified color
+		range.
+		\par Parameters:
+		<b>VertColor clr</b>\n\n
+		The starting color of the vertices you wish to select by color.\n\n
+		<b>int deltaR</b>\n\n
+		The difference range for the red color component.\n\n
+		<b>int deltaG</b>\n\n
+		The difference range for the green color component.\n\n
+		<b>int deltaB</b>\n\n
+		The difference range for the blue color component.\n\n
+		<b>BOOL add</b>\n\n
+		This flag adds vertices to the selection that fall into the color
+		range.\n\n
+		<b>BOOL sub</b>\n\n
+		This flag subtracts vertices from the selection that fall into the
+		color range.\n\n
+		<b>int mp=0</b>\n\n
+		The map channel. */
 		CoreExport void SelectVertByColor(VertColor clr, int deltaR, int deltaG, int deltaB, BOOL add, BOOL sub, int mp=0);
 		// and patch-level vertex color support
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method returns the common color for all selected patches. If no
+		patches are selected then white (1,1,1) will be returned, however, if
+		different vertex colors are present in the selected patches, then black
+		(0,0,0) will be returned.
+		\par Parameters:
+		<b>int mp=0</b>\n\n
+		The map channel.\n\n
+		<b>bool *differs=NULL</b>\n\n
+		This parameter is returned to indicate if there were any
+		differences.\n\n
+		  */
 		CoreExport Color GetPatchColor(int mp=0, bool *differs=NULL);
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method will set all selected patches to the specified color.
+		\par Parameters:
+		<b>Color clr</b>\n\n
+		The color you wish to apply to all the selected patches.\n\n
+		<b>int mp=0</b>\n\n
+		The map channel. */
 		CoreExport void SetPatchColor(Color clr, int mp=0);
 
 		// ISubMtlAPI methods:
@@ -931,6 +1361,14 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		CoreExport int GetSelFaceAnyMtlID(ModContext* mc);
 		CoreExport int GetMaxMtlID(ModContext* mc);
 //watje new patch mapping
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method will change the mapping type of the selected patches to
+		linear or curved.
+		\par Parameters:
+		<b>BOOL linear</b>\n\n
+		If TRUE the mapping type will be changed to linear. FALSE will change
+		the mapping type to curved. */
 		CoreExport void ChangeMappingTypeLinear(BOOL linear);
 
 		// CAL-04/23/03: Shrink/Grow, Edge Ring/Loop selection. (FID #1914)
@@ -939,7 +1377,17 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 		CoreExport void SelectEdgeRing();
 		CoreExport void SelectEdgeLoop();
 
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method examines the patch mesh and selects any edges used by only
+		one single patch. */
 		CoreExport void SelectOpenEdges();
+		/*! \remarks This method is available in release 4.0 and later
+		only.\n\n
+		This method will create a bezier spline shape from the selected edges
+		of the patch mesh. Each edge will become a separate spline in the
+		output shape. The user will be prompted to enter a name for the new
+		editable spline object that will be created. */
 		CoreExport void DoCreateShape();
 
 // soft selection support
@@ -960,16 +1408,18 @@ class PatchObject: public GeomObject, IPatchOps, IPatchSelect, IPatchSelectData,
 
 };
 
+#pragma warning(pop)
+
 CoreExport ClassDesc* GetPatchObjDescriptor();
 
 // Helper classes used internally for undo operations
 
-class POModRecord {
+class POModRecord: public MaxHeapOperators {
 	public:
 		virtual ~POModRecord(){}
 		virtual BOOL Restore(PatchObject *po, BOOL isUndo)=0;
 		virtual BOOL Redo(PatchObject *po)=0;
-		virtual DWORD Parts()=0;				// Flags of parts modified by this
+		virtual ChannelMask Parts()=0;				// Flags of parts (channels) modified by this
 	};
 
 class PatchObjectRestore : public RestoreObj {
@@ -984,39 +1434,29 @@ class PatchObjectRestore : public RestoreObj {
 		void Redo();
 		int Size() { return 1; }
 		void EndHold() {po->ClearAFlag(A_HELD);}
-		TSTR Description() { return TSTR(_T("PatchObject restore")); }
+		MSTR Description() { return MSTR(_M("PatchObject restore")); }
 	};
 
-#define  SRMPN_CLASS_ID 0x74c4969
 class SingleRefMakerPatchNode : public SingleRefMaker{
 	public:
 		HWND hwnd;
 		PatchObject *po;
 		SingleRefMakerPatchNode() {hwnd = NULL; po = NULL;}
-		~SingleRefMakerPatchNode() { 
-			theHold.Suspend();         
-			DeleteAllRefsFromMe(); 
-			theHold.Resume();
-		}
-		RefResult NotifyRefChanged( Interval changeInt,RefTargetHandle hTarget, 
-		PartID& partID, RefMessage message );
-		SClass_ID  SuperClassID() { return SRMPN_CLASS_ID; }
+		~SingleRefMakerPatchNode() { }
+		RefResult NotifyRefChanged( const Interval& changeInt,RefTargetHandle hTarget, 
+		PartID& partID, RefMessage message, BOOL propagate );
+		virtual void GetClassName(MSTR& s, bool localized = true) const override { UNUSED_PARAM(localized); s = _M("SingleRefMakerPatchNode"); } // From Animatable
 	};
 
-#define  SRMPM_CLASS_ID 0x64391d45
 class SingleRefMakerPatchMtl : public SingleRefMaker{
-	public:	
+	public:
 		HWND hwnd;
 		PatchObject *po;
 		SingleRefMakerPatchMtl() {hwnd = NULL; po = NULL;}
-		~SingleRefMakerPatchMtl() { 
-			theHold.Suspend();         
-			DeleteAllRefsFromMe(); 
-			theHold.Resume();
-		}
-		RefResult NotifyRefChanged( Interval changeInt,RefTargetHandle hTarget, 
-		PartID& partID, RefMessage message );
-		SClass_ID  SuperClassID() { return SRMPM_CLASS_ID; }
+		~SingleRefMakerPatchMtl() { }
+		RefResult NotifyRefChanged( const Interval& changeInt,RefTargetHandle hTarget, 
+		PartID& partID, RefMessage message, BOOL propagate );
+		virtual void GetClassName(MSTR& s, bool localized = true) const override { UNUSED_PARAM(localized); s = _M("SingleRefMakerPatchMtl"); } // From Animatable
 };
 
 // Command ID for the dynamic spline quad menu entry
@@ -1025,4 +1465,3 @@ class SingleRefMakerPatchMtl : public SingleRefMaker{
 const DWORD kPatchActions = 0x34fe4c77;
 const DWORD kPatchActionsContext = 0x34fe4c77;
 
-#endif // __PATCHOBJ__

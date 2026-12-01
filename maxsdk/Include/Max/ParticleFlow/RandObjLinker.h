@@ -19,15 +19,17 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _RANDOBJLINKER_H
-#define _RANDOBJLINKER_H
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
-#include "RandGenerator.h"
+#include "../RandGenerator.h"
+#include "../maxheap.h"
+#include "../tab.h"
+// forward declarations
+class IObject;
 
-class RandObjLinker {
+
+class RandObjLinker: public MaxHeapOperators {
 public:
 
 	PFExport RandObjLinker();
@@ -68,4 +70,3 @@ protected:
 
 
 
-#endif // _RANDOBJLINKER_H_

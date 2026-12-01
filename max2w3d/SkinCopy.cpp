@@ -46,9 +46,9 @@ new_wsm = wwCopySkinInfo source_root target_root new_wsm
 */
 
 #include "stdafx.h"
-#include <MaxScrpt.h>	// Main MAXScript header
-#include <MaxObj.h>		// MAX* Wrapper objects
-#include <definsfn.h>	// def_* functions to create static function headers
+#include <maxscript.h>	// Main MAXScript header
+#include <maxwrapper\mxsobjects.h>		// MAX* Wrapper objects
+#include <macros\define_instantiation_functions.h>	// def_* functions to create static function headers
 
 #include <Max.h>
 #include <modstack.h>
@@ -56,7 +56,7 @@ new_wsm = wwCopySkinInfo source_root target_root new_wsm
 #include "skin.h"
 #include "util.h"
 #include "w3d_file.h"
-
+#include "wwstring.h"
 
 /*
 ** Let MAXScript know we're implementing a new built-in function.
@@ -81,7 +81,7 @@ Value *find_skin_node_cf (Value **arg_list, int count)
 {
 	// Verify the number and type of the arguments.
 	check_arg_count("wwFindSkinNode", 1, count);
-	type_check(arg_list[0], MAXNode, "Tree Root INode");
+	type_check(arg_list[0], MAXNode, L"Tree Root INode");
 
 	// Get the INode that was passed in.
 	INode *tree_root = arg_list[0]->to_node();
@@ -109,9 +109,9 @@ Value * copy_skin_info_cf (Value **arg_list, int count)
 {
 	// Verify the number and type of the arguments.
 	check_arg_count("wwCopySkinInfo", 4, count);
-	type_check(arg_list[0], MAXNode, "Source INode");
-	type_check(arg_list[1], MAXNode, "Target INode");
-	type_check(arg_list[3], MAXNode, "Target Tree Root INode");
+	type_check(arg_list[0], MAXNode, L"Source INode");
+	type_check(arg_list[1], MAXNode, L"Target INode");
+	type_check(arg_list[3], MAXNode, L"Target Tree Root INode");
 
 	// Get the INode pointers that were passed in.
 	INode *src_node = arg_list[0]->to_node();
@@ -148,8 +148,8 @@ Value * dupe_skin_wsm_cf (Value **arg_list, int count)
 {
 	// Verify the number and type of the arguments.
 	check_arg_count("wwDuplicateSkinWSM", 2, count);
-	type_check(arg_list[0], MAXNode, "WWSkin Object INode");
-	type_check(arg_list[1], MAXNode, "Target Tree Root INode");
+	type_check(arg_list[0], MAXNode, L"WWSkin Object INode");
+	type_check(arg_list[1], MAXNode, L"Target Tree Root INode");
 
 	// Get the INode pointers that were passed in.
 	INode *wsm_node  = arg_list[0]->to_node();
@@ -254,8 +254,8 @@ INode *find_skin_wsm (INode *skinned_obj)
 	INode *wsm = (INode*)( skin_mod->GetReference(SkinModifierClass::NODE_REF) );
 	if (wsm == NULL)
 	{
-		char buf[256];
-		sprintf(buf, "%s has a WWSkin Binding, but I can't find its WWSkin WSM!",
+		wchar_t buf[256];
+		_swprintf(buf, L"%s has a WWSkin Binding, but I can't find its WWSkin WSM!",
 			skinned_obj->GetName());
 		throw RuntimeError(buf);
 	}
@@ -382,11 +382,11 @@ INode *find_equivalent_node (INode *source, INode *tree, bool name_is_valid)
 	// The name of the source object. We'll only evaluate this once as an easy optimization.
 	static char src_name[W3D_NAME_LEN];
 	if (!name_is_valid)
-		Set_W3D_Name(src_name, source->GetName());
+		Set_W3D_Name(src_name, WWStringClass(source->GetName()));
 
 	// The name of the current object we're examining.
 	char chk_name[W3D_NAME_LEN];
-	Set_W3D_Name(chk_name, tree->GetName());
+	Set_W3D_Name(chk_name, WWStringClass(tree->GetName()));
 
 	// Is this the node we're looking for?
 	if (strcmp(src_name, chk_name) == 0)
@@ -418,7 +418,7 @@ Value *copy_skin_info (INode *source, INode *target, INode *wsm)
 	// Create a new skin modifier and copy the source modifier's settings to it.
 	SkinModifierClass *new_modifier = new SkinModifierClass(wsm, get_skin_wsm_obj(wsm));
 	if (new_modifier == NULL)
-		throw RuntimeError("Out of memory - Unable to allocate a new SkinModifierClass object!");
+		throw RuntimeError(L"Out of memory - Unable to allocate a new SkinModifierClass object!");
 	new_modifier->SubObjSelLevel = source_modifier->SubObjSelLevel;
 
 	// Dupe the mod context, especially the local mod data hanging off of it.
@@ -426,7 +426,7 @@ Value *copy_skin_info (INode *source, INode *target, INode *wsm)
 	ModContext *new_context = new ModContext(source_context->tm, source_context->box,
 		source_context->localData);
 	if (new_context == NULL)
-		throw RuntimeError("Out of memory - Unable to allocate a new ModContext object!");
+		throw RuntimeError(L"Out of memory - Unable to allocate a new ModContext object!");
 
 	// Add a new "WWSkin Binding" modifier to the target object to associate
 	// the object with the skin WSM. All of the settings should be correct,
@@ -467,8 +467,8 @@ IDerivedObject *setup_wsm_derived_obj (INode *node)
 		dobj = CreateWSDerivedObject(node->GetObjectRef());
 		if (dobj == NULL)
 		{
-			char msg[128];
-			sprintf(msg, "Error setting up the WSMDerivedObject for %s", node->GetName());
+			wchar_t msg[128];
+			_swprintf(msg, L"Error setting up the WSMDerivedObject for %s", node->GetName());
 			throw RuntimeError(msg);
 		}
 		node->SetObjectRef(dobj);

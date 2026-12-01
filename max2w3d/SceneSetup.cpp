@@ -48,11 +48,11 @@
 #include "SceneSetupDlg.h"
 
 #undef STRICT
-#include <MaxScrpt.h>
-#include <Numbers.h>
-#include <Arrays.h>
-#include <definsfn.h>
-
+#include <maxscript.h>
+#include <foundation\numbers.h>
+#include <foundation\arrays.h>
+#include <macros\define_instantiation_functions.h>
+#include <macros\value_locals.h>
 
 /*
 ** Let MAXScript know we're implementing new built-in functions.
@@ -87,7 +87,7 @@ Value * scene_setup_cf (Value **arg_list, int count)
 {
 	// We don't want any arguments for this function.
 	check_arg_count("wwSceneSetup", 1, count);
-	type_check(arg_list[0], Array, "Parameter array");
+	type_check(arg_list[0], Array, L"Parameter array");
 
 	SceneSetupDlg	dlg(MAXScript_interface);
 	one_typed_value_local(Array* result);
@@ -104,7 +104,6 @@ Value * scene_setup_cf (Value **arg_list, int count)
 	// Display the dialog
 	if (dlg.DoModal() == IDCANCEL)
 	{
-		pop_value_locals();
 		return &undefined;
 	}
 

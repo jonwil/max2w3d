@@ -10,9 +10,10 @@
 
  *>     Copyright (c) Unreal Pictures, Inc. 1997, 1998 All Rights Reserved.
  *******************************************************************************/
+#pragma once
 
-#ifndef BIPEXP_H
-#define BIPEXP_H
+#include <WTypes.h>
+#include "../maxheap.h"
 
 #ifdef BLD_BIPED
 #define BIPExport __declspec( dllexport )
@@ -20,7 +21,7 @@
 #define BIPExport __declspec( dllimport )
 #endif
 
-#include "max.h"
+
 
 // This is the interface ID for a Biped Controller Interface
 #define I_BIPINTERFACE	0x00100101
@@ -32,10 +33,9 @@
 
 
 // These are the Class ID defines for Biped Controllers.
-#ifndef BLD_BIPED
 
 // this is the class for all biped controllers except the root and the footsteps
-#define BIPSLAVE_CONTROL_CLASS_ID Class_ID(0x9154,0)
+#define BIPDRIVEN_CONTROL_CLASS_ID Class_ID(0x9154,0)
 
 // this is the class for the center of mass, biped root controller ("Bip01")
 #define BIPBODY_CONTROL_CLASS_ID  Class_ID(0x9156,0) 
@@ -43,7 +43,12 @@
 // this is the class for the biped footstep controller ("Bip01 Footsteps")
 #define FOOTPRINT_CLASS_ID Class_ID(0x3011,0)        
 
-#endif
+// this is the class for biped geometric objects
+#define SKELOBJ_CLASS_ID Class_ID(0x9125, 0)
+
+// this is the class for the biped driver controller
+#define BIPED_CLASS_ID Class_ID(0x9155, 0)
+
 
 // Using the Biped Export Interface
 // 
@@ -68,7 +73,7 @@
 //     Control *c = node->GetTMController();
 //
 //     // You can test whether or not this is a biped controller with the following pseudo code:
-//     if ((c->ClassID() == BIPSLAVE_CONTROL_CLASS_ID) ||
+//     if ((c->ClassID() == BIPDRIVEN_CONTROL_CLASS_ID) ||
 //         (c->ClassID() == BIPBODY_CONTROL_CLASS_ID) 
 //         (c->ClassID() == FOOTPRINT_CLASS_ID))
 //     {
@@ -90,8 +95,9 @@
 // Given controller *c points to a Biped controller, then:
 // IBipedExport *BipIface = (IBipedExport *) (c->GetInterface(I_BIPINTERFACE));
 // will return the interface for this Biped Controller, else returns NULL.
-
-class IBipedExport
+#pragma warning(push)
+#pragma warning(disable:4100)
+class IBipedExport: public MaxHeapOperators
 {
 	public:
 		
@@ -115,6 +121,5 @@ class IBipedExport
 		BIPExport virtual void EndFigureMode(int redraw) {};
 };
 
-
-#endif
+#pragma warning(pop)
 

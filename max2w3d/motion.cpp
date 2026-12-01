@@ -201,7 +201,7 @@ void MotionClass::init(void)
 		** Initialize all of the matrices to identity.
 		*/
 		for (j=0; j<NumFrames; j++) {
-			MotionMatrix[i][j] = Matrix3(1);
+			MotionMatrix[i][j] = Matrix3();
 		}
 	}
 

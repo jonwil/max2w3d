@@ -10,19 +10,21 @@
 
  *>	Copyright (c) 2000, All Rights Reserved.
  **********************************************************************/
+#pragma once
 
-#include <d3dx9.h>
+#include "baseinterface.h"
+#include <d3d9.h>
 
-#ifndef IDX9_PIXELSHADER9_H
-#define IDX9_PIXELSHADER9_H
-
-#define DX9_PIXEL_SHADER_INTERFACE_ID Interface_ID(0x544218fd, 0x7b344bc9)
-
+// forward declarations
 class ID3D9GraphicsWindow;
 class IDX9VertexShader;
 class Material;
+class INode;
 
-class IDX9PixelShader: public BaseInterface
+#define DX9_PIXEL_SHADER_INTERFACE_ID Interface_ID(0x544218fd, 0x7b344bc9)
+
+
+class IDX9PixelShader : public BaseInterface
 {
 public:
 	virtual Interface_ID GetID() { return DX9_PIXEL_SHADER_INTERFACE_ID; }
@@ -53,4 +55,3 @@ public:
 	virtual HRESULT SetPixelShader(ID3D9GraphicsWindow *gw, int numPass) = 0;
 };
 
-#endif

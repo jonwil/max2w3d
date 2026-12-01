@@ -10,16 +10,27 @@
 
  *>	Copyright (c) 2000 - 2002, All Rights Reserved.
  **********************************************************************/
+#pragma once
 
-#ifndef _HARDWARE_SHADER_H_
-#define _HARDWARE_SHADER_H_
+#include "maxheap.h"
+#include "maxtypes.h"
+#include "TabTypes.h"
+#include "GraphicsConstants.h"
+#include "GraphicsTypes.h"
+#include "baseinterface.h"
+
+// forward declarations
+class Mesh;
+class MNMesh;
+class GWFace;
+class Point3;
+class Material;
+class BitArray;
+class INode;
 
 #define HARDWARE_SHADER_INTERFACE_ID Interface_ID(0x7bbd585b, 0x75bb641c)
 
 #define GFX_MAX_COLORS 2
-
-class Mesh;
-class MNMesh;
 
 // Use of the following four classes, TriStrip, MeshData, WireMeshData, and
 // MeshFaceData, has been added in 3ds max 4.2.  These classes were updated
@@ -31,7 +42,7 @@ class MNMesh;
 // For documentation on the use of these data classes, see the code of the
 // HardwareShader plugin samples or contact Discreet.
 
-class TriStrip {
+class TriStrip: public MaxHeapOperators {
 public:
 	DWORD	rndMode;
 	MtlID	mID;
@@ -44,57 +55,79 @@ public:
 	DWTab	c[GFX_MAX_COLORS];
 	DWTab	tv[GFX_MAX_TEXTURES];
 
-	void AddVertN(DWORD vtx, DWORD nor) { v.Append(1, &vtx, v.Count()/2); n.Append(1, &nor, n.Count()/2); }
-	void AddVertNC1(DWORD vtx, DWORD nor, DWORD col) { v.Append(1, &vtx, v.Count()/2); n.Append(1, &nor, n.Count()/2); c[0].Append(1, &col, c[0].Count()/2); }
+	void AddVertN(DWORD vtx, DWORD nor) { v.Append(1, &vtx, (v.Count()>>1)); n.Append(1, &nor, n.Count()/2); }
+	void AddVertNC1(DWORD vtx, DWORD nor, DWORD col) { v.Append(1, &vtx, (v.Count()>>1)); n.Append(1, &nor, n.Count()/2); c[0].Append(1, &col, c[0].Count()/2); }
 
 	void AddVertNT1(DWORD vtx, DWORD nor, DWORD tvtx) {
-		int alloc = v.Count()/2+1;
+		int alloc = (v.Count()>>1)+1;
 		v.Append(1, &vtx, alloc); n.Append(1, &nor, alloc);
 		tv[0].Append(1, &tvtx, alloc);
 	}
 	void AddVertNC1T1(DWORD vtx, DWORD nor, DWORD col, DWORD tvtx) {
-		int alloc = v.Count()/2+1;
+		int alloc = (v.Count()>>1)+1;
 		v.Append(1, &vtx, alloc); n.Append(1, &nor, alloc); c[0].Append(1, &col, alloc);
 		tv[0].Append(1, &tvtx, alloc);
 	}
 	void AddVertNT2(DWORD vtx, DWORD nor, DWORD tvtx1, DWORD tvtx2) {
-		int alloc = v.Count()/2+1;
+		int alloc = (v.Count()>>1)+1;
 		v.Append(1, &vtx, alloc); n.Append(1, &nor, alloc);
 		tv[0].Append(1, &tvtx1, alloc); tv[1].Append(1, &tvtx2, alloc);
 	}
 	void AddVertNC1T2(DWORD vtx, DWORD nor, DWORD col, DWORD tvtx1, DWORD tvtx2) {
-		int alloc = v.Count()/2+1;
+		int alloc = (v.Count()>>1)+1;
 		v.Append(1, &vtx, alloc); n.Append(1, &nor, alloc); c[0].Append(1, &col, alloc);
 		tv[0].Append(1, &tvtx1, alloc); tv[1].Append(1, &tvtx2, alloc);
 	}
 	void AddVertNT3(DWORD vtx, DWORD nor, DWORD tvtx1, DWORD tvtx2, DWORD tvtx3) {
-		int alloc = v.Count()/2+1;
+		int alloc = (v.Count()>>1)+1;
 		v.Append(1, &vtx, alloc); n.Append(1, &nor, alloc);
 		tv[0].Append(1, &tvtx1, alloc); tv[1].Append(1, &tvtx2, alloc); tv[2].Append(1, &tvtx3, alloc);
 	}
 	void AddVertNC1T3(DWORD vtx, DWORD nor, DWORD col, DWORD tvtx1, DWORD tvtx2, DWORD tvtx3) {
-		int alloc = v.Count()/2+1;
+		int alloc = (v.Count()>>1)+1;
 		v.Append(1, &vtx, alloc); n.Append(1, &nor, alloc); c[0].Append(1, &col, alloc);
 		tv[0].Append(1, &tvtx1, alloc); tv[1].Append(1, &tvtx2, alloc); tv[2].Append(1, &tvtx3, alloc);
 	}
 	void AddVertNT4(DWORD vtx, DWORD nor, DWORD tvtx1, DWORD tvtx2, DWORD tvtx3, DWORD tvtx4) {
-		int alloc = v.Count()/2+1;
+		int alloc = (v.Count()>>1)+1;
 		v.Append(1, &vtx, alloc); n.Append(1, &nor, alloc);
 		tv[0].Append(1, &tvtx1, alloc); tv[1].Append(1, &tvtx2, alloc);
 		tv[2].Append(1, &tvtx3, alloc); tv[3].Append(1, &tvtx4, alloc);
 	}
 	void AddVertNC1T4(DWORD vtx, DWORD nor, DWORD col, DWORD tvtx1, DWORD tvtx2, DWORD tvtx3, DWORD tvtx4) {
-		int alloc = v.Count()/2+1;
+		int alloc = (v.Count()>>1)+1;
 		v.Append(1, &vtx, alloc); n.Append(1, &nor, alloc); c[0].Append(1, &col, alloc);
 		tv[0].Append(1, &tvtx1, alloc); tv[1].Append(1, &tvtx2, alloc);
 		tv[2].Append(1, &tvtx3, alloc); tv[3].Append(1, &tvtx4, alloc);
+	}
+
+	/*! \remarks This method adds vertex color data to a vertex. This method is usually used together with
+	AddVertN and AddVertexUV methods to set each vertex's data flexibly.
+	\param i  The color channel index must be less than GFX_MAX_COLORS.\
+	\param col The vertex color data. 
+	*/
+	void AddVertexCol(int i, DWORD col)
+	{
+		DbgAssert(i >= 0 && i < GFX_MAX_COLORS);
+		c[i].Append(1, &col, (v.Count()>>1)+1);
+	}
+
+	/*! \remarks This method adds a set of 2d texture coordinate to a vertex. This method is usually used together with
+	AddVertN and AddVertexCol methods to set each vertex's data flexibly.
+	\param i  The texture coordinate index must be less than GFX_MAX_TEXTURES.\
+	\param tx The texture coordinate data.
+	 */
+	void AddVertexUV(int i, DWORD tx)
+	{
+		DbgAssert(i >= 0 && i < GFX_MAX_TEXTURES);
+		tv[i].Append(1, &tx, (v.Count()>>1)+1);
 	}
 };
 
 typedef TriStrip *TriStripPtr;
 typedef Tab<TriStripPtr> TriStripTab;
 
-class MeshData
+class MeshData: public MaxHeapOperators
 {
 public:
 	DWORD_PTR	id;
@@ -154,7 +187,7 @@ public:
 	}
 };
 
-class WireMeshData
+class WireMeshData: public MaxHeapOperators
 {
 public:
 	DWORD_PTR	id;
@@ -182,7 +215,7 @@ public:
 	{}
 };
 
-class MeshFaceData
+class MeshFaceData: public MaxHeapOperators
 {
 public:
 	DWORD_PTR	id;
@@ -306,7 +339,10 @@ public:
 	virtual void	EndObject(MNMesh *mnmesh) = 0;
 };
 
-class IVertexShader
+/*! \sa  Class Mesh, Class INode\n\n
+\par Description:
+The abstract interface for a vertex shader.  */
+class IVertexShader: public MaxHeapOperators
 {
 public:
 	// Load VertexShader instructions, create any additional per vertex data on
@@ -316,8 +352,31 @@ public:
 	// changes.  In addition, if there is sufficient memory, VertexBuffers can
 	// be created and updated only when node data changes in order to improve
 	// rendering performance.
+	/*! \remarks This method loads VertexShader instructions, create any
+	additional per vertex data on a per node basis. VertexShader instructions
+	should be loaded once and shared among all the nodes using this
+	VertexShader. Additional per vertex data should be (re)created only when
+	the associated node data changes. In addition, if there is sufficient
+	memory, VertexBuffers can be created and updated only when node data
+	changes in order to improve rendering performance.
+	\par Parameters:
+	<b>Mesh *mesh</b>\n\n
+	A pointer to the mesh to initialize.\n\n
+	<b>INode *node</b>\n\n
+	A pointer to the node to initialize. */
 	virtual HRESULT Initialize(Mesh *mesh, INode *node) = 0;
+	/*! \remarks This method loads VertexShader instructions, create any
+	additional per vertex data on a per node basis. VertexShader instructions
+	should be loaded once and shared among all the nodes using this
+	VertexShader. Additional per vertex data should be (re)created only when
+	the associated node data changes. In addition, if there is sufficient
+	memory, VertexBuffers can be created and updated only when node data
+	changes in order to improve rendering performance.
+	\par Parameters:
+	<b>MNMesh *mnmesh</b>\n\n
+	A pointer to the MNMesh to initialize.\n\n
+	<b>INode *node</b>\n\n
+	A pointer to the node to initialize. */
 	virtual HRESULT Initialize(MNMesh *mnmesh, INode *node) = 0;
 };
 
-#endif

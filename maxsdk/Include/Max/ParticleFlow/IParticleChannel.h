@@ -13,12 +13,12 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNEL_H_
-#define _IPARTICLECHANNEL_H_
-
-#include "Max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
+// forward declarations
+class IMergeManager;
 
 // interface ID
 #define PARTICLECHANNEL_INTERFACE Interface_ID(0x74f93b00, 0x1eb34400)
@@ -92,57 +92,43 @@ public:
 
 	END_FUNCTION_MAP
 
-    /** @defgroup IParticleChannel IParticleChannel.h
-    *  @{
-    */
-
-    	/*! \fn  PFExport IParticleChannel();
-    	*  \brief 
+    	/*! \brief 
       */
 	PFExport IParticleChannel();
 
-    	/*! \fn  PFExport IParticleChannel(const Interface_ID& readID, const Interface_ID&
-    	*  \brief 
+    	/*! \brief 
       */
 	PFExport IParticleChannel(const Interface_ID& readID, const Interface_ID& writeID);
 
-	/*! \fn virtual Class_ID GetClassID() const = 0;
-	*  \brief Returns the unique ID for the channel class. The ID is used for constructing the channel when loading since the channel class is not inherited from class Animatable.
+	/*! \brief Returns the unique ID for the channel class. The ID is used for constructing the channel when loading since the channel class is not inherited from class Animatable.
       */
 	virtual Class_ID GetClassID() const = 0;
 
-	/*! \fn  virtual IObject*		Clone() const = 0; 
-	*  \brief cloning; make a copy of the channel 
+	/*! \brief cloning; make a copy of the channel 
       */
 	virtual IObject*		Clone() const = 0; 
 
-	/*! \fn virtual IOResult Save(ISave* isave) const = 0;
-	*  \brief saving content of the channel to file
+	/*! \brief saving content of the channel to file
       */
 	virtual IOResult Save(ISave* isave) const = 0;
 
-	/*! \fn virtual IOResult Load(ILoad* iload) = 0;
-	*  \brief loading content of the channel from file
+	/*! \brief loading content of the channel from file
       */
 	virtual IOResult Load(ILoad* iload) = 0;
 
-	/*! \fn PFExport bool IsSimilarChannel(IObject* channel) const;
-	*  \brief checks if the given IObject is a similar particle channel
+	/*! \brief checks if the given IObject is a similar particle channel
       */
 	PFExport bool IsSimilarChannel(IObject* channel) const;
 
-	/*! \fn PFExport bool IsTransferable() const;
-	*  \brief Get "transferable" status. If particle channel is transferable then it is transferred from one event to another; the data in the channel are glued to particles if particle channel is not transferable then while particles moves to another event, the particle channel is not
+	/*! \brief Get "transferable" status. If particle channel is transferable then it is transferred from one event to another; the data in the channel are glued to particles if particle channel is not transferable then while particles moves to another event, the particle channel is not
       */
 	PFExport bool IsTransferable() const;
 
-	/*! \fn PFExport void SetTransferable(bool status);
-	*  \brief Set "transferable" status. 
+	/*! \brief Set "transferable" status. 
       */
 	PFExport void SetTransferable(bool status);
 
-	/*! \fn PFExport bool IsPrivateChannel() const;
-	*  \brief A channel can be declared "private" by an action.
+	/*! \brief A channel can be declared "private" by an action.
 	when a channel is declared as a "private" a reference on a "private owner" is given
 	then only the "private owner" action will be given access to this channel.
 	the technique allows creating several channels with the same data-type (for example,
@@ -152,96 +138,78 @@ public:
       */
 	PFExport bool IsPrivateChannel() const;
 
-	/*! \fn PFExport Object* GetPrivateOwner() const;
-	*  \brief returns a "private owner" action of the channel
+	/*! \brief returns a "private owner" action of the channel
       */
 	PFExport Object* GetPrivateOwner() const;
 
-	/*! \fn PFExport void SetPrivateOwner(Object* action);
-	*  \brief sets a "private owner" action of the channel
+	/*! \brief sets a "private owner" action of the channel
       */
 	PFExport void SetPrivateOwner(Object* action);
 
-	/*! \fn PFExport INode* GetCreatorAction() const;
-	*  \brief channel data can be viewed by different actions. however an action that created the channel is responsible for data initialization. therefore the action has to keep track
+	/*! \brief channel data can be viewed by different actions. however an action that created the channel is responsible for data initialization. therefore the action has to keep track
 	how (by what action) the channel was created
       */
 	PFExport INode* GetCreatorAction() const;
 
-	/*! \fn PFExport void SetCreatorAction(INode* actionNode);
-	*  \brief channel data can be viewed by different actions. however an action that created the channel is responsible for data initialization. therefore the action has to keep track
+	/*! \brief channel data can be viewed by different actions. however an action that created the channel is responsible for data initialization. therefore the action has to keep track
 	how (by what action) the channel was created
       */
 	PFExport void SetCreatorAction(INode* actionNode);
 
-	/*! \fn PFExport DWORD GetReadID_PartA() const;
-	*  \brief Set/get a concrete channel ID for a generic data particle channel. Access read-interface ID of the wrapping channel.
+	/*! \brief Set/get a concrete channel ID for a generic data particle channel. Access read-interface ID of the wrapping channel.
       */
 	PFExport DWORD GetReadID_PartA() const;
 
-	/*! \fn PFExport DWORD GetReadID_PartB() const;
-	*  \brief Set/get a concrete channel ID for a generic data particle channel. Access read-interface ID of the wrapping channel.
+	/*! \brief Set/get a concrete channel ID for a generic data particle channel. Access read-interface ID of the wrapping channel.
       */
 	PFExport DWORD GetReadID_PartB() const;
 
-	/*! \fn PFExport DWORD GetWriteID_PartA() const;
-	*  \brief access write-interface ID of the wrapping channel
+	/*! \brief access write-interface ID of the wrapping channel
       */
 	PFExport DWORD GetWriteID_PartA() const;
 
-	/*! \fn PFExport DWORD GetWriteID_PartB() const;
-	*  \brief access write-interface ID of the wrapping channel
+	/*! \brief access write-interface ID of the wrapping channel
       */
 	PFExport DWORD GetWriteID_PartB() const;
 
-	/*! \fn PFExport void SetReadID(DWORD interfaceID_PartA, DWORD interfaceID_PartB);
-	*  \brief set up read-interface ID of the wrapping channel
+	/*! \brief set up read-interface ID of the wrapping channel
       */
 	PFExport void SetReadID(DWORD interfaceID_PartA, DWORD interfaceID_PartB);
 
-	/*! \fn PFExport void SetWriteID(DWORD interfaceID_PartA, DWORD interfaceID_PartB);
-	*  \brief set up write-interface ID of the wrapping channel
+	/*! \brief set up write-interface ID of the wrapping channel
       */
 	PFExport void SetWriteID(DWORD interfaceID_PartA, DWORD interfaceID_PartB);
 
-	/*! \fn PFExport const Interface_ID& GetReadID() const;
-	*  \brief methods that are not in FnPub interface. Access read-interface ID of the wrapping channel.
+	/*! \brief methods that are not in FnPub interface. Access read-interface ID of the wrapping channel.
       */ 	
 	PFExport const Interface_ID& GetReadID() const;
 
-	/*! \fn PFExport const Interface_ID& GetWriteID() const;
-	*  \brief access write-interface ID of the wrapping channel
+	/*! \brief access write-interface ID of the wrapping channel
       */
 	PFExport const Interface_ID& GetWriteID() const;
 
-	/*! \fn PFExport void SetReadID(const Interface_ID& id);
-	*  \brief set up read-interface ID of the wrapping channel
+	/*! \brief set up read-interface ID of the wrapping channel
       */
 	PFExport void SetReadID(const Interface_ID& id);
 
-	/*! \fn PFExport void SetWriteID(const Interface_ID& id);
-	*  \brief set up write-interface ID of the wrapping channel
+	/*! \brief set up write-interface ID of the wrapping channel
       */
 	PFExport void SetWriteID(const Interface_ID& id);
 
-	/*! \fn PFExport void CloneChannelCore(IParticleChannel* getFrom);
-	*  \brief when cloning a channel, data about transferable, privateOwner, creatorAction, readID & write ID should be cloned. the following method does that: it clones the core data from the given channel
+	/*! \brief when cloning a channel, data about transferable, privateOwner, creatorAction, readID & write ID should be cloned. the following method does that: it clones the core data from the given channel
       */
 	PFExport void CloneChannelCore(IParticleChannel* getFrom);
 
-	/*! \fn PFExport void UpdateCreatorHandle(IMergeManager* pMM);
-	*  \brief when cached channel data are merged the stored action creator handle could be invalid.
+	/*! \brief when cached channel data are merged the stored action creator handle could be invalid.
 		the method lets the channel to update the action handle to the proper one
       */
 	PFExport void UpdateCreatorHandle(IMergeManager* pMM);
 
-    	/*! \fn  virtual int MemoryUsed() const = 0;
-    	*  \brief returns amount of memory used (in bytes) by the channel to store the information
+    	/*! \brief returns amount of memory used (in bytes) by the channel to store the information
       */
 	virtual int MemoryUsed() const = 0;
 
-    	/*! \fn  FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNEL_INTERFACE); }
-    	*  \brief 
+    	/*! \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNEL_INTERFACE); }
 
@@ -263,4 +231,3 @@ private:
 
 
 
-#endif // _IPARTICLECHANNEL_H_

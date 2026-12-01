@@ -17,12 +17,14 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _PRECISETIMEVALUE_H
-#define _PRECISETIMEVALUE_H
+#pragma once
 
+#include "../maxheap.h"
 #include "PFExport.h"
 
-class PFExport PreciseTimeValue {
+class PFExport PreciseTimeValue: public MaxHeapOperators {
+	// Warning - instances of this class are saved as a binary blob to scene file
+	// Adding/removing members will break file i/o
 public:
 	int tick;
 	float fraction;
@@ -90,5 +92,3 @@ public:
 	void AdjustFraction();
 };
 
-
-#endif // _PRECISETIMEVALUE_H_

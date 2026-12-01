@@ -10,14 +10,14 @@ HISTORY:        Created 8th April 2004
 
 *>	Copyright (c) 2004, All Rights Reserved.
 **********************************************************************/
-#ifndef	__ICUSTATTRIBCOLLAPSEMANAGER_H__
-#define __ICUSTATTRIBCOLLAPSEMANAGER_H__
+#pragma once
 
 #include "iFnPub.h"
+#include "GetCOREInterface.h"
 
 #define CUSTATTRIB_COLLAPSE_MANAGER Interface_ID(0x7abc18a6, 0x2a7e522b)
 
-//!This interface provides access for setting and querying the state of flag that defines whether a Custom Attribute should survive a stack collapse
+//! This interface provides access for setting and querying the state of flag that defines whether a Custom Attribute should survive a stack collapse
 /*!
 	When the calling code needs to collapse the stack, it should bracket the call with an Enumeration using a class derived from GeomPipelineEnumProc.
 	Now the maxsdk contains two types of enumeration callbacks.  One which collapses the stack with out any regard to Custom Attributes, and another that
@@ -31,18 +31,23 @@ class ICustAttribCollapseManager : public FPStaticInterface
 {
 public:
 
-	// Gets the current state of the survive stack collapse flag
-	/*/
-	\return True if the Custom Attributes should be maintained during a stack collapse
-	*/
+	//! \brief Gets the current state of the survive stack collapse flag
+	/* \return True if the Custom Attributes should be maintained during a stack collapse */
 	virtual bool GetCustAttribSurviveCollapseState() = 0;
 
-	// Sets the current state of the survive stack collapse flag
-	/*/
-	\param state True if the Custom Attributes should be maintained during a stack collapse
-	*/
+	//! \brief Sets the current state of the survive stack collapse flag
+	/*	\param state True if the Custom Attributes should be maintained during a stack collapse */
 	virtual void SetCustAttribSurviveCollapseState(bool state) = 0;
 
+	//! \brief Gets the current state of the retain subAnim Custom Attributes flag
+	/*	\return True if the Custom Attributes on subAnims of modifiers should be maintained during a stack collapse */
+	virtual bool GetRetainSubAnimCustAttribs() = 0;
+
+	//! \brief Sets the current state of the retain subAnim Custom Attributes flag
+	/*	\param state True if the Custom Attributes on subAnims of modifiers should be maintained during a stack collapse */
+	virtual void SetRetainSubAnimCustAttribs(bool state) = 0;
+
+	//! \brief Returns an instance of the ICustAttribCollapseManager interface
 	static ICustAttribCollapseManager* GetICustAttribCollapseManager() { 
 		return static_cast<ICustAttribCollapseManager*>(GetCOREInterface(CUSTATTRIB_COLLAPSE_MANAGER));
 	}
@@ -50,4 +55,3 @@ public:
 };
 
 
-#endif

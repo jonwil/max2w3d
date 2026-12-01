@@ -24,7 +24,7 @@
 #endif
 
 #include "always.h"
-#include "thread.h"
+#include <mutex>
 
 
 // Always use mutex or critical section when accessing the same data from multiple threads!
@@ -117,37 +117,21 @@ public:
 
 class FastCriticalSectionClass
 {
-	volatile unsigned Flag;
+	std::mutex mtx;
 
 	void Thread_Safe_Set_Flag()
 	{
-		volatile unsigned& nFlag=Flag;
-
-		#define ts_lock _emit 0xF0
-		assert(((unsigned)&nFlag % 4) == 0);
-
-		__asm mov ebx, [nFlag]
-		__asm ts_lock
-		__asm bts dword ptr [ebx], 0
-		__asm jc The_Bit_Was_Previously_Set_So_Try_Again
-		return;
-
-		The_Bit_Was_Previously_Set_So_Try_Again:
-		ThreadClass::Switch_Thread();
-		__asm mov ebx, [nFlag]
-		__asm ts_lock
-		__asm bts dword ptr [ebx], 0
-		__asm jc  The_Bit_Was_Previously_Set_So_Try_Again
+		mtx.lock();
 	}
 
-	inline void Thread_Safe_Clear_Flag()
+	void Thread_Safe_Clear_Flag()
 	{
-		Flag = 0;
+		mtx.unlock();
 	}
 
 public:
-	// Name can (and usually should) be NULL. Use name only if you wish to create a globally unique mutex
-	FastCriticalSectionClass() : Flag(0) {}
+	// Name can (and usually should) be nullptr. Use name only if you wish to create a globally unique mutex
+	FastCriticalSectionClass() {}
 
 	class LockClass
 	{
@@ -163,12 +147,11 @@ public:
 			CriticalSection.Thread_Safe_Clear_Flag();
 		}
 	private:
-		LockClass &operator=(const LockClass&) { return(*this); }
+		LockClass& operator=(const LockClass&) { return(*this); }
 	};
 
 	friend class LockClass;
 };
-
 
 
 #endif

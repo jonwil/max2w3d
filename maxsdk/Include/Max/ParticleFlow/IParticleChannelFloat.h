@@ -10,12 +10,10 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELFLOAT_H_
-#define _IPARTICLECHANNELFLOAT_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
 
 // generic particle channel "Float"
 // interface ID
@@ -52,17 +50,17 @@ public:
       */
 
 	/*! \fn virtual float	GetValue(int index) const = 0;
-	*  \brief get property for particle with index
+	*  \brief Gets a property for a particle by index.
 	*/
 	virtual float	GetValue(int index) const = 0;
 
 	/*! \fn virtual bool	IsGlobal() const = 0;
-	*  \brief verify if the channel is global
+	*  \brief Verifies that the channel is global.
 	*/
 	virtual bool	IsGlobal() const = 0;
 
 	/*! \fn virtual float	GetValue() const = 0;
-	*  \brief if channel is global returns the global value. if channel is not global returns value of the first particle.
+	*  \brief If the channel is global, returns the global value. If channel is not global, returns value of the first particle.
 	*/
 	virtual float	GetValue() const = 0;
 
@@ -70,6 +68,7 @@ public:
 	*  \brief 
 	*/
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELFLOATR_INTERFACE); }
+	//!@}
 };
 
 class IParticleChannelFloatW : public FPMixinInterface
@@ -90,17 +89,17 @@ public:
 
 	END_FUNCTION_MAP
 
-      /** @defgroup IParticleChannelFloat IParticleChannelFloat.h
+      /** @addtogroup IParticleChannelFloat
       *  @{
       */
 
 	/*! \fn virtual void	SetValue(int index, float value) = 0;
-	*  \brief  set property for particle with index
+	*  \brief  Sets a property for the particle with the specified index.
 	*/
 	virtual void	SetValue(int index, float value) = 0;
 
 	/*! \fn virtual void	SetValue(float value) = 0;
-	*  \brief set property for all particles at once thus making the channel global
+	*  \brief Sets a property for all particles at once, thus making the channel global.
 	*/
 	virtual void	SetValue(float value) = 0;
 
@@ -108,6 +107,6 @@ public:
 	*  \brief 
 	*/
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELFLOATW_INTERFACE); }
+	//!@}
 };
 
-#endif // _IPARTICLECHANNELFLOAT_H_

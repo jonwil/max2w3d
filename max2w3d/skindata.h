@@ -128,7 +128,7 @@ public:
 
 	SkinDataClass(Mesh *mesh)
 	{
-		VertSel = mesh->vertSel;
+		VertSel = mesh->VertSel();
 		VertData.SetCount(mesh->getNumVerts());
 		for (int i=0; i<VertData.Count(); i++)
 		{
@@ -148,13 +148,13 @@ public:
 	{
 		if (!Valid)
 		{
-			VertSel.SetSize(mesh->vertSel.GetSize(),1);
+			VertSel.SetSize(mesh->VertSel().GetSize(), 1);
 			VertData.SetCount(mesh->getNumVerts());
 			Valid = TRUE;
 		}
 	}
 
-	virtual LocalModData * Clone(void) 
+	virtual LocalModData * Clone(void) override
 	{ 
 		SkinDataClass * newdata = new SkinDataClass();
 		newdata->VertSel = VertSel;

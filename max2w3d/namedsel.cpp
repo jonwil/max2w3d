@@ -199,7 +199,8 @@ IOResult NamedSelSetList::Load_Set(ILoad * iload)
 	}
 
 	assert(gotset && gotname);
-	Append_Set(set,TSTR(name));
+	TSTR t = TSTR(name);
+	Append_Set(set,t);
 	
 	return IO_OK;
 }

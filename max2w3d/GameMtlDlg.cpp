@@ -34,8 +34,6 @@
  * Functions:                                                                                  *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 #include "stdafx.h"
-#if !defined W3D_GMAXDEV
-
 #include <Max.h>
 #include <gport.h>
 #include <hsv.h>
@@ -48,10 +46,10 @@
 #include "resource.h"
 #include "w3d_file.h"
 
-static BOOL CALLBACK DisplacementMapDlgProc(HWND hwndDlg, UINT msg, WPARAM wPara,LPARAM lParam);
-static BOOL CALLBACK SurfaceTypePanelDlgProc(HWND hwndDlg, UINT msg, WPARAM wPara,LPARAM lParam);
-static BOOL CALLBACK PassCountPanelDlgProc(HWND hwndDlg, UINT msg, WPARAM wPara,LPARAM lParam);
-static BOOL CALLBACK PassCountDialogDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam,LPARAM lParam);
+static INT_PTR CALLBACK DisplacementMapDlgProc(HWND hwndDlg, UINT msg, WPARAM wPara,LPARAM lParam);
+static INT_PTR CALLBACK SurfaceTypePanelDlgProc(HWND hwndDlg, UINT msg, WPARAM wPara,LPARAM lParam);
+static INT_PTR CALLBACK PassCountPanelDlgProc(HWND hwndDlg, UINT msg, WPARAM wPara,LPARAM lParam);
+static INT_PTR CALLBACK PassCountDialogDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam,LPARAM lParam);
 
 static int _Pass_Index_To_Flag[] = 
 {
@@ -82,7 +80,6 @@ GameMtlDlg::GameMtlDlg(HWND hwMtlEdit, IMtlParams *imp, GameMtl *m)
 	HwndPassCount = NULL;
 	HwndSurfaceType = NULL;
 	HwndDisplacementMap = NULL;
-	HpalOld = NULL;
 	for (int i=0; i<MAX_PASSES; i++) {
 		PassDialog[i] = NULL;
 	}
@@ -109,11 +106,6 @@ GameMtlDlg::GameMtlDlg(HWND hwMtlEdit, IMtlParams *imp, GameMtl *m)
 GameMtlDlg::~GameMtlDlg() 
 {
 	
-	if (HwndPassCount) {
-		HDC hdc = GetDC(HwndPassCount);
-		GetGPort()->RestorePalette(hdc, HpalOld);
-		ReleaseDC(HwndPassCount,hdc);
-	}
 	#ifdef WANT_DISPLACEMENT_MAPS
 		TheMtl->Set_Flag(GAMEMTL_DISPLACEMENT_ROLLUP_OPEN,IParams->IsRollupPanelOpen(HwndDisplacementMap));
 	#endif //WANT_DISPLACEMENT_MAPS
@@ -256,7 +248,7 @@ void GameMtlDlg::ReloadDialog()
 	*/
 	char a[10];
 	sprintf(a, "%d", TheMtl->Get_Pass_Count());
-	SetWindowText(GetDlgItem(HwndPassCount, IDC_GAMEMTL_PASSCOUNT_STATIC), a);	
+	SetWindowTextA(GetDlgItem(HwndPassCount, IDC_GAMEMTL_PASSCOUNT_STATIC), a);	
 
 	/*
 	** Init each pass panel
@@ -311,7 +303,7 @@ void GameMtlDlg::Invalidate()
 	InvalidateRect(HwndPassCount,NULL,0);
 }
 
-BOOL	GameMtlDlg::DisplacementMapProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
+INT_PTR	GameMtlDlg::DisplacementMapProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	switch (message) 
 	{
@@ -327,7 +319,7 @@ BOOL	GameMtlDlg::DisplacementMapProc(HWND hDlg, UINT message, WPARAM wParam, LPA
 
 			Texmap *map = TheMtl->Get_Displacement_Map ();
 			if (map != NULL) {
-				SetDlgItemText (hDlg, IDC_TEXTURE_BUTTON, map->GetFullName ());
+				SetDlgItemText (hDlg, IDC_TEXTURE_BUTTON, map->GetFullName (false).ToMCHAR());
 			}
 		}
 		break;
@@ -353,7 +345,7 @@ BOOL	GameMtlDlg::DisplacementMapProc(HWND hDlg, UINT message, WPARAM wParam, LPA
 
 	return FALSE;
 }
-BOOL	GameMtlDlg::SurfaceTypeProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
+INT_PTR	GameMtlDlg::SurfaceTypeProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	switch (message){
 		case WM_INITDIALOG:{
@@ -457,7 +449,7 @@ BOOL	GameMtlDlg::SurfaceTypeProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM 
 }
 
 
-BOOL	GameMtlDlg::PassCountProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
+INT_PTR	GameMtlDlg::PassCountProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	switch (message) 
 	{		
@@ -480,62 +472,62 @@ BOOL	GameMtlDlg::PassCountProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 	return FALSE;
 }
 
-static BOOL CALLBACK DisplacementMapDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam,LPARAM lParam)
+static INT_PTR CALLBACK DisplacementMapDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam,LPARAM lParam)
 {
 	GameMtlDlg * theDlg;
 	if (msg == WM_INITDIALOG) {
 		theDlg = (GameMtlDlg*)lParam;
 		theDlg->HwndDisplacementMap = hwndDlg;
-		SetWindowLong(hwndDlg, GWL_USERDATA,(LPARAM)theDlg);
+		SetWindowLongPtr(hwndDlg, GWLP_USERDATA,(LPARAM)theDlg);
 	} else {
-		if ((theDlg = (GameMtlDlg *)GetWindowLong(hwndDlg, GWL_USERDATA) ) == NULL) {
+		if ((theDlg = (GameMtlDlg *)GetWindowLongPtr(hwndDlg, GWLP_USERDATA) ) == NULL) {
 			return FALSE; 
 		}
 	}
 
 	theDlg->IsActive = 1;
-	BOOL res = theDlg->DisplacementMapProc(hwndDlg,msg,wParam,lParam);
+	INT_PTR res = theDlg->DisplacementMapProc(hwndDlg,msg,wParam,lParam);
 	theDlg->IsActive = 0;
 
 	return res;
 }
 
-static BOOL CALLBACK SurfaceTypePanelDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam,LPARAM lParam)
+static INT_PTR CALLBACK SurfaceTypePanelDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam,LPARAM lParam)
 {
 	GameMtlDlg * theDlg;
 	if (msg == WM_INITDIALOG) {
 		theDlg = (GameMtlDlg*)lParam;
 		theDlg->HwndSurfaceType = hwndDlg;
-		SetWindowLong(hwndDlg, GWL_USERDATA,(LPARAM)theDlg);
+		SetWindowLongPtr(hwndDlg, GWLP_USERDATA,(LPARAM)theDlg);
 	} else {
-		if ((theDlg = (GameMtlDlg *)GetWindowLong(hwndDlg, GWL_USERDATA) ) == NULL) {
+		if ((theDlg = (GameMtlDlg *)GetWindowLongPtr(hwndDlg, GWLP_USERDATA) ) == NULL) {
 			return FALSE; 
 		}
 	}
 
 	theDlg->IsActive = 1;
-	BOOL res = theDlg->SurfaceTypeProc(hwndDlg,msg,wParam,lParam);
+	INT_PTR res = theDlg->SurfaceTypeProc(hwndDlg,msg,wParam,lParam);
 	theDlg->IsActive = 0;
 
 	return res;
 }
 
-static BOOL CALLBACK PassCountPanelDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam,LPARAM lParam)
+static INT_PTR CALLBACK PassCountPanelDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam,LPARAM lParam)
 {
-	GameMtlDlg * theDlg = (GameMtlDlg *)GetWindowLong(hwndDlg, GWL_USERDATA);
+	GameMtlDlg * theDlg = (GameMtlDlg *)GetWindowLongPtr(hwndDlg, GWLP_USERDATA);
 	switch(msg){
 		case WM_INITDIALOG: {
 			theDlg = (GameMtlDlg*)lParam;
 			theDlg->HwndPassCount = hwndDlg;
-			SetWindowLong(hwndDlg, GWL_USERDATA,(LPARAM)theDlg);
+			SetWindowLongPtr(hwndDlg, GWLP_USERDATA,(LPARAM)theDlg);
 			return FALSE;
 		}
 	}
-	if ((theDlg = (GameMtlDlg *)GetWindowLong(hwndDlg, GWL_USERDATA) ) == NULL) {
+	if ((theDlg = (GameMtlDlg *)GetWindowLongPtr(hwndDlg, GWLP_USERDATA) ) == NULL) {
 		return FALSE; 
 	}
 	theDlg->IsActive = 1;
-	BOOL res = theDlg->PassCountProc(hwndDlg,msg,wParam,lParam);
+	INT_PTR res = theDlg->PassCountProc(hwndDlg,msg,wParam,lParam);
 	theDlg->IsActive = 0;
 	return res;
 }
@@ -556,7 +548,7 @@ void GameMtlDlg::Set_Pass_Count_Dialog(void)
 
 		char a[10];
 		sprintf(a, "%d", res);
-		SetWindowText(GetDlgItem(HwndPassCount, IDC_GAMEMTL_PASSCOUNT_STATIC), a);
+		SetWindowTextA(GetDlgItem(HwndPassCount, IDC_GAMEMTL_PASSCOUNT_STATIC), a);
 		if(TheMtl->Get_Pass_Count() != res)
 		{
 			for(int i = 0; i < TheMtl->Get_Pass_Count(); i++)
@@ -576,7 +568,7 @@ void GameMtlDlg::Set_Pass_Count_Dialog(void)
 	}
 }
 
-static BOOL CALLBACK PassCountDialogDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam,LPARAM lParam)
+static INT_PTR CALLBACK PassCountDialogDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam,LPARAM lParam)
 {
 	switch (msg) 
 	{
@@ -668,4 +660,3 @@ void GameMtlDlg::Build_Dialog(HWND hParent)// = NULL
 	ReloadDialog();
 
 }
-#endif

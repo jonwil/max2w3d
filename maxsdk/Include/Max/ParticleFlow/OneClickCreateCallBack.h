@@ -14,12 +14,11 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef  _ONECLICKCREATECALLBACK_H_
-#define  _ONECLICKCREATECALLBACK_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
+#include "../maxapi.h"
 
 class OneClickCreateCallBack : public CreateMouseCallBack {
 	public:
@@ -54,4 +53,3 @@ class OneClickCreateCallBack : public CreateMouseCallBack {
 		static OneClickCreateCallBack* m_instance;
 };
 
-#endif // _ONECLICKCREATECALLBACK_H_

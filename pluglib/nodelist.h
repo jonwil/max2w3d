@@ -86,7 +86,7 @@ private:
 	INodeFilterClass *		INodeFilter;
 
 	INodeListEntryClass * get_nth_item(int index);
-	int callback(INode * node);
+	int callback(INode * node) override;
 
 	friend class INodeListIterator;
 };

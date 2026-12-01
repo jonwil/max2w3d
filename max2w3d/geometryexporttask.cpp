@@ -62,7 +62,6 @@
 #include "meshsave.h"
 #include "colboxsave.h"
 #include "dazzlesave.h"
-#include <bitarray.h>
  
 
 const int		OPTIMIZATION_FACECOUNT_LIMIT	= 256;			// TODO: what should this number be...
@@ -357,7 +356,7 @@ public:
 		** strip the trailing ~
 		*/
 		char *tilda	= ::strchr(Name, '~');
-		memset(tilda,0,sizeof(Name) - ((int)tilda - (int)Name));
+		memset(tilda,0, Name - tilda + W3D_NAME_LEN);
 
 	}
 
@@ -395,14 +394,14 @@ protected:
  *=============================================================================================*/
 GeometryExportTaskClass::GeometryExportTaskClass(INode * node,GeometryExportContextClass & context) :
 	BoneIndex(0),
-	ExportSpace(1),
+	ExportSpace(),
 	CurTime(context.CurTime),
 	Node(node)
 {	
 	/*
 	** Set up the names
 	*/
-	Set_W3D_Name(Name,Node->GetName());
+	Set_W3D_Name(Name,WWStringClass(Node->GetName()));
 	Append_Lod_Character(Name,Get_Lod_Level(context.Origin),context.OriginList);
 	Set_W3D_Name(ContainerName,context.ModelName);
 
@@ -705,7 +704,7 @@ void GeometryExportTaskClass::Optimize_Geometry
  * HISTORY:                                                                                    *
  *   10/23/2000 gth : Created.                                                                 *
  *=============================================================================================*/
-void GeometryExportTaskClass::Generate_Name(char * root,int index,GeometryExportContextClass & context)
+void GeometryExportTaskClass::Generate_Name(const char * root,int index,GeometryExportContextClass & context)
 {	
 	/*
 	** Check if the original had a Renegade "building prefix" in its name.  Building meshes
@@ -821,13 +820,13 @@ void	MeshGeometryExportTaskClass::Update_Cached_Data(void)
 		boxmin = MeshData.verts[1];
 		boxmax = MeshData.verts[0];
 		for (int i=0; i<MeshData.numVerts; i++) {
-			boxmin.x = MIN(MeshData.verts[i].x,boxmin.x);
-			boxmin.y = MIN(MeshData.verts[i].y,boxmin.y);
-			boxmin.z = MIN(MeshData.verts[i].z,boxmin.z);
+			boxmin.x = ww_min(MeshData.verts[i].x,boxmin.x);
+			boxmin.y = ww_min(MeshData.verts[i].y,boxmin.y);
+			boxmin.z = ww_min(MeshData.verts[i].z,boxmin.z);
 			
-			boxmax.x = MAX(MeshData.verts[i].x,boxmax.x);
-			boxmax.y = MAX(MeshData.verts[i].y,boxmax.y);
-			boxmax.z = MAX(MeshData.verts[i].z,boxmax.z);
+			boxmax.x = ww_max(MeshData.verts[i].x,boxmax.x);
+			boxmax.y = ww_max(MeshData.verts[i].y,boxmax.y);
+			boxmax.z = ww_max(MeshData.verts[i].z,boxmax.z);
 		}
 	}
 

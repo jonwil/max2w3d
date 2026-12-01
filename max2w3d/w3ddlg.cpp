@@ -59,7 +59,7 @@ static void					_init_ofn(void);
 ** Static data
 */
 static bool					_OfnInited = false;
-static OPENFILENAME 		_HierarchyFileOFN;
+static OPENFILENAMEA 		_HierarchyFileOFN;
 
 
 /*********************************************************************************************** 
@@ -84,7 +84,7 @@ W3dOptionsDialogClass::W3dOptionsDialogClass(Interface * maxinterface,ExpInterfa
 	RangeLowSpin = NULL;
 	RangeHighSpin = NULL;
 
-	GetMasterUnitInfo(&UnitsType, &UnitsScale);
+	GetSystemUnitInfo(&UnitsType, &UnitsScale);
 }
 
 W3dOptionsDialogClass::~W3dOptionsDialogClass(void)
@@ -168,7 +168,7 @@ bool W3dOptionsDialogClass::Dialog_Proc
 				case IDOK:
 
 					if (Dialog_Ok() == FALSE) {
-						MessageBox(Hwnd,"You have not supplied a Base Pose hierarchy file!","Error",MB_OK);
+						MessageBoxA(Hwnd,"You have not supplied a Base Pose hierarchy file!","Error",MB_OK);
 						return 1;
 					}
 
@@ -215,7 +215,7 @@ bool W3dOptionsDialogClass::Dialog_Proc
 					_HierarchyFileOFN.lpstrFileTitle = NULL;
 					_HierarchyFileOFN.lpstrFile = Options->HierarchyFilename;
 
-					if (GetOpenFileName(&_HierarchyFileOFN)) {
+					if (GetOpenFileNameA(&_HierarchyFileOFN)) {
 
 						// Get the relative path between the current export path
 						// and the full file path to the hierarchy file:
@@ -226,9 +226,9 @@ bool W3dOptionsDialogClass::Dialog_Proc
 						// set window text to the relative path.
 						HWND butHwnd = GetDlgItem(hwnd,IDC_WHT_BROWSE_BUTTON);
 						if (Options->RelativeHierarchyFilename[0] != 0) {
-							SetWindowText(butHwnd, Options->RelativeHierarchyFilename);
+							SetWindowTextA(butHwnd, Options->RelativeHierarchyFilename);
 						} else {
-							SetWindowText(butHwnd, Options->HierarchyFilename);
+							SetWindowTextA(butHwnd, Options->HierarchyFilename);
 						}
 						GotHierarchyFilename = true;
 
@@ -298,7 +298,7 @@ void W3dOptionsDialogClass::Dialog_Init()
 			{
 
 				HWND butHwnd = GetDlgItem(Hwnd,IDC_WHT_BROWSE_BUTTON);
-				SetWindowText(butHwnd, Options->RelativeHierarchyFilename);
+				SetWindowTextA(butHwnd, Options->RelativeHierarchyFilename);
 				Create_Full_Path(Options->HierarchyFilename,
 					W3dExportClass::CurrentExportPath,
 					Options->RelativeHierarchyFilename);
@@ -307,7 +307,7 @@ void W3dOptionsDialogClass::Dialog_Init()
 			} else if (Options->HierarchyFilename[0] != 0) {
 
 				HWND butHwnd = GetDlgItem(Hwnd,IDC_WHT_BROWSE_BUTTON);
-				SetWindowText(butHwnd, Options->HierarchyFilename);
+				SetWindowTextA(butHwnd, Options->HierarchyFilename);
 				GotHierarchyFilename = true;
 
 			} 
@@ -345,7 +345,7 @@ void W3dOptionsDialogClass::Dialog_Init()
 	
 	sprintf(string, "Current FPS:  %d", GetFrameRate());
 	
-	SetDlgItemText(Hwnd, IDC_ANIMATION_FPS_STATIC, string); 
+	SetDlgItemTextA(Hwnd, IDC_ANIMATION_FPS_STATIC, string); 
 
 				
   // initialize animation combo/list boxes         
@@ -381,11 +381,12 @@ void W3dOptionsDialogClass::Dialog_Init()
 	HwndTError = GetDlgItem(Hwnd, IDC_MAX_TRANS_ERROR_EDIT);
 	HwndRError = GetDlgItem(Hwnd, IDC_MAX_ROT_ERROR_EDIT);
 
-	sprintf(string, "%f", Options->CompressAnimationTranslationError);
-	Edit_SetText(HwndTError, string);
+	wchar_t stringw[128];
+	_swprintf(stringw, L"%f", Options->CompressAnimationTranslationError);
+	Edit_SetText(HwndTError, stringw);
 
-	sprintf(string, "%f", Options->CompressAnimationRotationError);
-	Edit_SetText(HwndRError, string);
+	_swprintf(stringw, L"%f", Options->CompressAnimationRotationError);
+	Edit_SetText(HwndRError, stringw);
 	
 
 	// Make sure everything under animations is properly active/inactive
@@ -496,7 +497,7 @@ BOOL W3dOptionsDialogClass::Dialog_Ok()
 
 	if (Options->LoadHierarchy && (Options->ExportAnimation || Options->ExportGeometry)) {
 		if (!GotHierarchyFilename) {
-			MessageBox(Hwnd,"You have not supplied a Base Pose hierarchy file!","Error",MB_OK);
+			MessageBoxA(Hwnd,"You have not supplied a Base Pose hierarchy file!","Error",MB_OK);
 			if (changed) SetSaveRequiredFlag(true);
 			return FALSE;
 		}
@@ -505,7 +506,7 @@ BOOL W3dOptionsDialogClass::Dialog_Ok()
 		if (!file.Open()) {
 			char buf[100+_MAX_FNAME+_MAX_EXT];
 			sprintf(buf,"Unable to load hierarchy file: %s\nIf this Max file has been moved, please re-select the hierarchy file.",Options->HierarchyFilename);
-			MessageBox(Hwnd,buf,"Error",MB_OK);
+			MessageBoxA(Hwnd,buf,"Error",MB_OK);
 			return FALSE;
 		}
 		file.Close();
@@ -536,14 +537,14 @@ BOOL W3dOptionsDialogClass::Dialog_Ok()
 	changed = changed || (Options->CompressAnimationFlavor != flavor);
 	Options->CompressAnimationFlavor = flavor;
 
-	char string[128];
+	wchar_t string[128];
 	Edit_GetText(HwndTError, string, 128);
-	float trans_error = atof(string);
+	float trans_error = _wtof(string);
 	changed = changed || (Options->CompressAnimationTranslationError != trans_error);
 	Options->CompressAnimationTranslationError = trans_error;
 
 	Edit_GetText(HwndRError, string, 128);
-	float rot_error = atof(string);
+	float rot_error = _wtof(string);
 	changed = changed || (Options->CompressAnimationRotationError != rot_error);
 	Options->CompressAnimationRotationError = rot_error;
 

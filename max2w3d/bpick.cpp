@@ -153,12 +153,12 @@ void BonePickerClass::proc(INodeTab & nodetab)
 	IsSecondaryBone = FALSE;
 }
 
-TCHAR * BonePickerClass::dialogTitle(void) 
+const MCHAR * BonePickerClass::dialogTitle(void)
 { 
 	return Get_String(IDS_PICK_BONE_DIALOG_TITLE); 
 }
 
-TCHAR * BonePickerClass::buttonText(void) 
+const MCHAR * BonePickerClass::buttonText(void)
 { 
 	return Get_String(IDS_PICK_BONE_BUTTON_TEXT); 
 }

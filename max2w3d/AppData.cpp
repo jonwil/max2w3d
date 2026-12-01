@@ -41,12 +41,13 @@
 */
 
 #include "stdafx.h"
-#include <MaxScrpt.h>	// Main MAXScript header
-#include <MaxObj.h>		// MAX* Wrapper objects
-#include <Strings.h>		// MAX String class
-#include <definsfn.h>	// def_* functions to create static function headers
+#include <maxscript.h>	// Main MAXScript header
+#include <maxwrapper\mxsobjects.h>		// MAX* Wrapper objects
+#include <maxstring.h>		// MAX String class
+#include <macros\define_instantiation_functions.h>	// def_* functions to create static function headers
 #include <modstack.h>
 #include <maxapi.h>
+#include <stdmat.h>
 
 #include "w3dutil.h"	// W3DAppData*Struct accessor functions!
 #include "w3ddesc.h"
@@ -55,6 +56,7 @@
 #include "w3dmtl.h"
 #include "w3dutil.h"
 #include "GameMtl.h"
+#include "widestring.h"
 
 /*
 ** Let MAXScript know we're implementing new built-in functions.
@@ -87,8 +89,8 @@ def_visible_primitive(set_display_flag,     "wwSetDisplayFlag");
 def_visible_primitive(get_alpha_test_flag,  "wwGetAlphaTestFlag");
 def_visible_primitive(set_alpha_test_flag,  "wwSetAlphaTestFlag");
 
-#include <Numbers.h>
-#include <maxmats.h>
+#include <foundation\numbers.h>
+#include <maxwrapper\mxsmaterial.h>
 
 TriObject* GetTriObjectFromNode(INode *node, BOOL &deleteIt) 
 {
@@ -113,9 +115,9 @@ Value* get_bone_name_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetBoneName", 3, count);
 	 
-    type_check(arg_list[0], MAXNode, "base object");
-    type_check(arg_list[1], Integer, "vertex index");
-    type_check(arg_list[2], Integer, "bone number");
+    type_check(arg_list[0], MAXNode, L"base object");
+    type_check(arg_list[1], Integer, L"vertex index");
+    type_check(arg_list[2], Integer, L"bone number");
 
     INode* skinned_node = arg_list[0]->to_node();
     int vertIdx = arg_list[1]->to_int();
@@ -125,7 +127,7 @@ Value* get_bone_name_cf (Value** arg_list, int count)
 
     if (boneIdx != 0 && boneIdx != 1)
     {
-        char* boneIdxFailedMsg = "bone index must be 1 or 2! Operation failed!";
+        const wchar_t* boneIdxFailedMsg = L"bone index must be 1 or 2! Operation failed!";
         one_typed_value_local(String* errmsg);
         vl.errmsg = new String(boneIdxFailedMsg); 
         return_value(vl.errmsg);
@@ -150,7 +152,7 @@ Value* get_bone_name_cf (Value** arg_list, int count)
 
     if ( ( triobj->NumPoints() < vertIdx ) || vertIdx < 0 )
     {
-        char* vertIdxFailedMsg = "vert index cannot be less than 0 or greater than total vertex count! Operation failed!";
+        const wchar_t* vertIdxFailedMsg = L"vert index cannot be less than 0 or greater than total vertex count! Operation failed!";
         one_typed_value_local(String* errmsg);
         vl.errmsg = new String(vertIdxFailedMsg); 
         return_value(vl.errmsg);
@@ -187,8 +189,8 @@ Value* get_bone_names_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetBoneNames", 2, count);
 	 
-    type_check(arg_list[0], MAXNode, "skinned mesh");
-    type_check(arg_list[1], Integer, "bone index");
+    type_check(arg_list[0], MAXNode, L"skinned mesh");
+    type_check(arg_list[1], Integer, L"bone index");
 
     INode* skinned_node = arg_list[0]->to_node();
     int boneIdx         = arg_list[1]->to_int();
@@ -223,7 +225,7 @@ Value* get_bone_names_cf (Value** arg_list, int count)
 
     for (int i = 0; i < vertCount; i++)
     {
-        TSTR boneName = "undefined";
+        TSTR boneName = L"undefined";
         int skin_bone_index = pSkinData->VertData[i].BoneIdx[boneIdx];
 
         if (skin_bone_index != -1)
@@ -239,9 +241,9 @@ Value* get_bone_weight_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetBoneWeight", 3, count);
 	 
-    type_check(arg_list[0], MAXNode, "base object");
-    type_check(arg_list[1], Integer, "vertex index");
-    type_check(arg_list[2], Integer, "bone number");
+    type_check(arg_list[0], MAXNode, L"base object");
+    type_check(arg_list[1], Integer, L"vertex index");
+    type_check(arg_list[2], Integer, L"bone number");
 
     INode* skinned_node = arg_list[0]->to_node();
     int vertIdx = arg_list[1]->to_int();
@@ -255,7 +257,7 @@ Value* get_bone_weight_cf (Value** arg_list, int count)
 
     if (boneIdx != 0 && boneIdx != 1)
     {
-        char* boneIdxFailedMsg = "bone index must be 1 or 2! Operation failed!";
+        const wchar_t* boneIdxFailedMsg = L"bone index must be 1 or 2! Operation failed!";
         one_typed_value_local(String* errmsg);
         vl.errmsg = new String(boneIdxFailedMsg); 
         return_value(vl.errmsg);
@@ -285,8 +287,8 @@ Value* get_bone_weights_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetBoneWeights", 2, count);
 	 
-    type_check(arg_list[0], MAXNode, "skinned mesh");
-    type_check(arg_list[1], Integer, "bone index");
+    type_check(arg_list[0], MAXNode, L"skinned mesh");
+    type_check(arg_list[1], Integer, L"bone index");
 
     INode* skinned_node = arg_list[0]->to_node();
     int boneIdx         = arg_list[1]->to_int();
@@ -327,11 +329,11 @@ Value* set_bone_weight_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetBoneWeight", 5, count);
 	 
-    type_check(arg_list[0], MAXNode, "skinned object");
-    type_check(arg_list[1], Integer, "vertex index");
-    type_check(arg_list[2], Integer, "bone number");
-    type_check(arg_list[3], MAXNode, "bone node");
-    type_check(arg_list[4], Integer, "weight");
+    type_check(arg_list[0], MAXNode, L"skinned object");
+    type_check(arg_list[1], Integer, L"vertex index");
+    type_check(arg_list[2], Integer, L"bone number");
+    type_check(arg_list[3], MAXNode, L"bone node");
+    type_check(arg_list[4], Integer, L"weight");
 
     INode* skinned_node = arg_list[0]->to_node();
     int vertIdx         = arg_list[1]->to_int();
@@ -343,7 +345,7 @@ Value* set_bone_weight_cf (Value** arg_list, int count)
 
     if (boneIdx != 0 && boneIdx != 1)
     {
-        char* boneIdxFailedMsg = "bone index must be 1 or 2! Operation failed!";
+        const wchar_t* boneIdxFailedMsg = L"bone index must be 1 or 2! Operation failed!";
         one_typed_value_local(String* errmsg);
         vl.errmsg = new String(boneIdxFailedMsg); 
         return_value(vl.errmsg);
@@ -397,8 +399,8 @@ Value* add_bone_cf (Value** arg_list, int count)
 {
     check_arg_count("wwAddBone", 2, count);
 
-    type_check(arg_list[0], MAXNode, "bone");
-    type_check(arg_list[1], MAXNode, "skinned mesh");
+    type_check(arg_list[0], MAXNode, L"bone");
+    type_check(arg_list[1], MAXNode, L"skinned mesh");
 
     INode* bone_node = arg_list[0]->to_node();
     INode* skinned_node = arg_list[1]->to_node();
@@ -420,8 +422,8 @@ Value* remove_bone_cf (Value** arg_list, int count)
 {
     check_arg_count("wwRemoveBone", 2, count);
 	 
-    type_check(arg_list[0], MAXNode, "bone");
-    type_check(arg_list[1], MAXNode, "skinned mesh");
+    type_check(arg_list[0], MAXNode, L"bone");
+    type_check(arg_list[1], MAXNode, L"skinned mesh");
 
     INode* bone_node = arg_list[0]->to_node();
     INode* mesh_node = arg_list[1]->to_node();
@@ -444,7 +446,7 @@ Value* get_bone_list_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetBoneList", 1, count);
 	 
-    type_check(arg_list[0], MAXNode, "skinned mesh");
+    type_check(arg_list[0], MAXNode, L"skinned mesh");
 
     INode* skinned_node = arg_list[0]->to_node();
 
@@ -464,7 +466,7 @@ Value* get_bone_list_cf (Value** arg_list, int count)
     INodeTab& boneList = WSMObjectRef->Get_Bone_List();
     for (int i = 0; i < boneCount; i++)
     {
-        TSTR boneName = "undefined";
+        TSTR boneName = L"undefined";
         if(boneList[i])
             boneName = boneList[i]->GetName();
 
@@ -478,7 +480,7 @@ Value* get_wsm_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetWSM", 1, count);
 	 
-    type_check(arg_list[0], MAXNode, "skinned mesh");
+    type_check(arg_list[0], MAXNode, L"skinned mesh");
 
     INode* skinned_node = arg_list[0]->to_node();
 
@@ -501,7 +503,7 @@ Value* get_skin_name_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetSkinName", 1, count);
 	 
-    type_check(arg_list[0], MAXNode, "skinned_mesh");
+    type_check(arg_list[0], MAXNode, L"skinned_mesh");
 
     INode* skinned_mesh = arg_list[0]->to_node();
 
@@ -509,7 +511,7 @@ Value* get_skin_name_cf (Value** arg_list, int count)
     if(!skinMod)
         return &undefined;
 
-    TSTR pSkinModName = skinMod->GetName();
+    TSTR pSkinModName = skinMod->GetName(false);
     one_typed_value_local(String* skinmodName);
     vl.skinmodName = new String(pSkinModName);
     return_value(vl.skinmodName);
@@ -519,7 +521,7 @@ Value* get_skin_name_cf (Value** arg_list, int count)
 Value* get_export_geo_flag_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetExportGeoFlag", 1, count);
-	type_check(arg_list[0], MAXNode, "Max INode"); 
+	type_check(arg_list[0], MAXNode, L"Max INode"); 
 
 	INode *node = arg_list[0]->to_node();
 
@@ -537,8 +539,8 @@ Value* get_export_geo_flag_cf (Value** arg_list, int count)
 Value* set_export_geo_flag_cf (Value** arg_list, int count)
 {
     check_arg_count("wwSetExportGeoFlag", 2, count);
-	type_check(arg_list[0], MAXNode, "Max INode"); 
-    type_check(arg_list[1], Boolean, "export bone value");
+	type_check(arg_list[0], MAXNode, L"Max INode"); 
+    type_check(arg_list[1], Boolean, L"export bone value");
 
 	INode *node = arg_list[0]->to_node();
 
@@ -559,7 +561,7 @@ Value* set_export_geo_flag_cf (Value** arg_list, int count)
 Value* get_export_bone_flag_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetExportBoneFlag", 1, count);
-	type_check(arg_list[0], MAXNode, "Max INode"); 
+	type_check(arg_list[0], MAXNode, L"Max INode"); 
 
 	INode *node = arg_list[0]->to_node();
 
@@ -577,8 +579,8 @@ Value* get_export_bone_flag_cf (Value** arg_list, int count)
 Value* set_export_bone_flag_cf (Value** arg_list, int count)
 {
     check_arg_count("wwSetExportBoneFlag", 2, count);
-	type_check(arg_list[0], MAXNode, "Max INode"); 
-    type_check(arg_list[1], Boolean, "export bone value");
+	type_check(arg_list[0], MAXNode, L"Max INode"); 
+    type_check(arg_list[1], Boolean, L"export bone value");
 
 	INode *node = arg_list[0]->to_node();
 
@@ -599,7 +601,7 @@ Value* set_export_bone_flag_cf (Value** arg_list, int count)
 Value* get_shadow_flag_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetShadowFlag", 1, count);
-	type_check(arg_list[0], MAXNode, "Max INode"); 
+	type_check(arg_list[0], MAXNode, L"Max INode"); 
 
 	INode *node = arg_list[0]->to_node();
 
@@ -619,8 +621,8 @@ Value* get_shadow_flag_cf (Value** arg_list, int count)
 Value* set_shadow_flag_cf (Value** arg_list, int count)
 {
     check_arg_count("wwSetShadowFlag", 2, count);
-	type_check(arg_list[0], MAXNode, "Max INode");
-    type_check(arg_list[1], Boolean, "shadow enabled value");
+	type_check(arg_list[0], MAXNode, L"Max INode");
+    type_check(arg_list[1], Boolean, L"shadow enabled value");
 
 	INode *node         = arg_list[0]->to_node();
     int iShadowEnabled = 1;
@@ -641,8 +643,8 @@ Value* set_shadow_flag_cf (Value** arg_list, int count)
 Value* get_texture_cf (Value** arg_list, int count)
 {
     check_arg_count("wwGetTexture", 2, count);
-    type_check(arg_list[0], MAXMaterial, "W3D Material");
-    type_check(arg_list[1], Integer, "index number");
+    type_check(arg_list[0], MAXMaterial, L"W3D Material");
+    type_check(arg_list[1], Integer, L"index number");
 
     Mtl* mtl = arg_list[0]->to_mtl();
     int idx  = arg_list[1]->to_int();
@@ -654,7 +656,7 @@ Value* get_texture_cf (Value** arg_list, int count)
 
 	if (tmap && tmap->ClassID() == Class_ID(BMTEX_CLASS_ID,0)) 
     {
-        char* tname = ((BitmapTex *)tmap)->GetMapName();
+        const wchar_t* tname = ((BitmapTex *)tmap)->GetMapName();
         return (Name::intern(tname));
     }
     else 
@@ -665,12 +667,12 @@ Value* get_texture_cf (Value** arg_list, int count)
 Value* set_texture_cf (Value** arg_list, int count)
 {
     check_arg_count("wwSetTexture", 3, count);
-    type_check(arg_list[0], MAXMaterial, "W3D Material");
-    type_check(arg_list[1], String, "texture path and texture name");
-    type_check(arg_list[2], Integer, "index number");
+    type_check(arg_list[0], MAXMaterial, L"W3D Material");
+    type_check(arg_list[1], String, L"texture path and texture name");
+    type_check(arg_list[2], Integer, L"index number");
 
     Mtl* mtl      = arg_list[0]->to_mtl();
-    char* texPath = arg_list[1]->to_string();
+    const wchar_t* texPath = arg_list[1]->to_string();
     int idx       = arg_list[2]->to_int();
 
     if (mtl->ClassID() != GameMaterialClassID)
@@ -692,10 +694,10 @@ Value* set_texture_cf (Value** arg_list, int count)
 Value* set_stage_flag_cf (Value** arg_list, int count)
 {
     check_arg_count("wwSetStageFlag", 4, count);
-    type_check(arg_list[0], MAXMaterial, "W3D Material");
-    type_check(arg_list[1], Integer, "pass number");
-    type_check(arg_list[2], Integer, "stage number");
-    type_check(arg_list[3], Boolean, "stage flag value");
+    type_check(arg_list[0], MAXMaterial, L"W3D Material");
+    type_check(arg_list[1], Integer, L"pass number");
+    type_check(arg_list[2], Integer, L"stage number");
+    type_check(arg_list[3], Boolean, L"stage flag value");
 
     GameMtl* mtl = (GameMtl*)(arg_list[0]->to_mtl());
     int pass = arg_list[1]->to_int();
@@ -725,10 +727,10 @@ Value* set_stage_flag_cf (Value** arg_list, int count)
 Value* set_display_flag_cf (Value** arg_list, int count)
 {
     check_arg_count(wwSetDisplayFlag, 4, count);
-    type_check(arg_list[0], MAXMaterial, "W3D Material");
-    type_check(arg_list[1], Integer, "pass number");
-    type_check(arg_list[2], Integer, "stage number");
-    type_check(arg_list[3], Boolean, "display flag value");
+    type_check(arg_list[0], MAXMaterial, L"W3D Material");
+    type_check(arg_list[1], Integer, L"pass number");
+    type_check(arg_list[2], Integer, L"stage number");
+    type_check(arg_list[3], Boolean, L"display flag value");
 
     GameMtl* mtl = (GameMtl*)(arg_list[0]->to_mtl());
     int pass = arg_list[1]->to_int();
@@ -752,9 +754,9 @@ Value* set_display_flag_cf (Value** arg_list, int count)
 Value* set_alpha_test_flag_cf (Value** arg_list, int count)
 {
     check_arg_count(wwSetAlphaTestFlag, 3, count);
-    type_check(arg_list[0], MAXMaterial, "W3D Material");
-    type_check(arg_list[1], Integer, "pass number");
-    type_check(arg_list[2], Boolean, "display flag value");
+    type_check(arg_list[0], MAXMaterial, L"W3D Material");
+    type_check(arg_list[1], Integer, L"pass number");
+    type_check(arg_list[2], Boolean, L"display flag value");
 
     GameMtl* mtl = (GameMtl*)(arg_list[0]->to_mtl());
     int pass = arg_list[1]->to_int();
@@ -777,8 +779,8 @@ Value* set_alpha_test_flag_cf (Value** arg_list, int count)
 Value* get_alpha_test_flag_cf (Value** arg_list, int count)
 {
     check_arg_count(wwGetAlphaTestFlag, 2, count);
-    type_check(arg_list[0], MAXMaterial, "W3D Material");
-    type_check(arg_list[1], Integer, "pass number");
+    type_check(arg_list[0], MAXMaterial, L"W3D Material");
+    type_check(arg_list[1], Integer, L"pass number");
 
     GameMtl* mtl = (GameMtl*)(arg_list[0]->to_mtl());
     int pass = arg_list[1]->to_int();
@@ -808,8 +810,8 @@ Value * copy_app_data_cf (Value **arg_list, int count)
 {
 	// Verify the number and type of the arguments.
 	check_arg_count("wwCopyAppData", 2, count);
-	type_check(arg_list[0], MAXNode, "Target INode");
-	type_check(arg_list[1], MAXNode, "Source INode");
+	type_check(arg_list[0], MAXNode, L"Target INode");
+	type_check(arg_list[1], MAXNode, L"Source INode");
 
 	// Get the INode pointers that were passed in.
 	INode *dest_node = arg_list[0]->to_node();
@@ -824,7 +826,7 @@ Value * copy_app_data_cf (Value **arg_list, int count)
 		// App Data 0 is now obsolete, not fatal if we don't find one
 		W3DAppData0Struct *copy_data_0 = new W3DAppData0Struct;
 		if (copy_data_0 == NULL)
-			throw RuntimeError("Out of memory.");
+			throw RuntimeError(L"Out of memory.");
 
 		// Copy the app data and give it to the target node.
 		*copy_data_0 = *app_data_0;
@@ -837,11 +839,11 @@ Value * copy_app_data_cf (Value **arg_list, int count)
 	*/
 	W3DAppData1Struct *app_data_1 = GetW3DAppData1(src_node);
 	if (app_data_1 == NULL)
-		throw RuntimeError("Unable to retrieve W3DAppData1Struct from object: ", arg_list[1]);
+		throw RuntimeError(L"Unable to retrieve W3DAppData1Struct from object: ", arg_list[1]);
 
 	W3DAppData1Struct *copy_data_1 = new W3DAppData1Struct;
 	if (copy_data_1 == NULL)
-		throw RuntimeError("Out of memory.");
+		throw RuntimeError(L"Out of memory.");
 
 	// Copy the app data and give it to the target node.
 	*copy_data_1 = *app_data_1;
@@ -854,11 +856,11 @@ Value * copy_app_data_cf (Value **arg_list, int count)
 	*/
 	W3DAppData2Struct *app_data_2 = GetW3DAppData2(src_node);
 	if (app_data_2 == NULL)
-		throw RuntimeError("Unable to retrieve W3DAppData1Struct from object: ", arg_list[1]);
+		throw RuntimeError(L"Unable to retrieve W3DAppData1Struct from object: ", arg_list[1]);
 
 	W3DAppData2Struct *copy_data_2 = new W3DAppData2Struct;
 	if (copy_data_2 == NULL)
-		throw RuntimeError("Out of memory.");
+		throw RuntimeError(L"Out of memory.");
 
 	// Copy the app data and give it to the target node.
 	*copy_data_2 = *app_data_2;
@@ -873,7 +875,7 @@ Value * copy_app_data_cf (Value **arg_list, int count)
 
 		W3DDazzleAppDataStruct *copy_dazzle_data = new W3DDazzleAppDataStruct;
 		if (copy_dazzle_data == NULL)
-			throw RuntimeError("Out of memory.");
+			throw RuntimeError(L"Out of memory.");
 
 
 		// Copy the app data and give it to the target node.
@@ -900,7 +902,7 @@ Value * set_origin_app_data_cf (Value **arg_list, int count)
 {
 	// Check the arguments that were passed to this function.
 	check_arg_count("wwSetOriginAppData", 1, count);
-	type_check(arg_list[0], MAXNode, "Origin INode");
+	type_check(arg_list[0], MAXNode, L"Origin INode");
 
 	// Get the INode that we were given.
 	INode *origin = arg_list[0]->to_node();
@@ -908,7 +910,7 @@ Value * set_origin_app_data_cf (Value **arg_list, int count)
 	// Get the node's W3DAppData2Struct, and modify it accordingly.
 	W3DAppData2Struct *data = GetW3DAppData2(origin);
 	if (data == NULL)
-		throw RuntimeError("Unable to retrieve W3DAppData0Struct from object: ", arg_list[0]);
+		throw RuntimeError(L"Unable to retrieve W3DAppData0Struct from object: ", arg_list[0]);
 
 	// Turn off Export Geometry and Export Hierarchy.
 	data->Enable_Export_Geometry(false);
@@ -946,18 +948,15 @@ Value * get_hierarchy_file_cf (Value **arg_list, int count)
 	// Otherwise, return the absolute path.
 	one_typed_value_local(String* htree_file);
 	if (options->RelativeHierarchyFilename[0] != 0)
-		vl.htree_file = new String(options->RelativeHierarchyFilename);
+		vl.htree_file = new String(WideStringClass(options->RelativeHierarchyFilename));
 	else if (options->HierarchyFilename[0] != 0)
-		vl.htree_file = new String(options->HierarchyFilename);
+		vl.htree_file = new String(WideStringClass(options->HierarchyFilename));
 	else
 	{
 		// Neither filename is available, return undefined.
-		pop_value_locals();
 		return &undefined;
 	}
 	return_value(vl.htree_file);
 }
-
-
 
 

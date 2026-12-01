@@ -82,11 +82,11 @@ int DazzleSaveClass::Write_To_File(ChunkSaveClass & csave)
 	csave.Begin_Chunk(W3D_CHUNK_DAZZLE);
 
 	csave.Begin_Chunk(W3D_CHUNK_DAZZLE_NAME);
-	csave.Write(W3DName,strlen(W3DName) + 1);
+	csave.Write(W3DName,(uint32)strlen(W3DName) + 1);
 	csave.End_Chunk();
 
 	csave.Begin_Chunk(W3D_CHUNK_DAZZLE_TYPENAME);
-	csave.Write(DazzleType,strlen(DazzleType) + 1);
+	csave.Write(DazzleType,(uint32)strlen(DazzleType) + 1);
 	csave.End_Chunk();
 	
 	csave.End_Chunk();

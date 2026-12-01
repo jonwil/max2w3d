@@ -44,16 +44,17 @@
 
 
 #include "stdafx.h"
-#include <MaxScrpt.h>
-#include <MAXObj.h>
-#include <Arrays.h>
-#include <Strings.h>
-#include <definsfn.h>
+#include <maxscript.h>
+#include <maxwrapper\mxsobjects.h>
+#include <foundation\arrays.h>
+#include <maxstring.h>
+#include <macros\define_instantiation_functions.h>
 
 #include "util.h"
 #include "w3dappdata.h"
 #include "InputDlg.h"
-
+#include "wwstring.h"
+#include "widestring.h"
 
 /*
 ** Let MAXScript know we're implementing new built-in functions.
@@ -69,10 +70,10 @@ def_visible_primitive(ww_is_export_mesh,			"wwIsExportMesh");
 Value * run_shader_compiler_cf (Value **arg_list, int count)
 {
 	check_arg_count("wwRunShaderCompiler", 1, count);
-	type_check(arg_list[0], String, "Run directory");
+	type_check(arg_list[0], String, L"Run directory");
 
 	char runDir[_MAX_PATH];
-	strcpy(runDir, arg_list[0]->to_string());
+	strcpy(runDir, WWStringClass(arg_list[0]->to_string()));
 	strcat(runDir, "\\");
 
 	char cmdLine[_MAX_PATH];
@@ -81,11 +82,11 @@ Value * run_shader_compiler_cf (Value **arg_list, int count)
 
 	{
 		PROCESS_INFORMATION pi;
-		STARTUPINFO si;
+		STARTUPINFOA si;
 		memset(&si, 0, sizeof(si));
 		si.cb = sizeof(si);
 
-		if (CreateProcess(NULL,
+		if (CreateProcessA(NULL,
 			cmdLine,
 			NULL, NULL, FALSE,
 			CREATE_NEW_CONSOLE,
@@ -132,20 +133,20 @@ Value * get_absolute_path_cf (Value **arg_list, int count)
 {
 	// We want an array as an argument
 	check_arg_count("wwGetAbsolutePath", 2, count);
-	type_check(arg_list[0], String, "Relative path");
-	type_check(arg_list[1], String, "Context");
+	type_check(arg_list[0], String, L"Relative path");
+	type_check(arg_list[1], String, L"Context");
 
 	// Grab the arguments out of the array.
 	char absolute[MAX_PATH];
-	char *relative = arg_list[0]->to_string();
-	char *context  = arg_list[1]->to_string();
+	const char *relative = WWStringClass(arg_list[0]->to_string());
+	const char *context  = WWStringClass(arg_list[1]->to_string());
 
 	// Turn the relative path into an absolute one.
 	Create_Full_Path(absolute, context, relative);
 
 	// Return the absolute path.
 	one_typed_value_local(String *abs);
-	vl.abs = new String(absolute);
+	vl.abs = new String(WideStringClass(absolute));
 	return_value(vl.abs);
 }
 
@@ -172,17 +173,17 @@ Value * input_box_cf (Value **arg_list, int count)
 	// Check the 'caption' parameter.
 	param = key_arg(caption);
 	if (param && param != &unsupplied)
-		input_box.SetCaption(param->to_string());
+		input_box.SetCaption(WWStringClass(param->to_string()));
 
 	// Check the 'label' parameter.
 	param = key_arg(label);
 	if (param && param != &unsupplied)
-		input_box.SetLabel(param->to_string());
+		input_box.SetLabel(WWStringClass(param->to_string()));
 
 	// Check the 'value' parameter.
 	param = key_arg(value);
 	if (param && param != &unsupplied)
-		input_box.SetValue(param->to_string());
+		input_box.SetValue(WWStringClass(param->to_string()));
 
 	// Show the dialog and let the user enter a value.
 	if (input_box.DoModal() == IDCANCEL)
@@ -190,7 +191,7 @@ Value * input_box_cf (Value **arg_list, int count)
 
 	// Return the value the user entered.
 	one_typed_value_local(String *val);
-	vl.val = new String(input_box.m_Value);
+	vl.val = new String(WideStringClass(input_box.m_Value));
 	return_value(vl.val);
 }
 

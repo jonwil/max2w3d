@@ -1,36 +1,43 @@
-/**********************************************************************
- *<
-	FILE:  notetrck.h
-
-	DESCRIPTION:  Note track plug-in class
-
-	CREATED BY: Rolf Berteig
-
-	HISTORY: created July 20, 1995
-
- *>	Copyright (c) 1994, All Rights Reserved.
- **********************************************************************/
-
-
-#ifndef __NOTETRCK_H__
-#define __NOTETRCK_H__
+//**************************************************************************/
+// Copyright (c) 1998-2006 Autodesk, Inc.
+// All rights reserved.
+// 
+//  Use of this software is subject to the terms of the Autodesk license 
+//  agreement provided at the time of installation or download, or which 
+//  otherwise accompanies this software in either electronic or hard copy form.
+//**************************************************************************/
+// FILE:        notetrck.h
+// DESCRIPTION: Note track plug-in class
+// AUTHOR:      Rolf Berteig
+// HISTORY:     created July 20, 1995
+//**************************************************************************/
+#pragma once
+#include "maxheap.h"
+#include "ref.h"
+#include "plugapi.h"
+#include "AnimPropertyID.h"
+#include "TrackClipObject.h"
 
 class NoteTrack : public ReferenceTarget {
 	public:
 		SClass_ID SuperClassID() {return SClass_ID(NOTETRACK_CLASS_ID);}
-		RefResult AutoDelete() {return REF_SUCCEED;}
 	};
 
 class NoteAnimProperty : public AnimProperty {
 	public:		
-		NoteTrack *note;
+		TypedSingleRefMaker<NoteTrack> note;
 		DWORD ID() {return PROPID_NOTETRACK;}
 
-		NoteAnimProperty(NoteTrack *n=NULL) {note = n;}
-		~NoteAnimProperty() {if (note) note->DeleteMe();}
+		NoteAnimProperty(NoteTrack *n=nullptr) {note = n;}
+		NoteAnimProperty(const NoteAnimProperty& other)
+		{
+			note.Set(other.note.Get());
+		}
 	};
 
 
+/*! \remarks This global function creates and returns a pointer to a new Note Track.
+*/
 CoreExport NoteTrack *NewDefaultNoteTrack();
 
 
@@ -43,26 +50,90 @@ CoreExport NoteTrack *NewDefaultNoteTrack();
 #define NOTEKEY_LOCKED		(1<<1)
 #define NOTEKEY_FLAGGED		(1<<2)
 
-class NoteKey {
+/*! \sa  Class NoteKeyTab, Class DefNoteTrack, Class Animatable.\n\n
+\par Description:
+This class contains the data for a single note of a Note track in Track View.
+This includes the time, text and flags for the notes.
+\par Data Members:
+<b>TimeValue time;</b>\n\n
+The time of the note.\n\n
+<b>MSTR note;</b>\n\n
+The text of the note.\n\n
+<b>DWORD flags;</b>\n\n
+The note flags. One or more of the following values:\n\n
+<b>NOTEKEY_SELECTED</b>\n\n
+The key is selected.\n\n
+<b>NOTEKEY_LOCKED</b>\n\n
+The key is locked.\n\n
+<b>NOTEKEY_FLAGGED</b>\n\n
+The key is flagged.  */
+class NoteKey: public MaxHeapOperators {
 	public:
 		TimeValue time;
-		TSTR note;
+		MSTR note;
 		DWORD flags;
 		
-		NoteKey(TimeValue t,const TSTR &n,DWORD f=0) {time=t;note=n;flags=f;}
+		/*! \remarks Constructor. The data members are initialized to default
+		values. */
+		NoteKey() {time=0;flags=0;}
+		/*! \remarks Constructor. The data members are initialized to the
+		values passed. */
+		NoteKey(TimeValue t,const MSTR &n,DWORD f=0) {time=t;note=n;flags=f;}
+		/*! \remarks Constructor. The data members are initialized from the
+		NoteKey passed. */
 		NoteKey(NoteKey& n) {time=n.time;note=n.note;flags=n.flags;}
 
+		~NoteKey() = default;
+
+		/*! \remarks Assignment operator. */
+		NoteKey& operator=(const NoteKey& n) {time=n.time;note=n.note;flags=n.flags;return *this;}
+		/*! \remarks Equality operator. */
+		bool operator==(const NoteKey& n) const {return time==n.time && flags==n.flags && note==n.note;}
+		/*! \remarks Inequality operator. */
+		bool operator!=(const NoteKey& n) const {return !(*this == n);}
+
+		/*! \remarks Sets the specified flags.
+		\par Parameters:
+		<b>DWORD mask</b>\n\n
+		The flags to set. */
 		void SetFlag(DWORD mask) { flags|=(mask); }
+		/*! \remarks Clears (sets to zero) the specified flags.
+		\par Parameters:
+		<b>DWORD mask</b>\n\n
+		The flags to clear. */
 		void ClearFlag(DWORD mask) { flags &= ~(mask); }
+		/*! \remarks Tests the specified flags. Returns TRUE if set; otherwise
+		FALSE.
+		\par Parameters:
+		<b>DWORD mask</b>\n\n
+		The flags to test. */
 		BOOL TestFlag(DWORD mask) { return(flags&(mask)?1:0); }
 	};
 
+/*! \sa  Class NoteKey, Template Class Tab, Class DefNoteTrack, Class Animatable.\n\n
+\par Description:
+This class is table of pointers to <b>NoteKey</b> objects which store data
+about a Note Track in Track View. See <b>Template Class Tab</b> for details on
+manipulating this table.  */
 class NoteKeyTab : public Tab<NoteKey*> {
 	public:
+		/*! \remarks Destructor. Deletes all the keys in the table. */
 		~NoteKeyTab() {Clear();}
+		/*! \remarks Deletes all the keys in the table. */
 		CoreExport void Clear();
-		void DelKey(int i) {delete (*this)[i]; Delete(i,1);}
+		/*! \remarks Deletes the specified key.
+		\par Parameters:
+		<b>int i</b>\n\n
+		The zero based index of the key to delete. */
+		CoreExport void DelKey(int i);
+		/*! \remarks Assignment operator.
+		\par Parameters:
+		<b>NoteKeyTab \&keys</b>\n\n
+		The table of keys to assign. */
 		CoreExport NoteKeyTab &operator=(NoteKeyTab &keys);
+		/*! \remarks This method is used internally to sort the keys by time.
+		\par Operators:
+		*/
 		CoreExport void KeysChanged();
 	};
 
@@ -72,21 +143,30 @@ class NoteKeyClipObject : public TrackClipObject {
 
 		Class_ID ClassID() {return Class_ID(NOTETRACK_CLASS_ID,0);}
 		SClass_ID SuperClassID() { return NOTETRACK_CLASS_ID; }
-		void DeleteThis() {delete this;}
+		CoreExport void DeleteThis();
 
 		NoteKeyClipObject(Interval iv) : TrackClipObject(iv) {}
 	};
 
+/*! \sa  Class NoteKeyTab, Class Animatable.\n\n
+\par Description:
+This class is 3ds Max's implementation of Note Tracks. It provides
+implementation for the Animatable methods that let the keys work in Track
+View. Developers use this class to access the table of keys associated with a
+track. Methods of class Animatable are available to get access to this class.
+*/
 class DefNoteTrack : public NoteTrack {
 	public:
 		NoteKeyTab keys;
+		MSTR trackName;
 		
 		DefNoteTrack() {}
-		DefNoteTrack(DefNoteTrack &n) {keys=n.keys;}
+		CoreExport DefNoteTrack(DefNoteTrack &n);
 		DefNoteTrack& operator=(DefNoteTrack &track) {keys=track.keys;return *this;}
 		CoreExport void HoldTrack();
 
 		Class_ID ClassID() {return Class_ID(NOTETRACK_CLASS_ID,0);}
+		virtual void GetClassName(MSTR& s, bool localized = true) const override { UNUSED_PARAM(localized); s = _M("DefNoteTrack"); } // From Animatable
 
 		// Tree view methods from animatable
 		int NumKeys() {return keys.Count();}
@@ -101,6 +181,8 @@ class DefNoteTrack : public NoteTrack {
 		CoreExport void AddNewKey(TimeValue t,DWORD flags);
 		CoreExport int GetSelKeyCoords(TimeValue &t, float &val,DWORD flags);
 		CoreExport void SetSelKeyCoords(TimeValue t, float val,DWORD flags);
+		#pragma warning(push)
+		#pragma warning(disable:4100)
 		CoreExport int GetTrackVSpace( int lineHeight ) {return 1;}
 		CoreExport BOOL CanCopyTrack(Interval iv,DWORD flags) {return 1;}
 		CoreExport BOOL CanPasteTrack(TrackClipObject *cobj,Interval iv,DWORD flags) {return cobj->ClassID()==ClassID();}
@@ -115,19 +197,19 @@ class DefNoteTrack : public NoteTrack {
 		CoreExport void FlagKey(TrackHitRecord hit);
 		CoreExport int GetFlagKeyIndex();		
 		CoreExport BOOL IsAnimated() {return TRUE;}
-		CoreExport void EditTrackParams(TimeValue t,ParamDimensionBase *dim,TCHAR *pname,HWND hParent,IObjParam *ip,DWORD flags);
+		CoreExport void EditTrackParams(TimeValue t,ParamDimensionBase *dim,const MCHAR *pname,HWND hParent,IObjParam *ip,DWORD flags);
 		CoreExport int TrackParamsType() {return TRACKPARAMS_KEY;}
 		CoreExport BOOL SupportTimeOperations() {return TRUE;}
 
 		CoreExport IOResult Save(ISave *isave);
 		CoreExport IOResult Load(ILoad *iload);
 
-		void DeleteThis() {delete this;}
-		RefResult NotifyRefChanged(Interval changeInt, RefTargetHandle hTarget,
-	         PartID& partID, RefMessage message) {return REF_SUCCEED;}
-		RefTargetHandle Clone(RemapDir &remap);
+		CoreExport void DeleteThis();
+		RefResult NotifyRefChanged(const Interval& changeInt, RefTargetHandle hTarget,
+	         PartID& partID, RefMessage message, BOOL propagate) {return REF_SUCCEED;}
+		#pragma warning(pop)
+		CoreExport RefTargetHandle Clone(RemapDir &remap);
 	};
 
 
-#endif // __NOTETRCK_H__
 

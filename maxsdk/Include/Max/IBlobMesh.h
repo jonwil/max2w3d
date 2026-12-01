@@ -1,7 +1,6 @@
 
 
-#ifndef __IBMESH__H
-#define __IBMESH__H
+#pragma once
 
 #include "iFnPub.h"
 
@@ -20,6 +19,17 @@ enum {  blobmesh_addnode, blobmesh_removenode,
 		 };
 
 
+/*!
+The IBlobMesh class provides access to the UI controls of the Blob Mesh object;
+adding and removing nodes programatically, and initiating pick mode. These methods
+are exposed for MAXScript usage but also be called through the SDK. The interface can 
+be obtained as follows:
+
+\code
+//assumes blobMesh points to a Blob Mesh object in the scene
+IBlobMesh* iblobMesh = (IBlobMesh*)blobMesh->GetInterface(BLOBMESH_INTERFACE);
+\endcode
+*/
 class IBlobMesh : public FPMixinInterface 
 	{
 	public:
@@ -61,4 +71,3 @@ class IBlobMesh : public FPMixinInterface
 
 
 
-#endif

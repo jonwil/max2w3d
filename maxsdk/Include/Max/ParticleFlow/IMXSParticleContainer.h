@@ -11,12 +11,11 @@
  *>	Copyright (c) 2002, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IMXSPARTICLECONTAINER_H_
-#define _IMXSPARTICLECONTAINER_H_
-
-#include "Max.h"
+#pragma once
 
 #include "IParticleContainer.h"
+#include <Geom/point3.h>
+#include <Geom/quat.h>
 
 // interface ID
 #define MXSPARTICLECONTAINER_INTERFACE Interface_ID(0x74f93c10, 0x1eb34600) 
@@ -766,7 +765,7 @@ public:
 	/*! \fn virtual int GetParticleBornIndex(int i) = 0;
 	*  \brief Each particle is given a unique ID (consecutive) upon its birth. The method 
 	allows us to distinguish physically different particles even if they are using the same particle index (because of the "index reusing").
-	\param int i: index of the particle in the range of [0, NumParticles-1]
+	\param i: index of the particle in the range of [0, NumParticles-1]
 	*/
 	virtual int GetParticleBornIndex(int i) = 0;
 
@@ -801,13 +800,14 @@ public:
 	/*! \fn virtual bool IsParticleNewByIndex(int index) = 0;
 	*  \brief Defines if a particle just arrived into the current event. Particle is specified by either its index in the particle container, 
 	or by its born index. If no index is specified then the "current" index is used.
-	\param id: particle born index
+	
 	\param index: particle index in the particle container
 	*/
 	virtual bool IsParticleNewByIndex(int index) = 0;
 
 	/*! \fn virtual bool IsParticleNewByBornIndex(int id) = 0;
 	*  \brief See IsParticleNewByIndex().
+	\param id: particle born index
 	*/
 	virtual bool IsParticleNewByBornIndex(int id) = 0;
 
@@ -820,35 +820,43 @@ public:
 	*  \brief Defines time for the current state for a particle. Particle is specified by either its
 	index in the particle container, or by its born index. If no index is specified then the "current" index is used.
 	Modification of the time is only accessible for tests, and only for particles that satisfy the test.
-	\param id: int, particle born index
 	\param index: int, particle index in the particle container
-	\param time: TimeValue, time of the current state for the particle
-	\param timeDelta: float, if you need more precision to set time value then use the timeDelta parameter
-	*/
+	*/	
 	virtual TimeValue GetParticleTimeByIndex(int index) = 0;
 
 	/*! \fn virtual TimeValue GetParticleTimeByBornIndex(int id) = 0;
 	*  \brief See GetParticleTimeByIndex().
+	\param id: int, particle born index
 	*/
 	virtual TimeValue GetParticleTimeByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleTimeByIndex(int index, TimeValue time) = 0;
 	*  \brief See GetParticleTimeByIndex().
+	\param index: int, particle index in the particle container
+	\param time: TimeValue, time of the current state for the particle
 	*/
 	virtual void SetParticleTimeByIndex(int index, TimeValue time) = 0;
 
 	/*! \fn virtual void SetParticleTimeByIndex(int index, TimeValue time, float timeDelta) = 0;
 	*  \brief See GetParticleTimeByIndex().
+	\param index: int, particle index in the particle container
+	\param time: TimeValue, time of the current state for the particle
+	\param timeDelta: float, if you need more precision to set time value then use the timeDelta parameter
 	*/
 	virtual void SetParticleTimeByIndex(int index, TimeValue time, float timeDelta) = 0;
 
 	/*! \fn virtual void SetParticleTimeByBornIndex(int id, TimeValue time) = 0;
 	*  \brief See GetParticleTimeByIndex().
+	\param id: int, particle born index
+	\param time: TimeValue, time of the current state for the particle
 	*/
 	virtual void SetParticleTimeByBornIndex(int id, TimeValue time) = 0;
 
 	/*! \fn virtual void SetParticleTimeByBornIndex(int id, TimeValue time, float timeDelta) = 0;
 	*  \brief See GetParticleTimeByIndex().
+	\param id: int, particle born index
+	\param time: TimeValue, time of the current state for the particle
+	\param timeDelta: float, if you need more precision to set time value then use the timeDelta parameter
 	*/
 	virtual void SetParticleTimeByBornIndex(int id, TimeValue time, float timeDelta) = 0;
 
@@ -859,31 +867,35 @@ public:
 
 	/*! \fn virtual void SetParticleTime(TimeValue time) = 0;
 	*  \brief See GetParticleTimeByIndex().
-	*/
+	\param time: TimeValue, time of the current state for the particle
+	*/	
 	virtual void SetParticleTime(TimeValue time) = 0;
 
 	/*! \fn virtual TimeValue GetParticleAgeByIndex(int index) = 0;
 	*  \brief Defines age of the specified particle. Particle is specified by either its
 	index in the particle group or particle system, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param TimeValue age: new age value to set for a particle
-	*/
+	\param index: particle index in the particle group
+	*/	
 	virtual TimeValue GetParticleAgeByIndex(int index) = 0;
 
 	/*! \fn virtual TimeValue GetParticleAgeByBornIndex(int id) = 0;
 	*  \brief See GetParticleAgeByIndex().
+	\param id: particle born index
 	*/
 	virtual TimeValue GetParticleAgeByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleAgeByIndex(int index, TimeValue age) = 0;
 	*  \brief See GetParticleAgeByIndex().
+	\param index: particle index in the particle group
+	\param age: new age value to set for a particle
 	*/
 	virtual void SetParticleAgeByIndex(int index, TimeValue age) = 0;
 
 	/*! \fn virtual void SetParticleAgeByBornIndex(int id, TimeValue age) = 0;
 	*  \brief See GetParticleAgeByIndex().
+	\param id: particle born index
+	\param age: new age value to set for a particle
 	*/
 	virtual void SetParticleAgeByBornIndex(int id, TimeValue age) = 0;
 
@@ -894,31 +906,35 @@ public:
 
 	/*! \fn virtual void SetParticleAge(TimeValue age) = 0;
 	*  \brief See GetParticleAgeByIndex().
-	*/
+	\param age: new age value to set for a particle
+	*/	
 	virtual void SetParticleAge(TimeValue age) = 0;
 
 	/*! \fn virtual TimeValue GetParticleLifespanByIndex(int index) = 0;
 	*  \brief Defines lifespan of the specified particle. Particle is specified by either its
 	index in the particle group or particle system, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param TimeValue lifespan: new lifespan value to set for a particle
+	\param index: particle index in the particle group
 	*/
 	virtual TimeValue GetParticleLifespanByIndex(int index) = 0;
 
 	/*! \fn virtual TimeValue GetParticleLifespanByBornIndex(int id) = 0;
 	*  \brief See GetParticleLifespanByIndex().
+	\param id: particle born index
 	*/
 	virtual TimeValue GetParticleLifespanByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleLifespanByIndex(int index, TimeValue lifespan) = 0;
 	*  \brief See GetParticleLifespanByIndex().
+	\param index: particle index in the particle group
+	\param lifespan: new lifespan value to set for a particle
 	*/
 	virtual void SetParticleLifespanByIndex(int index, TimeValue lifespan) = 0;
 
 	/*! \fn virtual void SetParticleLifespanByBornIndex(int id, TimeValue lifespan) = 0;
 	*  \brief See GetParticleLifespanByIndex().
+	\param id: particle born index
+	\param lifespan: new lifespan value to set for a particle
 	*/
 	virtual void SetParticleLifespanByBornIndex(int id, TimeValue lifespan) = 0;
 
@@ -929,7 +945,8 @@ public:
 
 	/*! \fn virtual void SetParticleLifespan(TimeValue lifespan) = 0;
 	*  \brief See GetParticleLifespanByIndex().
-	*/
+	\param lifespan: new lifespan value to set for a particle
+	*/	
 	virtual void SetParticleLifespan(TimeValue lifespan) = 0;
 
 	/*! \fn virtual TimeValue GetParticleEventTimeByIndex(int index) = 0;
@@ -937,24 +954,27 @@ public:
 	action list (event). Particle is specified by either its
 	index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle container
-	\param TimeValue time: how long particle was staying in the current action list (event)
-	*/
+	\param index: particle index in the particle container
+	*/	
 	virtual TimeValue GetParticleEventTimeByIndex(int index) = 0;
 
 	/*! \fn virtual TimeValue GetParticleEventTimeByBornIndex(int id) = 0;
 	*  \brief See GetParticleEventTimeByIndex().
+	\param id: particle born index
 	*/
 	virtual TimeValue GetParticleEventTimeByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleEventTimeByIndex(int index, TimeValue time) = 0;
 	*  \brief See GetParticleEventTimeByIndex().
+	\param index: particle index in the particle container
+	\param time: how long particle was staying in the current action list (event)
 	*/
 	virtual void SetParticleEventTimeByIndex(int index, TimeValue time) = 0;
 
 	/*! \fn virtual void SetParticleEventTimeByBornIndex(int id, TimeValue time) = 0;
 	*  \brief See GetParticleEventTimeByIndex().
+	\param id: particle born index
+	\param time: how long particle was staying in the current action list (event)
 	*/
 	virtual void SetParticleEventTimeByBornIndex(int id, TimeValue time) = 0;
 
@@ -965,31 +985,35 @@ public:
 
 	/*! \fn virtual void SetParticleEventTime(TimeValue time) = 0;
 	*  \brief See GetParticleEventTimeByIndex().
-	*/
+	\param time: how long particle was staying in the current action list (event)
+	*/	
 	virtual void SetParticleEventTime(TimeValue time) = 0;
 	
 	/*! \fn virtual Point3* GetParticlePositionByIndex(int index) = 0;
 	*  \brief Defines position of the specified particle in the current state.
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: 	particle born index
-	\param int index: particle index in the particle group
-	\param Point3 pos: position of the particle
+	\param index: particle index in the particle group
 	*/
 	virtual Point3* GetParticlePositionByIndex(int index) = 0;
 
 	/*! \fn virtual Point3* GetParticlePositionByBornIndex(int id) = 0;
 	*  \brief See GetParticlePositionByIndex().
+	\param id: 	particle born index
 	*/
 	virtual Point3* GetParticlePositionByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticlePositionByIndex(int index, Point3 pos) = 0;
 	*  \brief See GetParticlePositionByIndex().
+	\param index: particle index in the particle group
+	\param pos: position of the particle
 	*/
 	virtual void SetParticlePositionByIndex(int index, Point3 pos) = 0;
 
 	/*! \fn virtual void SetParticlePositionByBornIndex(int id, Point3 pos) = 0;
 	*  \brief See GetParticlePositionByIndex().
+	\param id: 	particle born index
+	\param pos: position of the particle
 	*/
 	virtual void SetParticlePositionByBornIndex(int id, Point3 pos) = 0;
 
@@ -1000,6 +1024,7 @@ public:
 
 	/*! \fn virtual void SetParticlePosition(Point3 pos) = 0;
 	*  \brief See GetParticlePositionByIndex().
+	\param pos: position of the particle
 	*/
 	virtual void SetParticlePosition(Point3 pos) = 0;
 
@@ -1007,24 +1032,27 @@ public:
 	*  \brief Defines speed of the specified particle in the current state.
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param Point3 speed: speed of the particle in units per frame
+	\param index: particle index in the particle group
 	*/
 	virtual Point3* GetParticleSpeedByIndex(int index) = 0;
 
 	/*! \fn virtual Point3* GetParticleSpeedByBornIndex(int id) = 0;
 	*  \brief See GetParticleSpeedByIndex().
+	\param id: particle born index
 	*/
 	virtual Point3* GetParticleSpeedByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleSpeedByIndex(int index, Point3 speed) = 0;
 	*  \brief See GetParticleSpeedByIndex().
+	\param index: particle index in the particle group
+	\param speed: speed of the particle in units per frame
 	*/
 	virtual void SetParticleSpeedByIndex(int index, Point3 speed) = 0;
 
 	/*! \fn virtual void SetParticleSpeedByBornIndex(int id, Point3 speed) = 0;
 	*  \brief See GetParticleSpeedByIndex().
+	\param id: particle born index
+	\param speed: speed of the particle in units per frame
 	*/
 	virtual void SetParticleSpeedByBornIndex(int id, Point3 speed) = 0;
 
@@ -1035,6 +1063,7 @@ public:
 
 	/*! \fn virtual void SetParticleSpeed(Point3 speed) = 0;
 	*  \brief See GetParticleSpeedByIndex().
+	\param speed: speed of the particle in units per frame
 	*/
 	virtual void SetParticleSpeed(Point3 speed) = 0;
 
@@ -1043,24 +1072,27 @@ public:
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used. The acceleration is reset in the 
 	each update cycle so the operator/test should update it for each particle in each proceed call.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param Point3 accel: acceleration of the particle in units per frame squared
+	\param index: particle index in the particle group
 	*/
 	virtual Point3* GetParticleAccelerationByIndex(int index) = 0;
 
 	/*! \fn virtual Point3* GetParticleAccelerationByBornIndex(int id) = 0;
 	*  \brief See GetParticleAccelerationByIndex().
+	\param id: particle born index
 	*/
 	virtual Point3* GetParticleAccelerationByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleAccelerationByIndex(int index, Point3 accel) = 0;
 	*  \brief See GetParticleAccelerationByIndex().
+	\param index: particle index in the particle group
+	\param accel: acceleration of the particle in units per frame squared
 	*/
 	virtual void SetParticleAccelerationByIndex(int index, Point3 accel) = 0;
 
 	/*! \fn virtual void SetParticleAccelerationByBornIndex(int id, Point3 accel) = 0;
 	*  \brief See GetParticleAccelerationByIndex().
+	\param id: particle born index
+	\param accel: acceleration of the particle in units per frame squared
 	*/
 	virtual void SetParticleAccelerationByBornIndex(int id, Point3 accel) = 0;
 
@@ -1071,6 +1103,7 @@ public:
 
 	/*! \fn virtual void SetParticleAcceleration(Point3 speed) = 0;
 	*  \brief See GetParticleAccelerationByIndex().
+	\param speed: acceleration of the particle in units per frame squared
 	*/
 	virtual void SetParticleAcceleration(Point3 speed) = 0;
 
@@ -1078,24 +1111,27 @@ public:
 	*  \brief Defines orientation of the specified particle in the current state.
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param Point3 orient: orientation of the particle. The orientation is defined by incremental rotations by world axes X, Y and Z. The rotation values are in degrees.
+	\param index: particle index in the particle group
 	*/
 	virtual Point3* GetParticleOrientationByIndex(int index) = 0;
 
 	/*! \fn virtual Point3* GetParticleOrientationByBornIndex(int id) = 0;
 	*  \brief See GetParticleOrientationByIndex().
+	\param id: particle born index
 	*/
 	virtual Point3* GetParticleOrientationByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleOrientationByIndex(int index, Point3 orient) = 0;
 	*  \brief See GetParticleOrientationByIndex().
+	\param index: particle index in the particle group
+	\param orient: orientation of the particle. The orientation is defined by incremental rotations by world axes X, Y and Z. The rotation values are in degrees.
 	*/
 	virtual void SetParticleOrientationByIndex(int index, Point3 orient) = 0;
 
 	/*! \fn virtual void SetParticleOrientationByBornIndex(int id, Point3 orient) = 0;
 	*  \brief See GetParticleOrientationByIndex().
+	\param id: particle born index
+	\param orient: orientation of the particle. The orientation is defined by incremental rotations by world axes X, Y and Z. The rotation values are in degrees.
 	*/
 	virtual void SetParticleOrientationByBornIndex(int id, Point3 orient) = 0;
 
@@ -1106,6 +1142,7 @@ public:
 
 	/*! \fn virtual void SetParticleOrientation(Point3 orient) = 0;
 	*  \brief See GetParticleOrientationByIndex().
+	\param orient: orientation of the particle. The orientation is defined by incremental rotations by world axes X, Y and Z. The rotation values are in degrees.
 	*/
 	virtual void SetParticleOrientation(Point3 orient) = 0;
 
@@ -1113,24 +1150,27 @@ public:
 	*  \brief Defines angular speed of the specified particle in the current state.
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param AngAxis spin: angular speed of the particle in rotation per frame, axis defines rotation axis, angle defines rotation amount per frame
-	*/
+	\param index: particle index in the particle group
+ 	*/
 	virtual AngAxis* GetParticleSpinByIndex(int index) = 0;
 
 	/*! \fn virtual AngAxis* GetParticleSpinByBornIndex(int id) = 0;
 	*  \brief See GetParticleSpinByIndex().
+	\param id: particle born index
 	*/
 	virtual AngAxis* GetParticleSpinByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleSpinByIndex(int index, AngAxis spin) = 0;
 	*  \brief See GetParticleSpinByIndex().
+	\param index: particle index in the particle group
+	\param spin: angular speed of the particle in rotation per frame, axis defines rotation axis, angle defines rotation amount per frame
 	*/
 	virtual void SetParticleSpinByIndex(int index, AngAxis spin) = 0;
 
 	/*! \fn virtual void SetParticleSpinByBornIndex(int id, AngAxis spin) = 0;
 	*  \brief See GetParticleSpinByIndex().
+	\param id: particle born index
+	\param spin: angular speed of the particle in rotation per frame, axis defines rotation axis, angle defines rotation amount per frame
 	*/
 	virtual void SetParticleSpinByBornIndex(int id, AngAxis spin) = 0;
 
@@ -1141,6 +1181,7 @@ public:
 
 	/*! \fn virtual void SetParticleSpin(AngAxis spin) = 0;
 	*  \brief See GetParticleSpinByIndex().
+	\param spin: angular speed of the particle in rotation per frame, axis defines rotation axis, angle defines rotation amount per frame
 	*/
 	virtual void SetParticleSpin(AngAxis spin) = 0;
 
@@ -1148,25 +1189,27 @@ public:
 	*  \brief Defines scale factor of the specified particle in the current state. The XYZ form is used for non-uniform scaling.
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param float scale: uniform scale factor
-	\param Point3 scale: scale factor for each local axis of the particle
+	\param index: particle index in the particle group
 	*/
 	virtual float GetParticleScaleByIndex(int index) = 0;
 
 	/*! \fn virtual float GetParticleScaleByBornIndex(int id) = 0;
 	*  \brief See GetParticleScaleByIndex().
+	\param id: particle born index
 	*/
 	virtual float GetParticleScaleByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleScaleByIndex(int index, float scale) = 0;
 	*  \brief See GetParticleScaleByIndex().
+	\param index: particle index in the particle group
+	\param scale: uniform scale factor
 	*/
 	virtual void SetParticleScaleByIndex(int index, float scale) = 0;
 
 	/*! \fn virtual void SetParticleScaleByBornIndex(int id, float scale) = 0;
 	*  \brief See GetParticleScaleByIndex().
+	\param id: particle born index
+	\param scale: uniform scale factor
 	*/
 	virtual void SetParticleScaleByBornIndex(int id, float scale) = 0;
 
@@ -1177,26 +1220,33 @@ public:
 
 	/*! \fn virtual void SetParticleScale(float scale) = 0;
 	*  \brief See GetParticleScaleByIndex().
+	\param scale: uniform scale factor
 	*/
 	virtual void SetParticleScale(float scale) = 0;
 
 	/*! \fn virtual Point3* GetParticleScaleXYZByIndex(int index) = 0;
 	*  \brief See GetParticleScaleByIndex().
+	\param index: particle index in the particle group
 	*/
 	virtual Point3* GetParticleScaleXYZByIndex(int index) = 0;
 
 	/*! \fn virtual Point3* GetParticleScaleXYZByBornIndex(int id) = 0;
 	*  \brief See GetParticleScaleByIndex().
+	\param id: particle born index
 	*/
 	virtual Point3* GetParticleScaleXYZByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleScaleXYZByIndex(int index, Point3 scale) = 0;
 	*  \brief See GetParticleScaleByIndex().
+	\param index: particle index in the particle group
+	\param scale: scale factor for each local axis of the particle
 	*/
 	virtual void SetParticleScaleXYZByIndex(int index, Point3 scale) = 0;
 
 	/*! \fn virtual void SetParticleScaleXYZByBornIndex(int id, Point3 scale) = 0;
 	*  \brief See GetParticleScaleByIndex().
+	\param id: particle born index
+	\param scale: scale factor for each local axis of the particle
 	*/
 	virtual void SetParticleScaleXYZByBornIndex(int id, Point3 scale) = 0;
 
@@ -1207,30 +1257,34 @@ public:
 
 	/*! \fn virtual void SetParticleScaleXYZ(Point3 scale) = 0;
 	*  \brief See GetParticleScaleByIndex().
+	\param scale: scale factor for each local axis of the particle
 	*/
 	virtual void SetParticleScaleXYZ(Point3 scale) = 0;
 
 	/*! \fn virtual Matrix3* GetParticleTMByIndex(int index) = 0;
 	*  \brief Defines transformation matrix of the specified particle in the current state. Particle is specified by either its index 
 	in the particle container, or by its born index. If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param Matrix3 tm: transformation matrix of the particle
+	\param index: particle index in the particle group
 	*/
 	virtual Matrix3* GetParticleTMByIndex(int index) = 0;
 
 	/*! \fn virtual Matrix3* GetParticleTMByBornIndex(int id) = 0;
 	*  \brief See GetParticleTMByIndex().
+	\param id: particle born index
 	*/
 	virtual Matrix3* GetParticleTMByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleTMByIndex(int index, Matrix3 tm) = 0;
 	*  \brief See GetParticleTMByIndex().
+	\param index: particle index in the particle group
+	\param tm: transformation matrix of the particle
 	*/
 	virtual void SetParticleTMByIndex(int index, Matrix3 tm) = 0;
 
 	/*! \fn virtual void SetParticleTMByBornIndex(int id, Matrix3 tm) = 0;
 	*  \brief See GetParticleTMByIndex().
+	\param id: particle born index
+	\param tm: transformation matrix of the particle
 	*/
 	virtual void SetParticleTMByBornIndex(int id, Matrix3 tm) = 0;
 
@@ -1241,6 +1295,7 @@ public:
 
 	/*! \fn virtual void SetParticleTM(Matrix3 tm) = 0;
 	*  \brief See GetParticleTMByIndex().
+	\param tm: transformation matrix of the particle
 	*/
 	virtual void SetParticleTM(Matrix3 tm) = 0;
 
@@ -1248,24 +1303,27 @@ public:
 	*  \brief Defines selection status of the specified particle in the current state.
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param bool selected: selection status of the particle
+	\param index: particle index in the particle group
 	*/
 	virtual bool GetParticleSelectedByIndex(int index) = 0;
 
 	/*! \fn virtual bool GetParticleSelectedByBornIndex(int id) = 0;
 	*  \brief See GetParticleSelectedByIndex().
+	\param id: particle born index
 	*/
 	virtual bool GetParticleSelectedByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleSelectedByIndex(int index, bool selected) = 0;
 	*  \brief See GetParticleSelectedByIndex().
+	\param index: particle index in the particle group
+	\param selected: selection status of the particle
 	*/
 	virtual void SetParticleSelectedByIndex(int index, bool selected) = 0;
 
 	/*! \fn virtual void SetParticleSelectedByBornIndex(int id, bool selected) = 0;
 	*  \brief See GetParticleSelectedByIndex().
+	\param id: particle born index
+	\param selected: selection status of the particle
 	*/
 	virtual void SetParticleSelectedByBornIndex(int id, bool selected) = 0;
 
@@ -1276,6 +1334,7 @@ public:
 
 	/*! \fn virtual void SetParticleSelected(bool selected) = 0;
 	*  \brief See GetParticleSelectedByIndex().
+	\param selected: selection status of the particle
 	*/
 	virtual void SetParticleSelected(bool selected) = 0;
 
@@ -1284,24 +1343,27 @@ public:
 	*  \brief Defines shape of the specified particle in the current state.
 	Particle is specified by either its index in the particle container, or by its born index.
 	if no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param Mesh* shape: shape of the particle
+	\param index: particle index in the particle group
 	*/
 	virtual Mesh* GetParticleShapeByIndex(int index) = 0;
 
 	/*! \fn virtual Mesh* GetParticleShapeByBornIndex(int id) = 0;
 	*  \brief See GetParticleShapeByIndex().
+	\param id: particle born index
 	*/
 	virtual Mesh* GetParticleShapeByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleShapeByIndex(int index, Mesh* shape) = 0;
 	*  \brief See GetParticleShapeByIndex().
+	\param index: particle index in the particle group
+	\param shape: shape of the particle
 	*/
 	virtual void SetParticleShapeByIndex(int index, Mesh* shape) = 0;
 
 	/*! \fn virtual void SetParticleShapeByBornIndex(int id, Mesh* shape) = 0;
 	*  \brief See GetParticleShapeByIndex().
+	\param id: particle born index
+	\param shape: shape of the particle
 	*/
 	virtual void SetParticleShapeByBornIndex(int id, Mesh* shape) = 0;
 
@@ -1312,11 +1374,13 @@ public:
 
 	/*! \fn virtual void SetParticleShape(Mesh* shape) = 0;
 	*  \brief See GetParticleShapeByIndex().
+	\param  shape: shape of the particle
 	*/
 	virtual void SetParticleShape(Mesh* shape) = 0;
 
 	/*! \fn virtual void SetGlobalParticleShape(Mesh* shape) = 0;
 	*  \brief  Set the same shape for all particles. See GetParticleShapeByIndex().
+	\param shape: shape of the particle
 	*/
 	virtual void SetGlobalParticleShape(Mesh* shape) = 0;
 
@@ -1324,19 +1388,21 @@ public:
 	*  \brief Defines material index of the specified particle in the current state.
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param int mtlIndex: material index of the particle
+	\param index: particle index in the particle group
+	\param mtlIndex: material index of the particle
 	*/
 	virtual void SetParticleMtlIndexByIndex(int index, int mtlIndex) = 0;
 
 	/*! \fn virtual void SetParticleMtlIndexByBornIndex(int id, int mtlIndex) = 0;
 	*  \brief See SetParticleMtlIndexByIndex().
+	\param id: particle born index
+	\param mtlIndex: material index of the particle
 	*/
 	virtual void SetParticleMtlIndexByBornIndex(int id, int mtlIndex) = 0;
 
 	/*! \fn virtual void SetParticleMtlIndex(int mtlIndex) = 0;
 	*  \brief See SetParticleMtlIndexByIndex().
+	\param mtlIndex: material index of the particle
 	*/
 	virtual void SetParticleMtlIndex(int mtlIndex) = 0;
 
@@ -1345,20 +1411,24 @@ public:
 	All vertices of the particle are assigned the same map value.
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param int mapChannel: mapping channel; range from 0 to MAX_MESHMAPS-1
-	\param UVVert mapValue: mapping value of the particle
+	\param index: particle index in the particle group
+	\param mapChannel: mapping channel; range from 0 to MAX_MESHMAPS-1
+	\param mapValue: mapping value of the particle
 	*/
 	virtual void SetParticleMappingByIndex(int index, int mapChannel, UVVert mapValue) = 0;
 
 	/*! \fn virtual void SetParticleMappingByBornIndex(int id, int mapChannel, UVVert mapValue) = 0;
 	*  \brief See SetParticleMappingByIndex().
+	\param id: particle born index
+	\param mapChannel: mapping channel; range from 0 to MAX_MESHMAPS-1
+	\param mapValue: mapping value of the particle
 	*/
 	virtual void SetParticleMappingByBornIndex(int id, int mapChannel, UVVert mapValue) = 0;
 
 	/*! \fn virtual void SetParticleMapping(int mapChannel, UVVert mapValue) = 0;
 	*  \brief See SetParticleMappingByIndex().
+	\param mapChannel: mapping channel; range from 0 to MAX_MESHMAPS-1
+	\param mapValue: mapping value of the particle
 	*/
 	virtual void SetParticleMapping(int mapChannel, UVVert mapValue) = 0;
 
@@ -1367,24 +1437,27 @@ public:
 	The methods can be used to keep integer data with the particle, and to be used later.
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param int value: integer value of the particle
+	\param index: particle index in the particle group
 	*/
 	virtual int GetParticleIntByIndex(int index) = 0;
 
 	/*! \fn virtual int GetParticleIntByBornIndex(int id) = 0;
 	*  \brief See GetParticleIntByIndex().
+	\param id: particle born index
 	*/
 	virtual int GetParticleIntByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleIntByIndex(int index, int value) = 0;
 	*  \brief See GetParticleIntByIndex().
+	\param index: particle index in the particle group
+	\param value: integer value of the particle
 	*/
 	virtual void SetParticleIntByIndex(int index, int value) = 0;
 
 	/*! \fn virtual void SetParticleIntByBornIndex(int id, int value) = 0;
 	*  \brief See GetParticleIntByIndex().
+	\param id: particle born index
+	\param value: integer value of the particle
 	*/
 	virtual void SetParticleIntByBornIndex(int id, int value) = 0;
 
@@ -1395,6 +1468,7 @@ public:
 
 	/*! \fn virtual void SetParticleInt(int value) = 0;
 	*  \brief See GetParticleIntByIndex().
+	\param value: integer value of the particle
 	*/
 	virtual void SetParticleInt(int value) = 0;
 
@@ -1403,24 +1477,27 @@ public:
 	The methods can be used to keep float data with the particle, and to be used later.
 	Particle is specified by either its index in the particle container, or by its born index.
 	If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param float value: float value of the particle
+	\param index: particle index in the particle group
 	*/
 	virtual float GetParticleFloatByIndex(int index) = 0;
 
 	/*! \fn virtual float GetParticleFloatByBornIndex(int id) = 0;
 	*  \brief See GetParticleFloatByIndex().
+	\param id: particle born index
 	*/
 	virtual float GetParticleFloatByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleFloatByIndex(int index, float value) = 0;
 	*  \brief See GetParticleFloatByIndex().
+	\param index: particle index in the particle group
+	\param value: float value of the particle
 	*/
 	virtual void SetParticleFloatByIndex(int index, float value) = 0;
 
 	/*! \fn virtual void SetParticleFloatByBornIndex(int id, float value) = 0;
 	*  \brief See GetParticleFloatByIndex().
+	\param id: particle born index
+	\param value: float value of the particle
 	*/
 	virtual void SetParticleFloatByBornIndex(int id, float value) = 0;
 
@@ -1431,30 +1508,34 @@ public:
 
 	/*! \fn virtual void SetParticleFloat(float value) = 0;
 	*  \brief See GetParticleFloatByIndex().
+	\param value: float value of the particle
 	*/
 	virtual void SetParticleFloat(float value) = 0;
 
 	/*! \fn virtual Point3* GetParticleVectorByIndex(int index) = 0;
 	*  \brief Defines vector value of the specified particle. Can be used to keep vector data with the particle, and to be used later.
 	Particle is specified by either its index in the particle container, or by its born index. If no index is specified then the "current" index is used.
-	\param id: int, particle born index
 	\param index: int, particle index in the particle group
-	\param Point3: vector value of the particle
 	*/
 	virtual Point3* GetParticleVectorByIndex(int index) = 0;
 
 	/*! \fn virtual Point3* GetParticleVectorByBornIndex(int id) = 0;
 	*  \brief See GetParticleVectorByIndex().
+	\param id: int, particle born index
 	*/
 	virtual Point3* GetParticleVectorByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleVectorByIndex(int index, Point3 value) = 0;
 	*  \brief See GetParticleVectorByIndex().
+	\param index: int, particle index in the particle group
+	\param value: vector value of the particle
 	*/
 	virtual void SetParticleVectorByIndex(int index, Point3 value) = 0;
 
 	/*! \fn virtual void SetParticleVectorByBornIndex(int id, Point3 value) = 0;
 	*  \brief See GetParticleVectorByIndex().
+	\param id: int, particle born index
+	\param value: vector value of the particle
 	*/
 	virtual void SetParticleVectorByBornIndex(int id, Point3 value) = 0;
 
@@ -1465,30 +1546,34 @@ public:
 
 	/*! \fn virtual void SetParticleVector(Point3 value) = 0;
 	*  \brief See GetParticleVectorByIndex().
+	\param value: vector value of the particle
 	*/
 	virtual void SetParticleVector(Point3 value) = 0;
 
 	/*! \fn virtual Matrix3* GetParticleMatrixByIndex(int index) = 0;
 	*  \brief Defines matrix value of the specified particle. Can be used to keep matrix data with the particle, and to be used later.
 	Particle is specified by either its index in the particle container, or by its born index. If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param Matrix3 value: matrix value of the particle
+	\param index: particle index in the particle group
 	*/
 	virtual Matrix3* GetParticleMatrixByIndex(int index) = 0;
 
 	/*! \fn virtual Matrix3* GetParticleMatrixByBornIndex(int id) = 0;
 	*  \brief See GetParticleMatrixByIndex().
+	\param id: particle born index
 	*/
 	virtual Matrix3* GetParticleMatrixByBornIndex(int id) = 0;
 
 	/*! \fn virtual void SetParticleMatrixByIndex(int index, Matrix3 value) = 0;
 	*  \brief See GetParticleMatrixByIndex().
+	\param index: particle index in the particle group
+	\param value: matrix value of the particle
 	*/
 	virtual void SetParticleMatrixByIndex(int index, Matrix3 value) = 0;
 
 	/*! \fn virtual void SetParticleMatrixByBornIndex(int id, Matrix3 value) = 0;
 	*  \brief See GetParticleMatrixByIndex().
+	\param id: particle born index
+	\param value: matrix value of the particle
 	*/
 	virtual void SetParticleMatrixByBornIndex(int id, Matrix3 value) = 0;
 
@@ -1499,20 +1584,22 @@ public:
 
 	/*! \fn virtual void SetParticleMatrix(Matrix3 value) = 0;
 	*  \brief See GetParticleMatrixByIndex().
+	\param value: matrix value of the particle
 	*/
 	virtual void SetParticleMatrix(Matrix3 value) = 0;
 
 	/*! \fn virtual void SetParticleTestStatusByIndex(int index, bool testStatus) = 0;
 	*  \brief Defines test status (true or false) for particles while testing. Particle is specified by either its index in the particle container, 
 	or by its born index. If no index is specified then the "current" index is used.
-	\param int id: particle born index
-	\param int index: particle index in the particle group
-	\param bool testStatus: test status
+	\param index: particle index in the particle group
+	\param testStatus: test status
 	*/
 	virtual void SetParticleTestStatusByIndex(int index, bool testStatus) = 0;
 
 	/*! \fn virtual void SetParticleTestStatusByBornIndex(int id, bool testStatus) = 0;
 	*  \brief See SetParticleTestStatusByIndex()
+	\param id: particle born index
+	\param testStatus: test status
 	*/
 	virtual void SetParticleTestStatusByBornIndex(int id, bool testStatus) = 0;
 
@@ -1523,61 +1610,75 @@ public:
 
 	/*! \fn virtual void SetParticleTestStatus(bool testStatus) = 0;
 	*  \brief See SetParticleTestStatusByIndex().
+	\param testStatus: test status
 	*/
 	virtual void SetParticleTestStatus(bool testStatus) = 0;
 
 	/*! \fn virtual void SetGlobalTestStatus(bool testStatus) = 0;
 	*  \brief Set the same test status for all particles
+	\param testStatus: test status
 	*/
 	virtual void SetGlobalTestStatus(bool testStatus) = 0;
 
 	/*! \fn virtual void SetParticleTestTimeByIndex(int index, TimeValue testTime) = 0;
 	*  \brief Defines the time when a particle satisfies the test. Particle is specified by either its index in the particle container, 
 	or by its born index. If no index is specified then the "current" index is used.
-	\param id: int, particle born index
 	\param index: int, particle index in the particle group
 	\param testTime: TimeValue; time when a particle satisfies the test
-	\param testTimeDelta: float, if testTime parameter doesn't have enough precision then use the delta for fine tuning the test time
 	*/
 	virtual void SetParticleTestTimeByIndex(int index, TimeValue testTime) = 0;
 
 	/*! \fn virtual void SetParticleTestTimeByIndex(int index, TimeValue testTime, float testTimeDelta) = 0;
 	*  \brief See SetParticleTestTimeByIndex().
+	\param index: int, particle index in the particle group
+	\param testTime: TimeValue; time when a particle satisfies the test
+	\param testTimeDelta: float, if testTime parameter doesn't have enough precision then use the delta for fine tuning the test time
 	*/
 	virtual void SetParticleTestTimeByIndex(int index, TimeValue testTime, float testTimeDelta) = 0;
 
 	/*! \fn virtual void SetParticleTestTimeByBornIndex(int id, TimeValue testTime) = 0;
 	*  \brief See SetParticleTestTimeByIndex().
+	\param id: int, particle born index
+	\param testTime: TimeValue; time when a particle satisfies the test
 	*/
 	virtual void SetParticleTestTimeByBornIndex(int id, TimeValue testTime) = 0;
 
 	/*! \fn virtual void SetParticleTestTimeByBornIndex(int id, TimeValue testTime, float testTimeDelta) = 0;
 	*  \brief See SetParticleTestTimeByIndex().
+	\param id: int, particle born index
+	\param testTime: TimeValue; time when a particle satisfies the test
+	\param testTimeDelta: float, if testTime parameter doesn't have enough precision then use the delta for fine tuning the test time
 	*/
 	virtual void SetParticleTestTimeByBornIndex(int id, TimeValue testTime, float testTimeDelta) = 0;
 
-	/*! \fn
+	/*! \fn virtual TimeValue GetParticleTestTime() = 0;
 	*  \brief See SetParticleTestTimeByIndex().
 	*/
 	virtual TimeValue GetParticleTestTime() = 0;
 
-	/*! \fn
+	/*! \fn virtual void SetParticleTestTime(TimeValue testTime) = 0;
 	*  \brief See SetParticleTestTimeByIndex().
+	\param testTime: TimeValue; time when a particle satisfies the test
 	*/
 	virtual void SetParticleTestTime(TimeValue testTime) = 0;
 
 	/*! \fn virtual void SetParticleTestTime(TimeValue testTime, float testTimeDelta) = 0;
 	*  \brief See SetParticleTestTimeByIndex().
+	\param testTime: TimeValue; time when a particle satisfies the test
+	\param testTimeDelta: float, if testTime parameter doesn't have enough precision then use the delta for fine tuning the test time
 	*/
 	virtual void SetParticleTestTime(TimeValue testTime, float testTimeDelta) = 0;
 
 	/*! \fn virtual void SetGlobalTestTime(TimeValue testTime) = 0;
 	*  \brief set the same test status for all particles
+	\param testTime: TimeValue; time when a particle satisfies the test
 	*/
 	virtual void SetGlobalTestTime(TimeValue testTime) = 0;
 
 	/*! \fn virtual void SetGlobalTestTime(TimeValue testTime, float testTimeDelta) = 0;
 	*  \brief set the same test status for all particles
+	\param testTime: TimeValue; time when a particle satisfies the test
+	\param testTimeDelta: float, if testTime parameter doesn't have enough precision then use the delta for fine tuning the test time
 	*/
 	virtual void SetGlobalTestTime(TimeValue testTime, float testTimeDelta) = 0;
 
@@ -1585,6 +1686,7 @@ public:
 	*  \brief
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(MXSPARTICLECONTAINER_INTERFACE); }
+
+	// @}
 };
 
-#endif // _IMXSPARTICLECONTAINER_H_

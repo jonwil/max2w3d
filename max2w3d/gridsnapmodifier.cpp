@@ -76,23 +76,23 @@ public:
 	GridSnapModifierClass();
 
 	// From Animatable
-	void DeleteThis()																			{ delete this; }
-	void GetClassName(TSTR& s)																{ s = Get_String(IDS_GRIDSNAPMODIFIER); }  
-	virtual Class_ID ClassID()																{ return GRIDSNAPMOD_CLASSID; }		
-	void BeginEditParams( IObjParam  *ip, ULONG flags,Animatable *prev);
-	void EndEditParams( IObjParam *ip,ULONG flags,Animatable *next);
-	RefTargetHandle Clone(RemapDir& remap = NoRemap());
-	TCHAR *GetObjectName()																	{ return Get_String(IDS_GRIDSNAPMODIFIER);}
-	IOResult Load(ILoad *iload);
+	void DeleteThis() override { delete this; }
+	void GetClassName(MSTR& s, bool localized = true) const override { s = Get_String(IDS_GRIDSNAPMODIFIER); }
+	virtual Class_ID ClassID() override { return GRIDSNAPMOD_CLASSID; }
+	void BeginEditParams( IObjParam  *ip, ULONG flags,Animatable *prev) override;
+	void EndEditParams( IObjParam *ip,ULONG flags,Animatable *next) override;
+	RefTargetHandle Clone(RemapDir& remap) override;
+	const MCHAR *GetObjectName(bool localized = true) const override { return Get_String(IDS_GRIDSNAPMODIFIER);}
+	IOResult Load(ILoad *iload) override;
 
 	// Direct paramblock access
-	int	NumParamBlocks()																	{ return 1; }	
-	IParamBlock2* GetParamBlock(int i)													{ return pblock2; }
-	IParamBlock2* GetParamBlockByID(BlockID id)										{ return (pblock2->ID() == id) ? pblock2 : NULL; }
+	int	NumParamBlocks() override { return 1; }
+	IParamBlock2* GetParamBlock(int i) override { return pblock2; }
+	IParamBlock2* GetParamBlockByID(BlockID id) override { return (pblock2->ID() == id) ? pblock2 : NULL; }
 
 	// From simple mod
-	Deformer& GetDeformer(TimeValue t,ModContext &mc,Matrix3& mat,Matrix3& invmat);		
-	Interval GetValidity(TimeValue t);
+	Deformer& GetDeformer(TimeValue t,ModContext &mc,Matrix3& mat,Matrix3& invmat) override;
+	Interval GetValidity(TimeValue t) override;
 
 	//RefTargetHandle GetReference(int i)
 	//void SetReference(int i,RefTargetHandle rtar)
@@ -115,7 +115,7 @@ public:
 	
 	void		Set_Matrices(const Matrix3 & tm,const Matrix3 & invtm)	{ Transform = tm; InvTransform = invtm; }
 
-	virtual Point3 Map(int i,Point3 p)
+	virtual Point3 Map(int i,Point3 p) override
 	{
 		p = p*Transform;
 		p.x = floor(p.x / GridDimension) * GridDimension;
@@ -141,14 +141,15 @@ private:
 class GridSnapModifierClassDesc:public ClassDesc2 
 {
 public:
-	int 				IsPublic()											{ return 1; }
-	void *			Create(BOOL loading = FALSE)					{ return new GridSnapModifierClass; }
-	const TCHAR *	ClassName()											{ return _T("Grid Snap Modifier"); }
-	SClass_ID		SuperClassID()										{ return OSM_CLASS_ID; }
-	Class_ID			ClassID()											{ return GRIDSNAPMOD_CLASSID; }
-	const TCHAR* 	Category()											{ return _T("Westwood Modifiers");}
-	HINSTANCE		HInstance()											{ return AppInstance; }
-	const TCHAR *	InternalName()										{ return _T("Westwood GridSnap"); }
+	int 				IsPublic() override { return 1; }
+	void *			Create(BOOL loading = FALSE) override { return new GridSnapModifierClass; }
+	const TCHAR *	ClassName() override { return _T("Grid Snap Modifier"); }
+	const TCHAR *	NonLocalizedClassName() override { return _T("Grid Snap Modifier"); }
+	SClass_ID		SuperClassID() override { return OSM_CLASS_ID; }
+	Class_ID			ClassID() override { return GRIDSNAPMOD_CLASSID; }
+	const TCHAR* 	Category() override { return _T("Westwood Modifiers");}
+	HINSTANCE		HInstance() override { return AppInstance; }
+	const TCHAR *	InternalName() override { return _T("Westwood GridSnap"); }
 };
 
 static GridSnapModifierClassDesc _GridSnapModifierDesc;
@@ -185,9 +186,9 @@ static ParamBlockDesc2 _GridSnapParamBlockDesc
 		p_default,		0.001f,
 		p_range,			0.0001f, 10.0f,
 		p_ui,				TYPE_SPINNER, EDITTYPE_FLOAT, IDC_GRIDDIM_EDIT, IDC_GRIDDIM_SPIN, 0.0001f,
-		end,
+		p_end,
 
-	end
+	p_end
 );
 
 
@@ -224,7 +225,7 @@ RefTargetHandle GridSnapModifierClass::Clone(RemapDir& remap)
 {
 	GridSnapModifierClass * newmod = new GridSnapModifierClass();	
 	newmod->ReplaceReference(SIMPMOD_PBLOCKREF,pblock2->Clone(remap));
-	newmod->SimpleModClone(this);
+	newmod->SimpleMod2Clone(this, remap);
 	return(newmod);
 }
 
@@ -251,33 +252,4 @@ Interval GridSnapModifierClass::GetValidity(TimeValue t)
 	Interval valid = FOREVER;
 	pblock2->GetValue(GSM_PARAM_GRIDDIMENSION, t, f, valid);
 	return valid;
-}
-
-RefTargetHandle SimpleMod2::GetReference(int i)
-{
-	switch (i) {
-		case 0: return tmControl;
-		case 1: return posControl;
-		case 2: return pblock2;
-		default: return NULL;
-	}
-}
-
-void SimpleMod2::SetReference(int i,RefTargetHandle rtarg)
-{
-	switch (i) {
-		case 0: tmControl = (Control*)rtarg; break;
-		case 1: posControl = (Control*)rtarg; break;
-		case 2: pblock2 = (IParamBlock2*)rtarg; break;
-	}
-}
-
-Animatable * SimpleMod2::SubAnim(int i)
-{
-	switch (i) {
-		case 0: return posControl;
-		case 1: return tmControl;
-		case 2: return pblock2;		
-		default: return NULL;
-	}
 }

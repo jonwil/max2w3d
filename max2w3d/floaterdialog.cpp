@@ -58,13 +58,13 @@ BOOL CALLBACK _floater_dialog_proc(HWND hwnd,UINT message,WPARAM wParam,LPARAM l
 {
 	if (message == WM_INITDIALOG) {
 		FloaterDialogClass * floater = (FloaterDialogClass *)lParam;
-		::SetProp(hwnd,"FloaterDialogClass",(HANDLE)floater);
+		::SetProp(hwnd,L"FloaterDialogClass",(HANDLE)floater);
 	}
 
-	FloaterDialogClass * floater = (FloaterDialogClass *)::GetProp(hwnd,"FloaterDialogClass");
+	FloaterDialogClass * floater = (FloaterDialogClass *)::GetProp(hwnd,L"FloaterDialogClass");
 
 	if (message == WM_DESTROY) {
-		::RemoveProp(hwnd,"FloaterDialogClass");
+		::RemoveProp(hwnd,L"FloaterDialogClass");
 	}
 
 

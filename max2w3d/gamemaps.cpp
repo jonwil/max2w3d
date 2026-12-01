@@ -75,7 +75,7 @@ class GameMapsPostLoad : public PostLoadCallback
 public:
 	GameMapsClass *tm;
 	GameMapsPostLoad(GameMapsClass *b) {tm=b;}
-	void proc(ILoad *iload) { delete this; } 
+	void proc(ILoad *iload) override { delete this; } 
 };
 
 
@@ -86,15 +86,16 @@ public:
 *****************************************************************/
 static Class_ID _GameMapsClassID(0x36d23f7b, 0x79ce63e1);
 
-class GameMapsClassDesc : public ClassDesc 
+class GameMapsClassDesc : public ClassDesc
 {
 	public:
-	int 				IsPublic()			  		{ return 0; }
-	void *			Create(BOOL loading)		{ return new GameMapsClass(NULL); }
-	const TCHAR *	ClassName()					{ return _T("GameMaps"); }
-	SClass_ID		SuperClassID()				{ return REF_MAKER_CLASS_ID; }
-	Class_ID 		ClassID()			  		{ return _GameMapsClassID; }
-	const TCHAR* 	Category()					{ return _T(""); }
+	int 				IsPublic() override { return 0; }
+	void *			Create(BOOL loading) override { return new GameMapsClass(NULL); }
+	const TCHAR *	ClassName() override { return _T("GameMaps"); }
+	const TCHAR *	NonLocalizedClassName() override { return _T("GameMaps"); }
+	SClass_ID		SuperClassID() override { return REF_MAKER_CLASS_ID; }
+	Class_ID 		ClassID() override { return _GameMapsClassID; }
+	const TCHAR* 	Category() override { return _T(""); }
 };
 
 static GameMapsClassDesc _GameMapsCD;
@@ -151,10 +152,11 @@ BOOL GameMapsClass::AssignController(Animatable *control,int subAnim)
  *=============================================================================================*/
 RefResult GameMapsClass::NotifyRefChanged
 (
-	Interval				changeInt, 
+	const Interval&				changeInt, 
 	RefTargetHandle	hTarget,
 	PartID &				partID, 
-	RefMessage			message 		
+	RefMessage			message,
+	BOOL propagate
 ) 
 {
 	switch (message) {
@@ -162,7 +164,9 @@ RefResult GameMapsClass::NotifyRefChanged
 			GetParamDim *gpd = (GetParamDim*)partID;
 			break;
 		}
-		case REFMSG_GET_PARAM_NAME: {
+		case REFMSG_GET_PARAM_NAME_LOCALIZED:
+		case REFMSG_GET_PARAM_NAME_NONLOCALIZED:
+		{
 			GetParamName *gpn = (GetParamName*)partID;
 			return REF_STOP; 
 		}

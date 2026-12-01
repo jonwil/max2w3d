@@ -58,17 +58,17 @@
 
 #define NUM_SHADER_BLEND_PRESETS 8
 
-static char * _ShaderBlendSettingPresetNames[NUM_SHADER_BLEND_PRESETS + 1] = 
+static const wchar_t * _ShaderBlendSettingPresetNames[NUM_SHADER_BLEND_PRESETS + 1] = 
 {
-	"Opaque",
-	"Add",
-	"Multiply",
-	"Multiply and Add",
-	"Screen",
-	"Alpha Blend",
-	"Alpha Test",
-	"Alpha Test and Blend",
-	"------ Custom -----"
+	L"Opaque",
+	L"Add",
+	L"Multiply",
+	L"Multiply and Add",
+	L"Screen",
+	L"Alpha Blend",
+	L"Alpha Test",
+	L"Alpha Test and Blend",
+	L"------ Custom -----"
 };
 struct ShaderBlendSettingPreset
 {
@@ -151,7 +151,7 @@ GameMtlShaderDlg::~GameMtlShaderDlg()
  * HISTORY:                                                                                    *
  *   11/23/98   GTH : Created.                                                                 *
  *=============================================================================================*/
-BOOL GameMtlShaderDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam) 
+INT_PTR GameMtlShaderDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, LPARAM lparam) 
 { 
 	int cursel;
 	int i;
@@ -163,7 +163,7 @@ BOOL GameMtlShaderDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, L
 
 		case WM_INITDIALOG:
 			for(i = 0; i <= NUM_SHADER_BLEND_PRESETS; i++) {
-				SendDlgItemMessage(dlg_wnd,IDC_PRESET_COMBO,CB_ADDSTRING,0,(LONG)_ShaderBlendSettingPresetNames[i]);
+				SendDlgItemMessage(dlg_wnd,IDC_PRESET_COMBO,CB_ADDSTRING,0,(LPARAM)_ShaderBlendSettingPresetNames[i]);
 			}
 			SendDlgItemMessage(dlg_wnd,IDC_PRESET_COMBO,CB_SETCURSEL,0,0);
 			break;
@@ -266,31 +266,31 @@ BOOL GameMtlShaderDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, L
 				switch (idCtrl)
 				{
 					case IDC_PRESET_COMBO:
-						lpttt->lpszText = "Presets for common material types. Avoid Custom.";
+						lpttt->lpszText = (wchar_t *)L"Presets for common material types. Avoid Custom.";
 						break;
 					case IDC_SRCBLEND_COMBO:
-						lpttt->lpszText = "Controlled by Blend Mode Presets.";
+						lpttt->lpszText = (wchar_t*)L"Controlled by Blend Mode Presets.";
 						break;
 					case IDC_DESTBLEND_COMBO:
-						lpttt->lpszText = "Controlled by Blend Mode Presets.";
+						lpttt->lpszText = (wchar_t*)L"Controlled by Blend Mode Presets.";
 						break;
 					case IDC_DEPTHMASK_CHECK:
-						lpttt->lpszText = "Controlled by Blend Mode Presets.";
+						lpttt->lpszText = (wchar_t*)L"Controlled by Blend Mode Presets.";
 						break;
 					case IDC_ALPHATEST_CHECK:
-						lpttt->lpszText = "Controlled by Blend Mode Presets.";
+						lpttt->lpszText = (wchar_t*)L"Controlled by Blend Mode Presets.";
 						break;
 					case IDC_PRIGRADIENT_COMBO:
-						lpttt->lpszText = "Controls the Stage 0 (Primary) shader.";
+						lpttt->lpszText = (wchar_t*)L"Controls the Stage 0 (Primary) shader.";
 						break;
 					case IDC_DEPTHCOMPARE_COMBO:
-						lpttt->lpszText = "Overrides sorting in the 3d scene. Usually unused.";
+						lpttt->lpszText = (wchar_t*)L"Overrides sorting in the 3d scene. Usually unused.";
 						break;
 					case IDC_DETAILCOLOR_COMBO:
-						lpttt->lpszText = "Controls Stage 1 (Detail Texture) shader.";
+						lpttt->lpszText = (wchar_t*)L"Controls Stage 1 (Detail Texture) shader.";
 						break;
 					case IDC_DETAILALPHA_COMBO:
-						lpttt->lpszText = "Controls Stage 1 Alpha (Detail Texture) shader.";
+						lpttt->lpszText = (wchar_t*)L"Controls Stage 1 Alpha (Detail Texture) shader.";
 						break;
 				}
 			}
@@ -316,7 +316,7 @@ BOOL GameMtlShaderDlg::Dialog_Proc (HWND dlg_wnd, UINT message, WPARAM wparam, L
  *=============================================================================================*/
 void GameMtlShaderDlg::ReloadDialog(void)
 {
-	DebugPrint("GameMtlShaderDlg::ReloadDialog\n");
+	DebugPrint(L"GameMtlShaderDlg::ReloadDialog\n");
 	SendDlgItemMessage(m_hWnd, IDC_DESTBLEND_COMBO, CB_SETCURSEL, TheMtl->Get_Dest_Blend(PassIndex), 0 );
 	SendDlgItemMessage(m_hWnd, IDC_SRCBLEND_COMBO, CB_SETCURSEL, TheMtl->Get_Src_Blend(PassIndex), 0 );
 	SendDlgItemMessage(m_hWnd, IDC_PRIGRADIENT_COMBO, CB_SETCURSEL, TheMtl->Get_Pri_Gradient(PassIndex), 0 );

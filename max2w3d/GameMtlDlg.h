@@ -64,13 +64,13 @@ public:
 	~GameMtlDlg();
 
 	// From ParamDlg:
-	Class_ID				ClassID(void);
-	void					SetThing(ReferenceTarget *m);
-	ReferenceTarget*	GetThing(void) { return (ReferenceTarget*)TheMtl; }
-	void					DeleteThis() { delete this;  }	
-	void					SetTime(TimeValue t);
-	void					ReloadDialog(void);
-	void					ActivateDlg(BOOL onOff);
+	Class_ID				ClassID(void) override;
+	void					SetThing(ReferenceTarget *m) override;
+	ReferenceTarget*	GetThing(void) override { return (ReferenceTarget*)TheMtl; }
+	void					DeleteThis() override { delete this;  }
+	void					SetTime(TimeValue t) override;
+	void					ReloadDialog(void) override;
+	void					ActivateDlg(BOOL onOff) override;
 
 	void					Invalidate(void);
 	void					Update_Display(void)	{IParams->MtlChanged();}
@@ -83,9 +83,9 @@ public:
 protected:
 
 	void					Build_Dialog(HWND hParent = NULL);
-	BOOL					DisplacementMapProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
-	BOOL					SurfaceTypeProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
-	BOOL					PassCountProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
+	INT_PTR					DisplacementMapProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
+	INT_PTR					SurfaceTypeProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
+	INT_PTR					PassCountProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
 	void					Set_Pass_Count_Dialog(void);
 
 	enum { MAX_PASSES = 4 };
@@ -97,7 +97,6 @@ protected:
 	HWND					HwndPassCount;	// Rollup pass count panel
 	HWND					HwndSurfaceType;	// Rollup surface type panel
 	HWND					HwndDisplacementMap;
-	HPALETTE				HpalOld;
 
 	GameMtlPassDlg *	PassDialog[MAX_PASSES];	
 
@@ -112,9 +111,9 @@ protected:
 	////////////////////////////////////////////////////////////////////////
 	TimeValue			CurTime;
 	int					IsActive;
-	friend BOOL CALLBACK DisplacementMapDlgProc(HWND, UINT, WPARAM,LPARAM);
-	friend BOOL CALLBACK SurfaceTypePanelDlgProc(HWND, UINT, WPARAM,LPARAM);
-	friend BOOL CALLBACK PassCountPanelDlgProc(HWND, UINT, WPARAM,LPARAM);
+	friend INT_PTR CALLBACK DisplacementMapDlgProc(HWND, UINT, WPARAM,LPARAM);
+	friend INT_PTR CALLBACK SurfaceTypePanelDlgProc(HWND, UINT, WPARAM,LPARAM);
+	friend INT_PTR CALLBACK PassCountPanelDlgProc(HWND, UINT, WPARAM,LPARAM);
 	friend class GameMtl;
 };
 	GameMtl*				GetMtlFromSelection();

@@ -13,8 +13,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELSHAPE_H_
-#define _IPARTICLECHANNELSHAPE_H_
+#pragma once
 
 #include "IParticleChannelMesh.h"
 
@@ -27,4 +26,3 @@
 #define GetParticleChannelShapeWInterface(obj) ((IParticleChannelMeshW*)obj->GetInterface(PARTICLECHANNELSHAPEW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELSHAPE_H_

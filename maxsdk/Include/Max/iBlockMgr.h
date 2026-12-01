@@ -12,20 +12,20 @@
  *>	Copyright (c) 1998-2002, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IBLOCKMGR_H_
-#define _IBLOCKMGR_H_
+#pragma once
 
 #include "iFnPub.h"
 #include "maxtypes.h"
+#include "GetCOREInterface.h"
 
 // --- Forward declaration
 class IBlockRefComponent;
 class INode;
+class INodeTab;
 
 // --- Interface IDs
 #define BLOCK_MGR_INTERFACE Interface_ID(0x327d3c71, 0x542b7dac)
 
-//¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
 // class IBlockMgr
 //
 // This interface allows different parts of the system (max) and plugins
@@ -34,7 +34,6 @@ class INode;
 // Right now, it provides very limitted functionality, the plan being to
 // extend it in the future as we identify functionality that can be factored 
 // out from FileLink into this object.
-//________________________________________________________________________
 class IBlockMgr : public FPStaticInterface
 {
 	public:
@@ -79,4 +78,3 @@ class IBlockMgr : public FPStaticInterface
 
 
 
-#endif //_IBLOCKMGR_H_

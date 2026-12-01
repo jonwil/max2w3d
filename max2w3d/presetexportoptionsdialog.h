@@ -89,16 +89,16 @@ private:
 	//////////////////////////////////////////////////////////////////
 	//	Static methods
 	//////////////////////////////////////////////////////////////////
-	static BOOL CALLBACK	Real_Message_Proc (HWND wnd, UINT message, WPARAM wparam, LPARAM lparam);
-	static BOOL CALLBACK	Settings_Pane_Message_Proc (HWND wnd, UINT message, WPARAM wparam, LPARAM lparam);
+	static INT_PTR CALLBACK	Real_Message_Proc (HWND wnd, UINT message, WPARAM wparam, LPARAM lparam);
+	static INT_PTR CALLBACK	Settings_Pane_Message_Proc (HWND wnd, UINT message, WPARAM wparam, LPARAM lparam);
 	
 	//////////////////////////////////////////////////////////////////
 	//	Private methods
 	//////////////////////////////////////////////////////////////////
-	BOOL			Message_Proc (UINT message, WPARAM wparam, LPARAM lparam);
-	BOOL			Pane_Message_Proc (UINT message, WPARAM wparam, LPARAM lparam);
-	BOOL			Settings_Message_Proc (UINT message, WPARAM wparam, LPARAM lparam);
-	BOOL			On_Command (WPARAM wparam, LPARAM lparam);
+	INT_PTR			Message_Proc (UINT message, WPARAM wparam, LPARAM lparam);
+	INT_PTR			Pane_Message_Proc (UINT message, WPARAM wparam, LPARAM lparam);
+	INT_PTR			Settings_Message_Proc (UINT message, WPARAM wparam, LPARAM lparam);
+	INT_PTR			On_Command (WPARAM wparam, LPARAM lparam);
 	void			Show_Settings_Pane (int pane_id);
 	void			Create_Settings_Panes (void);
 	void			Destroy_Settings_Panes (void);

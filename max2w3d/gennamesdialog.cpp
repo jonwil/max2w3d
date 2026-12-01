@@ -157,10 +157,10 @@ bool GenNamesDialogClass::Ok_To_Exit(void)
 
 		// just check that the user entered a name
 		char buf[W3D_NAME_LEN];
-		GetWindowText(GetDlgItem(Hwnd,IDC_BASE_NAME_EDIT),buf,sizeof(buf));
+		GetWindowTextA(GetDlgItem(Hwnd,IDC_BASE_NAME_EDIT),buf,sizeof(buf));
 		
 		if (strlen(buf) == 0) {
-			MessageBox(Hwnd,"Please enter a root name to use.\n","Error",MB_OK);
+			MessageBoxA(Hwnd,"Please enter a root name to use.\n","Error",MB_OK);
 			return false;
 		} else {
 			return true;
@@ -251,8 +251,8 @@ bool GenNamesDialogClass::Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARA
 			SendDlgItemMessage(Hwnd,IDC_SUFFIX_EDIT,EM_LIMITTEXT,MAX_SUFFIX_LEN,0);
 
 			// set initial name to root of the filename
-			char buf[_MAX_FNAME];
-			_splitpath(MaxInterface->GetCurFileName(),NULL,NULL,buf,NULL);
+			wchar_t buf[_MAX_FNAME];
+			_wsplitpath(MaxInterface->GetCurFileName(),NULL,NULL,buf,NULL);
 			buf[MAX_ROOT_NAME_LEN+1] = 0;
 			SetWindowText(GetDlgItem(Hwnd,IDC_BASE_NAME_EDIT),buf);
 
@@ -287,9 +287,9 @@ bool GenNamesDialogClass::Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARA
 						
 						// naming options
 						Options->NameIndex = NameIndexSpin->GetIVal();
-						GetWindowText(GetDlgItem(Hwnd,IDC_BASE_NAME_EDIT),Options->RootName,sizeof(Options->RootName));
-						GetWindowText(GetDlgItem(Hwnd,IDC_PREFIX_EDIT),Options->PrefixName,sizeof(Options->PrefixName));
-						GetWindowText(GetDlgItem(Hwnd,IDC_SUFFIX_EDIT),Options->SuffixName,sizeof(Options->SuffixName));
+						GetWindowTextA(GetDlgItem(Hwnd,IDC_BASE_NAME_EDIT),Options->RootName,sizeof(Options->RootName));
+						GetWindowTextA(GetDlgItem(Hwnd,IDC_PREFIX_EDIT),Options->PrefixName,sizeof(Options->PrefixName));
+						GetWindowTextA(GetDlgItem(Hwnd,IDC_SUFFIX_EDIT),Options->SuffixName,sizeof(Options->SuffixName));
 						
 						// collision options
 						Options->PhysicalCollision = (IsDlgButtonChecked(Hwnd,IDC_COLLISION_PHYSICAL) == BST_CHECKED);

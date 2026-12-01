@@ -11,18 +11,16 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _PFEXPORT_H_
-#define _PFEXPORT_H_
+#pragma once
 
 
 
-#ifndef PF_EXPORTS
-#define PFExport	__declspec( dllimport )
-#else
+#ifdef PF_EXPORTS
 #define PFExport	__declspec( dllexport )
+#else
+#define PFExport	__declspec( dllimport )
 #endif
 
 
 
-#endif // _PFEXPORT_H_
 

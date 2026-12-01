@@ -45,7 +45,7 @@
 #include <shlobj.h>	// SHBrowseForFolder
 
 
-static BOOL CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+static INT_PTR CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -68,7 +68,7 @@ ExportAllDlg::ExportAllDlg (Interface *max_interface)
 int ExportAllDlg::DoModal (void)
 {
 	// Put up the dialog box.
-	BOOL result = DialogBoxParam(AppInstance, MAKEINTRESOURCE(IDD_EXPORT_ALL),
+	INT_PTR result = DialogBoxParam(AppInstance, MAKEINTRESOURCE(IDD_EXPORT_ALL),
 							m_MaxInterface->GetMAXHWnd(), (DLGPROC)_thunk_dialog_proc,
 							(LPARAM)this);
 
@@ -79,7 +79,7 @@ int ExportAllDlg::DoModal (void)
 /////////////////////////////////////////////////////////////////////////////
 // ExportAllDlg DialogProc
 
-BOOL CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	static ExportAllDlg *dialog = NULL;
 
@@ -95,7 +95,7 @@ BOOL CALLBACK _thunk_dialog_proc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lP
 		return 0;
 }
 
-BOOL CALLBACK ExportAllDlg::DialogProc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK ExportAllDlg::DialogProc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	int code = HIWORD(wParam);
 
@@ -162,13 +162,13 @@ void ExportAllDlg::OnInitDialog (void)
 	// Set the default directory.
 	HWND edit = GetDlgItem(m_hWnd, IDC_DIRECTORY);
 	assert(edit != NULL);
-	SetWindowText(edit, m_Directory);
+	SetWindowTextA(edit, m_Directory);
 }
 
 void ExportAllDlg::OnBrowse() 
 {
 	char			folder_name[MAX_PATH];
-	BROWSEINFO	bi;
+	BROWSEINFOA	bi;
 	ZeroMemory(&bi, sizeof(bi));
 	bi.hwndOwner = m_hWnd;
 	bi.pszDisplayName = folder_name;
@@ -176,18 +176,18 @@ void ExportAllDlg::OnBrowse()
 	bi.ulFlags = BIF_RETURNONLYFSDIRS;
 
 	// Browse for a folder.
-	LPITEMIDLIST il = SHBrowseForFolder(&bi);
+	LPITEMIDLIST il = SHBrowseForFolderA(&bi);
 	if (il)
 	{
 		// Get the path of the folder.
-		if (SHGetPathFromIDList(il, folder_name))
+		if (SHGetPathFromIDListA(il, folder_name))
 		{
 			HWND edit = GetDlgItem(m_hWnd, IDC_DIRECTORY);
 			assert(edit != NULL);
-			SetWindowText(edit, folder_name);
+			SetWindowTextA(edit, folder_name);
 		}
 		else
-			MessageBox(m_hWnd, "Error getting pathname with SHGetPathFromIDList()",
+			MessageBoxA(m_hWnd, "Error getting pathname with SHGetPathFromIDList()",
 				"Error", MB_OK | MB_ICONSTOP);
 	}
 }
@@ -199,10 +199,10 @@ BOOL ExportAllDlg::OnOK (void)
 	char	dir[_MAX_PATH];
 	HWND	edit = GetDlgItem(m_hWnd, IDC_DIRECTORY);
 	assert(edit != NULL);
-	if (GetWindowText(edit, dir, sizeof(dir)) == 0)
+	if (GetWindowTextA(edit, dir, sizeof(dir)) == 0)
 	{
 		// The edit box is empty, that's not a valid choice.
-		MessageBox(m_hWnd, "You must choose a directory to export",
+		MessageBoxA(m_hWnd, "You must choose a directory to export",
 			"Invalid Directory", MB_OK);
 		SetFocus(edit);
 		return FALSE;

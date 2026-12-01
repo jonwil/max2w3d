@@ -6,15 +6,16 @@
 //	Created 9/15/2001	Claude Robillard
 //
 
-#ifndef	MAX_SSE_H
-#define MAX_SSE_H
+#pragma once
+#include "maxheap.h"
+#include <WTypes.h>
 
 //////////////////////////////////////////////////////////////
 //
 //		IRendSSEControl compatibility interface
 //
 //
-class IRenderSSEControl
+class IRenderSSEControl: public MaxHeapOperators
 {
 public:
 	// this interface's ID
@@ -26,4 +27,3 @@ public:
 
 
 
-#endif

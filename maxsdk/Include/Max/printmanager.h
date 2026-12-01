@@ -8,7 +8,12 @@
 // ****************************************************************************
 #pragma once
 
-class PrintManager
+#include "coreexp.h"
+#include <WTypes.h>
+#include "strbasic.h"
+#include "MaxHeap.h"
+
+class PrintManager : public MaxHeapOperators
 {
 private:
     static PrintManager* m_instance;    // Singleton instance
@@ -19,8 +24,8 @@ private:
 	PRINTDLG             m_pinfo;       // Printer info from PrintDlg
     PAGESETUPDLG         m_pgsetup;     // Page Setup info from PageSetupDlg
     DEVMODE              m_devmode;     // Device mode structure
-    TCHAR                m_driver[128]; // Printer driver name
-    TCHAR                m_device[33];  // Printer device name
+    MCHAR                m_driver[128]; // Printer driver name
+    MCHAR                m_device[33];  // Printer device name
     bool                 m_use_pgsetup; // User has chosen page setup
 
     PrintManager();
@@ -30,7 +35,12 @@ private:
 	bool SetupPrintDefault(void);
 
 public:
-	typedef enum { k_UseDefault, k_PromptUser, k_UseExisting } PrinterChoice;
+	enum PrinterChoice
+	{
+		k_UseDefault,
+		k_PromptUser,
+		k_UseExisting
+	};
 
     ~PrintManager();
 

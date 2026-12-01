@@ -12,15 +12,32 @@
  *>	Copyright (c) 2002 All Rights Reserved.
  **********************************************************************/
 
-#ifndef __BIPEDAPI__
-#define __BIPEDAPI__
+#pragma once
 
 #include "BipExp.h"
+#include "../maxheap.h"
+#include "../strbasic.h"
+#include "../tab.h"
+#include <Geom/matrix3.h>
+#include "../interval.h"
+#include "../control.h"
+#include "../istdplug.h"
+
+// forward declarations
+class IBipDriver;
+class IMoFlow;
+class IMixer;
+class MocapManager;
+class MixerManager;
+class MultFprintParams;
+class Point3;
+class INode;
+
 
 // Interfaces -work similarly to the biped export interface
-#define I_BIPMASTER		0x9165
+#define I_BIPDRIVER		0x9165
 #define I_BIPFOOTSTEP	0x9166
-#define GetBipMasterInterface(anim) ((IBipMaster*)(anim)->GetInterface(I_BIPMASTER))
+#define GetBipDriverInterface(anim) ((IBipDriver*)(anim)->GetInterface(I_BIPDRIVER))
 #define GetBipFSInterface(anim) ((IBipFootStep*)(anim)->GetInterface(I_BIPFOOTSTEP))
 
 // Biped modes
@@ -36,9 +53,6 @@
 #define BMODE_INPLACE_Y		(1<<9)
 #define BMODE_MIXER			(1<<10)
 #define BMODE_MOVEALL		(1<<11)
-#define BMODE_ALL			(BMODE_FIGURE|BMODE_FOOTSTEP|BMODE_MOTIONFLOW| \
-							 BMODE_BUFFER|BMODE_BENDLINKS|BMODE_RUBBERBAND| \
-							 BMODE_SCALESTRIDE|BMODE_INPLACE|BMODE_MIXER|BMODE_MOVEALL)
 
 // Display settings
 #define BDISP_BONES			(1<<0)
@@ -65,20 +79,16 @@
 
 #define NUMPIVOTS	27 // Max number of pivot points that can exiss for an object
 
-class IBipMaster;
-class IMoFlow;
-class IMixer;
-class MocapManager;
-class MixerManager;
-class MultFprintParams;
+
 
 // Create a new biped with the given options
-BIPExport IBipMaster* CreateNewBiped(float height, float angle, const Point3& wpos, 
+BIPExport IBipDriver* CreateNewBiped(float height, float angle, const Point3& wpos,
 				BOOL arms=TRUE, BOOL triPelvis=TRUE, int nnecklinks=1, int nspinelinks=4, 
 				int nleglinks=3, int ntaillinks=0, int npony1links=0, int npony2links=0,   
 				int numfingers=5, int nfinglinks=3, int numtoes=5, int ntoelinks=3, float ankleAttach=0.2,
 				BOOL prop1exists = FALSE,BOOL prop2exists = FALSE, BOOL prop3exists = FALSE,
-				int forearmTwistLinks = 0);
+				int forearmTwistLinks = 0, int upperarmTwistLinks = 0, int thighTwistLinks = 0,
+				int calfTwistLinks = 0, int horseTwistLinks = 0);
 
 // The ticks per frame used by the biped (Currently same as GetTicksPerFrame()).
 BIPExport int BipGetTicksPerFrame();
@@ -97,23 +107,31 @@ extern BIPExport MocapManager TheMocapManager;
 // Global object that contains the Mixer Interface 
 extern BIPExport MixerManager TheMixerManager;
 
-//structs for loading and saving subanim controllers in .bip files. post cs4.2 change
-//Note that the type is pos = 0, rot = 1, scale = 2
-struct SaveSubAnimInfo
+//! \brief Structure specifying which controllers to save in a BIP file
+struct SaveSubAnimInfo: public MaxHeapOperators
 {
+	//! \brief The node whose controller will be saved  
 	INode *node;
+	//! \brief The type of controller to save: position = 0, rotation = 1, scale = 2
 	int type;
 };
-struct LoadSubAnimInfo
+
+//! \brief Structure specifying which controllers to load from a BIP file
+struct LoadSubAnimInfo: public MaxHeapOperators
 {
-	TCHAR name[256];
+	//! \brief The name of the node whose controller will be loaded
+	static const size_t nameLength = 256;
+	MCHAR name[nameLength];
+	//! \brief The type of controller to load: position = 0, rotation = 1, scale = 2
 	int type;
 };
 
 
-// Interface into the biped master controller
-class IBipMaster {
+// Interface into the biped driver controller
+class IBipDriver : public MaxHeapOperators
+{
 	public:
+		virtual ~IBipDriver() {;}
 		// Track selection, only work when the UI is showing up in command panel. The #defines are in tracks.h
 		virtual void	SetTrackSelection(int track)=0;
 		virtual int		GetTrackSelection()=0;
@@ -122,20 +140,20 @@ class IBipMaster {
 		//These functions pop-up the dialog for file selection.
 		virtual void SaveBipFileDlg() = 0;
 		virtual void LoadBipFileDlg() = 0;
-		virtual int		SaveFigfile		(TCHAR *fname)=0;
-        virtual int		SaveStpfile		(TCHAR *fname)=0;
+		virtual int		SaveFigfile		(const MCHAR *fname)=0;
+        virtual int		SaveStpfile		(const MCHAR *fname)=0;
 		//These functions don't pop-up a dialog for I/O
-		virtual int SaveBipfile(TCHAR *fname, BOOL SaveListCntrls,BOOL SaveMaxObjects,Tab<SaveSubAnimInfo> *selectedControlers =NULL,
+		virtual int 	SaveBipfile(const MCHAR *fname, BOOL SaveListCntrls,BOOL SaveMaxObjects,Tab<SaveSubAnimInfo> *selectedControlers =NULL,
 			Tab<INode *> *selectedNodes = NULL) = 0;
-        virtual int SaveBipfileSegment(TCHAR *filenamebuf,int StartSeg,int EndSeg,int SegKeyPerFrame,
+        virtual int 	SaveBipfileSegment(const MCHAR *filenamebuf,int StartSeg,int EndSeg,int SegKeyPerFrame,
 			BOOL SaveListCntrls, BOOL SaveMaxObjects,Tab<SaveSubAnimInfo> *selectedControlers =NULL,
 			Tab<INode *> *selectedNodes = NULL) = 0;
-		virtual int		LoadFigfile		(TCHAR *fname, BOOL redraw = false, BOOL msgs = false)=0; 
-        virtual int		LoadBipStpfile(TCHAR *fname, BOOL redraw, BOOL msgs, BOOL MatchFile = false, BOOL ZeroHgt = false, BOOL loadMaxObjects = false,
+		virtual int		LoadFigfile		(const MCHAR *fname, BOOL redraw = false, BOOL msgs = false)=0; 
+        virtual int		LoadBipStpfile(const MCHAR *fname, BOOL redraw, BOOL msgs, BOOL MatchFile = false, BOOL ZeroHgt = false, BOOL loadMaxObjects = false,
 							  BOOL promptForDuplicates = false, BOOL retargetHeight = false, BOOL retargetLimbSizes = false, 
-							  BOOL scaleIKObjectSize = false, BOOL loadSubAnimControllers = false,Tab<TCHAR *> *selectedNodes = NULL,
-							  Tab<LoadSubAnimInfo> *selectedControllers = NULL) =0;
-        virtual int		LoadMocapfile	(TCHAR *fname, BOOL redraw = false, BOOL msgs = false, BOOL prompt = false)=0;
+							  BOOL scaleIKObjectSize = false, BOOL loadSubAnimControllers = false,Tab<const MCHAR *> *selectedNodes = NULL,
+							  Tab<LoadSubAnimInfo> *selectedControllers = NULL, BOOL extraBonesNameMatch = false) =0;
+        virtual int		LoadMocapfile	(const MCHAR *fname, BOOL redraw = false, BOOL msgs = false, BOOL prompt = false)=0;
 
 		// General+Modes 
 		virtual BOOL	IsCreating()=0;  //will return TRUE if creating
@@ -160,8 +178,8 @@ class IBipMaster {
 		virtual	void	SetDynamicsType(int dyn)=0;
 		virtual	float	GetGravAccel()=0;
 		virtual void	SetGravAccel(float grav)=0;
-		virtual TCHAR*	GetRootName()=0;
-		virtual void	SetRootName(TCHAR *rootname, bool incAll=true)=0;
+		virtual const MCHAR*	GetRootName()=0;
+		virtual void	SetRootName(const MCHAR *rootname, bool incAll=true)=0;
 		virtual BOOL	GetAdaptLocks(int id)=0;
 		virtual void	SetAdaptLocks(int id, BOOL onOff)=0;
 		virtual BOOL	GetSeparateTracks(int id)=0;		
@@ -201,8 +219,8 @@ class IBipMaster {
 		virtual BOOL	GetTalentFigMode()=0;
 		virtual void	SetTalentFigMode(BOOL onOff)=0;
 		virtual void	AdjustTalentPose()=0;
-		virtual void	SaveTalentFigFile(TCHAR *fname)=0;
-		virtual void	SaveTalentPoseFile(TCHAR *fname)=0;
+		virtual void	SaveTalentFigFile(const MCHAR *fname)=0;
+		virtual void	SaveTalentPoseFile(const MCHAR *fname)=0;
 
 		// footstep creation/operations
 		virtual BOOL	GetFSAppendState()=0;
@@ -225,7 +243,7 @@ class IBipMaster {
 		// motion flow interface
 		virtual	IMoFlow* GetMoFlow()=0;
         virtual void	UnifyMotion()=0;
-		virtual TCHAR*  GetClipAtTime(TimeValue t)=0; //returns the current clip
+		virtual const MCHAR*  GetClipAtTime(TimeValue t)=0; //returns the current clip
 
 		// mixer  interface
 		virtual	IMixer* GetMixer()=0;
@@ -284,13 +302,13 @@ class IBipMaster {
 
 		// Layers.
 		virtual int		NumLayers()=0;
-		virtual void	CreateLayer(int index, TCHAR* name)=0;
+		virtual void	CreateLayer(int index, const MCHAR* name)=0;
 		virtual void	DeleteLayer(int index)=0;
 		virtual bool	CollapseAtLayer(int index)=0; //only works if all layers under this layer are active, returns true if successul 		
 		virtual bool	GetLayerActive(int index)=0;
 		virtual void	SetLayerActive(int index, bool onOff)=0;
-		virtual TCHAR*	GetLayerName(int index)=0;
-		virtual void	SetLayerName(int index, TCHAR* name)=0;
+		virtual const MCHAR*	GetLayerName(int index)=0;
+		virtual void	SetLayerName(int index, const MCHAR* name)=0;
 		virtual int		GetCurrentLayer()=0;
 		virtual void	SetCurrentLayer(int index)=0;
 		virtual void	UpdateLayers()=0; // need to call this after changes made to layers 
@@ -305,12 +323,12 @@ class IBipMaster {
 
         // preferred clips for use with biped crowd.  
         virtual void	ClearPreferredClips()=0;
-        virtual bool	AddPreferredClip(TCHAR *clipname, int prob = 100)=0;
-        virtual bool	DeletePreferredClip(TCHAR *clipname)=0;
-        virtual int 	IsPreferredClip(TCHAR *clipname)=0;
-        virtual TCHAR*	GetCurrentClip()=0;
+        virtual bool	AddPreferredClip(const MCHAR *clipname, int prob = 100)=0;
+        virtual bool	DeletePreferredClip(const MCHAR *clipname)=0;
+        virtual int 	IsPreferredClip(const MCHAR *clipname)=0;
+        virtual const MCHAR*	GetCurrentClip()=0;
 		virtual int		NumPreferredClips()=0;
-		virtual TCHAR*	GetPreferredClip(int i)=0;
+		virtual const MCHAR*	GetPreferredClip(int i)=0;
 		virtual int 	GetPreferredClipProbability(int i)=0;
 
 		//Biped Subanims
@@ -355,22 +373,22 @@ class IBipMaster {
 		virtual void CollapsePosSubAnims(BOOL perFrame,BOOL keep,INode *node) = 0;
 
 		//Copy/Paste exposure
-		virtual char * CopyPosture(int copyType,BOOL copyHor,BOOL copyVer,BOOL copyTurn) = 0;
-        virtual BOOL PastePosture(int copyType,int opposite,char *name) = 0;
+		virtual const MCHAR * CopyPosture(int copyType,BOOL copyHor,BOOL copyVer,BOOL copyTurn) = 0;
+        virtual BOOL PastePosture(int copyType,int opposite, const MCHAR *name) = 0;
 		virtual void DeleteAllCopies(int copyType, BOOL holdIt = true) = 0;
-		virtual int NumCopies(int copyType) = 0;
-		virtual void DeleteCopy(int copyType,char *name) = 0;
-		virtual TCHAR *GetCopyName(int copyType,int which) = 0;
-		virtual void SetCopyName(int copyType,int oldIndex, char *newName) = 0;
-		virtual BOOL SaveCopyPasteFile(char *fname) = 0;
-		virtual	BOOL LoadCopyPasteFile(char *fname) = 0;
-
-	};
+		virtual	int NumCopies(int copyType) = 0;
+		virtual	void DeleteCopy(int copyType, const MCHAR *name) = 0;
+		virtual	const MCHAR *GetCopyName(int copyType,int index) = 0;
+		virtual	void SetCopyName(int copyType,int index, const MCHAR * newName) = 0;
+		virtual BOOL SaveCopyPasteFile(const MCHAR *fname) = 0;
+		virtual	BOOL LoadCopyPasteFile(const MCHAR *fname) = 0;
+};
 
 //Interface to the biped footstep
-class IBipFootStep
+class IBipFootStep: public MaxHeapOperators
 {
 	public:
+		virtual ~IBipFootStep() {;}
 		virtual void	SetFreeFormMode(BOOL mode)=0;
 		virtual BOOL	GetFreeFormMode()=0;
 		virtual	void	SetDispNumType(int type)=0;
@@ -380,7 +398,7 @@ class IBipFootStep
 		virtual	void	SetDispNoSupport(BOOL onOff)=0;
 		virtual	BOOL	GetDispNoSupport()=0;
 		virtual	void	UpdateEditTrackUI()=0;
-		virtual	void	UpdateFootSteps(TimeValue t){}
+		virtual	void	UpdateFootSteps(TimeValue t){ UNUSED_PARAM(t); }
 };
 
 // defines for mocap key reduction settings
@@ -409,16 +427,16 @@ class IBipFootStep
 #define AUTO_ALIGN  2
 
 //The mocap manager class.
-class MocapManager {
+class MocapManager: public MaxHeapOperators {
 	public:
 		// import dialog properties	
-		BIPExport TCHAR* GetTalentFigStrucFile();
-		BIPExport void	SetTalentFigStrucFile(const TCHAR *fname);
+		BIPExport const MCHAR* GetTalentFigStrucFile();
+		BIPExport void	SetTalentFigStrucFile(const MCHAR *fname);
 		BIPExport BOOL	GetUseTalentFigStrucFile() const;
 		BIPExport void	SetUseTalentFigStrucFile(BOOL onOff);
 
-		BIPExport TCHAR* GetTalentPoseAdjFile() const;
-		BIPExport void	SetTalentPoseAdjFile(const TCHAR *fname);
+		BIPExport const MCHAR* GetTalentPoseAdjFile() const;
+		BIPExport void	SetTalentPoseAdjFile(const MCHAR *fname);
 		BIPExport BOOL	GetUseTalentPoseAdjFile() const;
 		BIPExport void	SetUseTalentPoseAdjFile(BOOL onOff);
 
@@ -475,21 +493,21 @@ class MocapManager {
 		BIPExport int	GetLimbOrientation(int limb) const;
 		BIPExport void	SetLimbOrientation(int limb, int val);
 
-		BIPExport int	LoadMocapParameters(const TCHAR *fname);
-		BIPExport int	SaveMocapParameters(const TCHAR *fname);
+		BIPExport int	LoadMocapParameters(const MCHAR *fname);
+		BIPExport int	SaveMocapParameters(const MCHAR *fname);
 
 		// marker name dialog
-		BIPExport TCHAR* GetMarkerNameFile() const;
-		BIPExport bool	LoadMarkerNameFile(const TCHAR *fname);
+		BIPExport const MCHAR* GetMarkerNameFile() const;
+		BIPExport bool	LoadMarkerNameFile(const MCHAR *fname);
 		BIPExport BOOL	GetUseMarkerNameFile() const;
 		BIPExport void	SetUseMarkerNameFile(BOOL onOff);
 		
-		BIPExport TCHAR* GetJointNameFile() const;
-		BIPExport bool	LoadJointNameFile(const TCHAR *fname);
+		BIPExport const MCHAR* GetJointNameFile() const;
+		BIPExport bool	LoadJointNameFile(const MCHAR *fname);
 		BIPExport BOOL	GetUseJointNameFile() const;
 		BIPExport void	SetUseJointNameFile(BOOL onOff);
 
-		BIPExport int	BatchConvert(TCHAR* inDir, TCHAR* outDir, TCHAR* ext);
+		BIPExport int	BatchConvert(const MCHAR* inDir, const MCHAR* outDir, const MCHAR* ext);
 
 		BIPExport BOOL	GetDispKnownMarkers() const; 
 		BIPExport void	SetDispKnownMarkers(BOOL onOff);
@@ -502,7 +520,7 @@ class MocapManager {
 };
 
 //The mixer manager class.
-class MixerManager {
+class MixerManager: public MaxHeapOperators {
 	public:
 		BIPExport BOOL   GetSnapFrames();
 		BIPExport void   SetSnapFrames(BOOL onOff);
@@ -533,10 +551,11 @@ class MixerManager {
 		BIPExport void   SetAnimationRange();
 		BIPExport void   ZoomExtents();
 		BIPExport void   UpdateDisplay();
-		BIPExport void   AddBipedToMixerDisplay(IBipMaster *mc);
-		BIPExport void   RemoveBipedFromMixerDisplay(IBipMaster *mc);
+		BIPExport void   AddBipedToMixerDisplay(IBipDriver *mc);
+		BIPExport void   RemoveBipedFromMixerDisplay(IBipDriver *mc);
 		BIPExport void   ShowMixer();
 		BIPExport void   HideMixer();
+		BIPExport void	 ToggleMixer();
 };
 
 
@@ -620,7 +639,7 @@ class IBipedFSKey : public IKey {
 
 
 // Multiple footstep params. One will be created to store each gait's paramters (walk, run, jump)
-class MultFprintParams  {
+class MultFprintParams: public MaxHeapOperators  {
     public:
     int numnewfprints;
     float aswid;
@@ -649,4 +668,3 @@ BIPExport int	GetFSAddSide();
 BIPExport void	SetFSAddSide(int side);
 
 
-#endif // __BIPEDAPI__

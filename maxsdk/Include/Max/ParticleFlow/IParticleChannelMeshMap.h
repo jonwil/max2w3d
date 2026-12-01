@@ -12,13 +12,10 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELMESHMAP_H_
-#define _IPARTICLECHANNELMESHMAP_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
-
+#include "../ifnpub.h"
 #include "IParticleChannelMap.h"
 
 // standard particle channel "Mesh Map"
@@ -52,19 +49,19 @@ public:
     */
 
       /*! \fn virtual int GetNumMaps() const = 0;
-      *  \brief returns the number of mapping channels in use.
+      *  \brief Returns the number of mapping channels in use.
       */
 	virtual int GetNumMaps() const = 0;
 
       /*! \fn virtual bool MapSupport(int mp) const = 0;
-      *  \brief returns true if the specified mapping channel is supported; otherwise false
-	\param int mp: specifies the channel.  See List of Mapping Channel Index Values.
+      *  \brief Returns true if the specified mapping channel is supported; otherwise false.
+	\param mp Specifies the channel.  See List of Mapping Channel Index Values.
       */
 	virtual bool MapSupport(int mp) const = 0;
 
       /*! \fn virtual IParticleChannelMapR* GetMapReadChannel(int mp) = 0;
-      *  \brief returns an interface if the specified mapping channel is supported; otherwise NULL
-	\param int mp: specifies the channel.  See List of Mapping Channel Index Values.
+      *  \brief Returns an interface if the specified mapping channel is supported; otherwise NULL.
+	  *  \param mp Specifies the channel.  See List of Mapping Channel Index Values.
       */
 	virtual IParticleChannelMapR* GetMapReadChannel(int mp) = 0;
 
@@ -72,6 +69,7 @@ public:
       *  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELMESHMAPR_INTERFACE); }
+	/** @}*/
 };
 
 
@@ -95,33 +93,33 @@ public:
 
 	END_FUNCTION_MAP
 
-    /** @defgroup IParticleChannelMeshMap IParticleChannelMeshMap.h
+    /** @addtogroup IParticleChannelMeshMap
     *  @{
     */
 
       /*! \fn virtual void SetNumMaps(int ct, bool keep=false) = 0;
-      *  \brief sets the number of texture maps used.  Note that this call is made automatically if SetMapSupport() is called.
-	\param int ct: the number of texture maps to use.  This is a value between 0 and MAX_MESHMAPS-1.
-	\param bool keep: true to keep the old mapping information after the resize; false to discard it.
+      *  \brief Sets the number of texture maps used.  Note that this call is made automatically if SetMapSupport() is called.
+	\param ct The number of texture maps to use.  This is a value between 0 and MAX_MESHMAPS-1.
+	\param keep True to keep the old mapping information after the resize; false to discard it.
       */
 	virtual void SetNumMaps(int ct, bool keep=false) = 0;
 
       /*! \fn virtual void SetMapSupport(int mp, bool support=true) = 0;
-      *  \brief sets whether the specified mapping channels is supported or not.
-	\param int mp: specifies the channel.  See List of Mapping Channel Index Values.
-	\param bool support: true to indicate the channel is supported; otherwise false.
+      *  \brief Sets whether the specified mapping channels is supported or not.
+	\param mp Specifies the channel.  See List of Mapping Channel Index Values.
+	\param support True to indicate the channel is supported; otherwise false.
       */
 	virtual void SetMapSupport(int mp, bool support=true) = 0;
 
       /*! \fn virtual IParticleChannelMapW* GetMapChannel(int mp) = 0;
-      *  \brief returns an interface if the specified mapping channel is supported; otherwise NULL
-	\param int mp: specifies the channel. See List of Mapping Channel Index Values.
+      *  \brief Returns an interface if the specified mapping channel is supported; otherwise NULL
+	\param mp Specifies the channel. See List of Mapping Channel Index Values.
       */
 	virtual IParticleChannelMapW* GetMapChannel(int mp) = 0;
 
       /*! \fn virtual IObject* GetMapChannelObject(int mp) const = 0;
       *  \brief returns an object if the specified mapping channel is supported; otherwise NULL
-	\param int mp: specifies the channel. See List of Mapping Channel Index Values.
+	\param mp Specifies the channel. See List of Mapping Channel Index Values.
       */
 	virtual IObject* GetMapChannelObject(int mp) const = 0;
 
@@ -129,7 +127,7 @@ public:
       *  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELMESHMAPW_INTERFACE); }
+	/** @}*/
 };
 
 
-#endif // _IPARTICLECHANNELMESHMAP_H_

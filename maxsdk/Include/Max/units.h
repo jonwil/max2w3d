@@ -11,9 +11,10 @@
  *>	Copyright (c) 1995, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _UNITS_H_
-
-#define _UNITS_H_
+#pragma once
+#include "maxheap.h"
+#include "strclass.h"
+#include "maxtypes.h"
 
 // The unit types we support
 #define UNITS_INCHES		0
@@ -78,35 +79,97 @@
 
 // Display information structure
 
-typedef struct {
-	int dispType;				// Display type	(UNITDISP_GENERIC, UNITDISP_METRIC, UNITDISP_US, UNITDISP_CUSTOM)
-	int metricDisp;				// Metric display option
-	int usDisp;					// US display option
-	int usFrac;					// US fraction option
-	TSTR customName;			// Custom unit name
-	float customValue;			// Custom unit value
-	int customUnit;				// Custom unit reference
-	} DispInfo;
-/*
-typedef struct	{
-	int lightingSystem;		// Lighting unit display system {LIGHTING_UNIT_DISPLAY_INTERNATIONAL, 
-									//											LIGHTING_UNIT_DISPLAY_AMERICAN }
-	TSTR luminanceUnits;		// The string describing the luminance units
-	TSTR illuminanceUnits;	// The string describing the illuminance units
-}	LightDispInfo;
+/*! This is the display information structure. This structure holds the information
+describing 3ds Max's current system of measurement. This includes the type of units
+used, how they are displayed and any custom unit name and scale.
 */
-// Get the master scale in terms of the specified unit type
-// i.e. GetMasterScale(UNITS_INCHES) gives number of inches per unit
-// Returns -1.0 if invalid unit type supplied
-double CoreExport GetMasterScale(int type);
+struct DispInfo: public MaxHeapOperators {
+	/*! Unit Display Type. One of the following values:
+	- UNITDISP_GENERIC
+	- UNITDISP_METRIC
+	- UNITDISP_US
+	- UNITDISP_CUSTOM
+	*/
+	int dispType;				// Display type	(UNITDISP_GENERIC, UNITDISP_METRIC, UNITDISP_US, UNITDISP_CUSTOM)
+	/*! Metric display option. One of the following values:
+	- UNIT_METRIC_DISP_MM
+	- UNIT_METRIC_DISP_CM
+	- UNIT_METRIC_DISP_M
+	- UNIT_METRIC_DISP_KM
+	*/
+	int metricDisp;				// Metric display option
+	/*! US display option. One of the following values:
+	- UNIT_US_DISP_FRAC_IN
+	- UNIT_US_DISP_DEC_IN
+	- UNIT_US_DISP_FRAC_FT
+	- UNIT_US_DISP_DEC_FT
+	- UNIT_US_DISP_FT_FRAC_IN
+	- UNIT_US_DISP_FT_DEC_IN
+	*/
+	int usDisp;					// US display option
+	/*! US fraction option. One of the following values:
+	- UNIT_FRAC_1_1
+	- UNIT_FRAC_1_2
+	- UNIT_FRAC_1_4
+	- UNIT_FRAC_1_8
+	- UNIT_FRAC_1_10
+	- UNIT_FRAC_1_16
+	- UNIT_FRAC_1_32
+	- UNIT_FRAC_1_64
+	- UNIT_FRAC_1_100
+	*/
+	int usFrac;					// US fraction option
+	/*! Custom unit name. */
+	MSTR customName;			// Custom unit name
+	/*! Custom unit value. */
+	float customValue;			// Custom unit value
+	/*! Custom unit reference. \n Note: The three custom settings above
+        are related as follows: If for example the customName is set to
+        "FL" for furlongs (which is equal to 660 feet), customValue should equal
+        660.0 and customUnit should equal UNITS_FEET.*/
+	int customUnit;				// Custom unit reference
+	};
 
-void CoreExport GetMasterUnitInfo(int *type,float *scale);
-int CoreExport SetMasterUnitInfo(int type,float scale);
-void CoreExport GetUnitDisplayInfo(DispInfo *info);
-int CoreExport SetUnitDisplayInfo(DispInfo *info);
-int CoreExport GetUnitDisplayType();
-int CoreExport SetUnitDisplayType(int type);
-BOOL CoreExport IsValidUnitCharacter(int ch);	// Returns TRUE if character valid for unit type
+/*! Retrieves the System Unit scale in terms of the specified unit type. For example, GetSystemUnitScale(UNITS_INCHES) returns the number of inches per unit. Returns -1.0 if an invalid unit type is supplied.
+ */
+CoreExport double GetSystemUnitScale(int type);
+
+//! \brief Computes a scaling factor for going from given units to others.	
+/*!
+\param [in] fromType - type of units from which we start (a value going from UNITS_INCHES to UNITS_KILOMETERS).
+\param [in] fromScale - scale of units from which we start.
+\param [in] toType - type of units into which we want to rescale (a value going from UNITS_INCHES to UNITS_KILOMETERS).
+\param [in] toScale - scale of units into which we want to rescale.
+\return - The scale factor that is needed to scale from given units to others. 
+*/
+CoreExport double GetRelativeScale(int fromType, float fromScale, int toType, float toScale);
+
+/*! Retrieves the System Unit settings in effect. These are the System Unit type (Inches, Feet, Meters, and so on) and the System Unit scale settings. These are the values that users enter in the "1 Unit = XXX field" of the System Unit Setup dialog box.
+ */
+CoreExport void GetSystemUnitInfo(int *type,float *scale);
+
+/*! Sets the System Unit settings. These are the System Unit type (Inches, Feet, Meters, and so on) and the System Unit scale settings. */
+CoreExport int SetSystemUnitInfo(int type,float scale);
+
+/*! Retrieves the current unit display information. */
+CoreExport void GetUnitDisplayInfo(DispInfo *info);
+/*! Sets the unit display information used by 3ds Max. */
+CoreExport int SetUnitDisplayInfo(DispInfo *info);
+/*! Returns the current unit display type to one of the following values:
+- UNITDISP_GENERIC
+- UNITDISP_METRIC
+- UNITDISP_US
+- UNITDISP_CUSTOM 
+ */
+CoreExport int GetUnitDisplayType();
+/*! Sets the current unit display type to one of the following values: 
+- UNITDISP_GENERIC
+- UNITDISP_METRIC
+- UNITDISP_US
+- UNITDISP_CUSTOM 
+ */
+CoreExport int SetUnitDisplayType(int type);
+CoreExport BOOL IsValidUnitCharacter(int ch);	// Returns TRUE if character valid for unit type
 
 // The US unit defaults
 #define US_UNIT_DEFAULT_FEET 0
@@ -116,16 +179,20 @@ BOOL CoreExport IsValidUnitCharacter(int ch);	// Returns TRUE if character valid
 CoreExport void SetUSDefaultUnit(int type);
 CoreExport int GetUSDefaultUnit();
 
-TCHAR CoreExport *GetFirstUnitName();
-TCHAR CoreExport *GetNextUnitName();
-TCHAR CoreExport *GetFirstMetricDisp();
-TCHAR CoreExport *GetNextMetricDisp();
-TCHAR CoreExport *GetFirstUSDisp();
-TCHAR CoreExport *GetNextUSDisp();
-TCHAR CoreExport *GetFirstFraction();
-TCHAR CoreExport *GetNextFraction();
-TCHAR CoreExport *FormatUniverseValue(float value);
-float CoreExport DecodeUniverseValue(TCHAR *string, BOOL *valid = NULL);
+CoreExport const MCHAR *GetFirstUnitName();
+CoreExport const MCHAR *GetNextUnitName();
+CoreExport const MCHAR *GetFirstMetricDisp();
+CoreExport const MCHAR *GetNextMetricDisp();
+CoreExport const MCHAR *GetFirstUSDisp();
+CoreExport const MCHAR *GetNextUSDisp();
+CoreExport const MCHAR *GetFirstFraction();
+CoreExport const MCHAR *GetNextFraction();
+/*! Converts the specified value to an ASCII representation according to the current unit scale. Note that this can cause a string overflow, especially when the units are set to miles or kilometers. If an overflow occurs the function returns a null string (_T("")). So, developers can check for this condition using something like if (buf[0] == '\0') to see if an overflow occurred.
+ */
+CoreExport const MCHAR *FormatUniverseValue(float value);
+/*! Parses the specified string using the current unit settings and converts it to a floating point value. If an error occurs in the parsing then valid is set to FALSE.
+ */
+CoreExport float DecodeUniverseValue(const MCHAR *string, BOOL *valid = NULL);
 
 
 //
@@ -141,8 +208,8 @@ enum TimeDisp {
 	};
 
 // Formats a time value into a string based on the current frame rate, etc.
-void CoreExport TimeToString(TimeValue t,TSTR &string);
-BOOL CoreExport StringToTime(TSTR string,TimeValue &t);
+CoreExport void TimeToString(TimeValue t,MSTR &string);
+CoreExport BOOL StringToTime(MSTR string,TimeValue &t);
 
 CoreExport int GetFrameRate();
 CoreExport void SetFrameRate(int rate);
@@ -152,8 +219,35 @@ CoreExport TimeDisp GetTimeDisplayMode();
 CoreExport void SetTimeDisplayMode(TimeDisp m);
 CoreExport int LegalFrameRate(int r);
 
-#ifdef DESIGN_VER
-TCHAR CoreExport *FormatUniverseValue(TCHAR *value);
-#endif
+// Register a default value for a distance value.  The section and key are used
+// to place the default in the .INI file.  The default has separate values for
+// both Imperial and Mtric systems.  The Imperial default is given in inches
+// and the Metric default is given in Meters.
+/*! Registers a default value for a distance value. The default has separate values for both Imperial and Metric systems. The Imperial default is given in inches and the Metric default is given in Meters.
+ */
+CoreExport void RegisterDistanceDefault(const MCHAR* section, const MCHAR* key, float inchesDefault, float metersDefault);
 
-#endif // _UNITS_H_
+// Restore a default value for a distance value.  The section and key are used
+// to place the default in the .INI file.  The default has separate values for
+// both Imperial and Metric systems.  The Imperial default is given in inches
+// and the Metric default is given in Meters.
+/*! Restores the original default value for a distance value. */
+CoreExport void RestoreDistanceDefault(const MCHAR* section, const MCHAR* key, float inchesDefault, float metersDefault);
+
+// Get the default for the given section and key in the defaults file.
+// The system returns the default relative to the current system units.
+// If the units are Imperial (inches, feet, etc.) it returns the Imperial
+// version of the default, otherwise it returns the Metric version.
+// In either case the default value is returned in the current system units.
+/*! Gets the default for the given section and key in the defaults file. The system returns the default relative to the current system units. If the units are Imperial (inches, feet, and so on) it returns the Imperial version of the default, otherwise it returns the Metric version. In either case the default value is returned in the current system units.
+ */
+CoreExport float GetDistanceDefault(const MCHAR* section, const MCHAR* key);
+
+// Sets the defaults for the given section and key in the defaults file.
+// The system sets the default relative to the current system units.
+// If the units are Imperial (inches, feet, etc.) it sets the Imperial
+// version of the default, otherwise it sets the Metric version.
+/*! Sets the defaults for the given section and key in the defaults file. The system sets the default relative to the current system units. If the units are Imperial (inches, feet, and so on) it sets the Imperial version of the default, otherwise it sets the Metric version. 
+ */
+CoreExport void SetDistanceDefault(const MCHAR* section, const MCHAR* key, float value);
+

@@ -14,11 +14,11 @@
  *>     Copyright (c) Unreal Pictures, Inc. 1997, 2001 All Rights Reserved.
  *******************************************************************************/
 
-#ifndef OUREXP_H
-#define OUREXP_H
+#pragma once
 
+#include "../maxheap.h"
 #include "bipexp.h" // included to avoid double definitions
-
+#include "../control.h"
 // This is the interface ID for a Biped Controller Interface
 #define I_OURINTERFACE	0x00100111
 
@@ -27,8 +27,9 @@
 // Given controller *c points to a Biped controller, then:
 // IOurBipExport *BipIface = (IOurBipExport *) (c->GetInterface(I_OURINTERFACE));
 // will return the interface for this Biped Controller, else returns NULL.
-
-class IOurBipExport
+#pragma warning(push)
+#pragma warning(disable:4100)
+class IOurBipExport: public MaxHeapOperators
 {
 	public:
 		
@@ -82,12 +83,8 @@ class IOurBipExport
 		BIPExport virtual void SetStartFrame(int startframe) {};
 		BIPExport virtual void InitializeMoflowAnalysis() {};
 		BIPExport virtual void SetDetourAngle(float angle) {};
-
-		// make authorization available in one place to all dlls
-		BIPExport virtual int  BipAuthorize(HWND hwndParent) {return FALSE;};
-		BIPExport virtual int  BipIsAuthorized() {return FALSE;};
-		BIPExport virtual void BipAuthorizedFromOutside() {};
 };
 
-#endif
+#pragma warning(pop)
+
 

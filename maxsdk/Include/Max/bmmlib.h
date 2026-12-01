@@ -1,5 +1,4 @@
-#ifndef _BMMLIB_H_
-#define _BMMLIB_H_
-#define  BMMExport __declspec( dllimport )
+#pragma once
+
+#include "BMMExport.h"
 #include "bitmap.h"
-#endif

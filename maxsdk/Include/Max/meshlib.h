@@ -1,9 +1,6 @@
-#ifndef _MESHLIB_H_
-
-#define _MESHLIB_H_
+#pragma once
 
 #define IMPORTING
 #include "mesh.h"
 #undef IMPORTING
 
-#endif // _MESHLIB_H_

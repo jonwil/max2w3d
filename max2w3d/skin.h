@@ -71,47 +71,47 @@ class SkinWSMObjectClass : public SimpleWSMObject, BonePickerUserClass
 public:		
 
 	SkinWSMObjectClass();		
-	virtual ~SkinWSMObjectClass();
+	virtual ~SkinWSMObjectClass() override;
 
 	/*
 	** From Animatable		
 	*/
-	void DeleteThis() { 	OutputDebugString("Deleting SkinWSMObjectClass");delete this; }		
-	void BeginEditParams(IObjParam  *ip, ULONG flags,Animatable *prev);
-	void EndEditParams(IObjParam *ip, ULONG flags,Animatable *next);
-	TCHAR * GetObjectName() { return _T("WWSkin"); }		
-	Class_ID ClassID() { return SKIN_OBJ_CLASS_ID; }		
+	void DeleteThis() override { 	OutputDebugString(L"Deleting SkinWSMObjectClass");delete this; }
+	void BeginEditParams(IObjParam  *ip, ULONG flags,Animatable *prev) override;
+	void EndEditParams(IObjParam *ip, ULONG flags,Animatable *next) override;
+	const MCHAR * GetObjectName(bool localized = true) const override { return _T("WWSkin"); }
+	Class_ID ClassID() override { return SKIN_OBJ_CLASS_ID; }
 				
 	/*
 	** From ReferenceTarget
 	*/
-	RefTargetHandle Clone(RemapDir& remap = NoRemap());
+	RefTargetHandle Clone(RemapDir& remap) override;
 
 	/*
 	** From Reference Maker.  These three functions give access to the "virtual array" of references.
 	** For SkinWSMObjectClass, we have to remember that SimpleWSMObject already has a reference
 	** so we are taking ours on after
 	*/
-	virtual int NumRefs() { return SimpleWSMObject::NumRefs() + Num_Bones();}
-	virtual RefTargetHandle GetReference(int i);
-	virtual void SetReference(int i, RefTargetHandle rtarg);
-	RefResult NotifyRefChanged(Interval changeInt,RefTargetHandle hTarget,PartID& partID, RefMessage message);
+	virtual int NumRefs() override { return SimpleWSMObject::NumRefs() + Num_Bones();}
+	virtual RefTargetHandle GetReference(int i) override;
+	virtual void SetReference(int i, RefTargetHandle rtarg) override;
+	RefResult NotifyRefChanged(const Interval &changeInt,RefTargetHandle hTarget,PartID& partID, RefMessage message, BOOL propagate) override;
 
 	/*
 	** From Object		
 	*/
-	int DoOwnSelectHilite() { return TRUE; }
-	CreateMouseCallBack * GetCreateMouseCallBack();
+	int DoOwnSelectHilite() override { return TRUE; }
+	CreateMouseCallBack * GetCreateMouseCallBack() override;
 
 	/*
 	** From WSMObject
 	*/
-	Modifier *CreateWSMMod(INode *node);
+	Modifier *CreateWSMMod(INode *node) override;
 
 	/*
 	** From SimpleWSMObject		
 	*/
-	void BuildMesh(TimeValue t);
+	void BuildMesh(TimeValue t) override;
 
 	/*
 	** Setup a triangle
@@ -121,13 +121,13 @@ public:
 	/*
 	** Dialog box message processing
 	*/
-	BOOL SkinWSMObjectClass::Skeleton_Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
+	INT_PTR Skeleton_Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
 	
 	/*
 	** Bone picking.
 	*/
-	virtual void User_Picked_Bone(INode * node, bool issecondary);
-	virtual void User_Picked_Bones(INodeTab & nodetab, bool issecondary);
+	virtual void User_Picked_Bone(INode * node, bool issecondary) override;
+	virtual void User_Picked_Bones(INodeTab & nodetab, bool issecondary) override;
 	void Set_Bone_Selection_Mode(int mode);
 	
 	int  Add_Bone(INode * node);
@@ -158,8 +158,8 @@ public:
 	/*
 	** Saving and loading.
 	*/
-	IOResult Save(ISave *isave);
-	IOResult Load(ILoad *iload);
+	IOResult Save(ISave *isave) override;
+	IOResult Load(ILoad *iload) override;
 
 	/*
 	** Static UI variables.  These have to be static due to the strange way
@@ -208,7 +208,7 @@ public:
 	/*
 	** Friend functions
 	*/
-	friend BOOL CALLBACK _skeleton_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
+	friend INT_PTR CALLBACK _skeleton_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
 };
 
 /*
@@ -222,70 +222,70 @@ public:
 	SkinModifierClass(void);
 	SkinModifierClass(INode * node,SkinWSMObjectClass * skin_obj);
 #if defined W3D_MAX4		//defined as in the project (.dsp)
-	ISubObjType *GetSubObjType(int i);
-	int NumSubObjTypes();
+	ISubObjType *GetSubObjType(int i) override;
+	int NumSubObjTypes() override;
 #endif
 	void								Default_Init(void);
 
 	/*
 	** From Animatable
 	*/
-	void								DeleteThis() { delete this; }
-	void								GetClassName(TSTR& s) { s = TSTR(_T("WWSkin")); }
-	TCHAR *							GetObjectName() { return _T("WWSkin Binding"); }
-	SClass_ID						SuperClassID() { return WSM_CLASS_ID; }		
-	Class_ID							ClassID() { return SKIN_MOD_CLASS_ID; } 		
-	RefTargetHandle				Clone(RemapDir& remap = NoRemap());
-	RefResult						NotifyRefChanged(Interval changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message);
-	void								BeginEditParams(IObjParam  *ip, ULONG flags,Animatable *prev);
-	void								EndEditParams(IObjParam *ip, ULONG flags,Animatable *next);
-	CreateMouseCallBack *		GetCreateMouseCallBack() { return NULL; }
+	void								DeleteThis() override { delete this; }
+	void								GetClassName(MSTR& s, bool localized = true) const override { s = TSTR(_T("WWSkin")); }
+	const MCHAR *GetObjectName(bool localized = true) const override { return _T("WWSkin Binding"); }
+	SClass_ID						SuperClassID() override { return WSM_CLASS_ID; }
+	Class_ID							ClassID() override { return SKIN_MOD_CLASS_ID; }
+	RefTargetHandle				Clone(RemapDir& remap) override;
+	RefResult						NotifyRefChanged(const Interval &changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message, BOOL propagate) override;
+	void								BeginEditParams(IObjParam  *ip, ULONG flags,Animatable *prev) override;
+	void								EndEditParams(IObjParam *ip, ULONG flags,Animatable *next) override;
+	CreateMouseCallBack *		GetCreateMouseCallBack() override { return NULL; }
 
 	/*
 	** From Reference Maker.  These three functions give access to the "virtual array" of references.
 	*/
-	int								NumRefs() { return 2; }
-	RefTargetHandle				GetReference(int i);
-	void								SetReference(int i, RefTargetHandle rtarg);
+	int								NumRefs() override { return 2; }
+	RefTargetHandle				GetReference(int i) override;
+	void								SetReference(int i, RefTargetHandle rtarg) override;
 
 	/*
 	** Tell MAX what channels we use and what channels we change:
 	** Note that if we do not tell max that we use a channel, that channel is not
 	** guaranteed to be valid.
 	*/
-	virtual ChannelMask ChannelsUsed() { return SELECT_CHANNEL|SUBSEL_TYPE_CHANNEL|GEOM_CHANNEL; }
-	virtual ChannelMask ChannelsChanged() { return SELECT_CHANNEL|SUBSEL_TYPE_CHANNEL|GEOM_CHANNEL; }
+	virtual ChannelMask ChannelsUsed() override { return SELECT_CHANNEL|SUBSEL_TYPE_CHANNEL|GEOM_CHANNEL; }
+	virtual ChannelMask ChannelsChanged() override { return SELECT_CHANNEL|SUBSEL_TYPE_CHANNEL|GEOM_CHANNEL; }
 
 	/*
 	** MAX tells us whenever an input changed.  If we cache anything, we can use this
 	** function to dump the cached data and regenerate it.
 	*/
-	virtual void NotifyInputChanged(Interval changeInt, PartID partID, RefMessage message, ModContext *mc) {}               
+	virtual void NotifyInputChanged(const Interval &changeInt, PartID partID, RefMessage message, ModContext *mc) override {}
 
 	/*
 	** This is where the modifier actually modifies the object!
 	*/
-	virtual void ModifyObject(TimeValue t, ModContext & mc, ObjectState * os, INode * node);
+	virtual void ModifyObject(TimeValue t, ModContext & mc, ObjectState * os, INode * node) override;
 
 	/*
 	** Since our modifier will be storing information based on the vertex indices, whenever
 	** the topology of its input is changed things will no longer work correctly.  Therefore,
 	** we tell max that we depend on the topology remaining the same.
 	*/
-	virtual BOOL DependOnTopology(ModContext &mc) { return TRUE; }
+	virtual BOOL DependOnTopology(ModContext &mc) override { return TRUE; }
 
 	/*
 	** What types of objects can we modify:  The skin modifier will only work with TRIOBJ's
 	*/
-	virtual Class_ID InputType() { return Class_ID(TRIOBJ_CLASS_ID,0); }
+	virtual Class_ID InputType() override { return Class_ID(TRIOBJ_CLASS_ID,0); }
 
 	/*
 	** Saving and loading.  Remember to call the base class's save and load functions as well.
 	*/
-	IOResult Save(ISave *isave);
-	IOResult Load(ILoad *iload);
-	virtual IOResult LoadLocalData(ILoad *iload, LocalModData **pld);
-	virtual IOResult SaveLocalData(ISave *isave, LocalModData *ld);
+	IOResult Save(ISave *isave) override;
+	IOResult Load(ILoad *iload) override;
+	virtual IOResult LoadLocalData(ILoad *iload, LocalModData **pld) override;
+	virtual IOResult SaveLocalData(ISave *isave, LocalModData *ld) override;
 	
 	/*
 	** For SkinModifierClass, we allow vertex sub-object selection.
@@ -297,11 +297,11 @@ public:
 	*/
 	void ActivateSubobjSel(int level, XFormModes& modes);
 
-	int HitTest(TimeValue t, INode* inode, int type, int crossing, int flags, IPoint2 *p, ViewExp *vpt, ModContext* mc);
-	void SelectSubComponent(HitRecord *hitRec, BOOL selected, BOOL all, BOOL invert=FALSE);
-	void ClearSelection(int selLevel);//
-	void SelectAll(int selLevel);
-	void InvertSelection(int selLevel);
+	int HitTest(TimeValue t, INode* inode, int type, int crossing, int flags, IPoint2 *p, ViewExp *vpt, ModContext* mc) override;
+	void SelectSubComponent(HitRecord *hitRec, BOOL selected, BOOL all, BOOL invert=FALSE) override;
+	void ClearSelection(int selLevel) override;//
+	void SelectAll(int selLevel) override;
+	void InvertSelection(int selLevel) override;
 
 	/*
 	** An object that supports sub-object selection can choose to
@@ -310,10 +310,10 @@ public:
 	** sub-object selection set drop down.
 	** The following methods implement named sub-obj selection sets 
 	*/
-	virtual BOOL SupportsNamedSubSels() { return TRUE; }
-	virtual void ActivateSubSelSet(TSTR &setName);
-	virtual void NewSetFromCurSel(TSTR &setName);
-	virtual void RemoveSubSelSet(TSTR &setName);
+	virtual BOOL SupportsNamedSubSels() override { return TRUE; }
+	virtual void ActivateSubSelSet(TSTR &setName) override;
+	virtual void NewSetFromCurSel(TSTR &setName) override;
+	virtual void RemoveSubSelSet(TSTR &setName) override;
 	void Create_Named_Selection_Sets(void);
 	void Install_Named_Selection_Sets(void);
 
@@ -323,8 +323,8 @@ public:
 	/*
 	** Bone picking
 	*/
-	virtual void User_Picked_Bone(INode * node, bool issecondary);
-	virtual void User_Picked_Bones(INodeTab & nodetab, bool issecondary);
+	virtual void User_Picked_Bone(INode * node, bool issecondary) override;
+	virtual void User_Picked_Bones(INodeTab & nodetab, bool issecondary) override;
 
 	/*
 	** Auto-Attach vertices to nearest bone
@@ -346,7 +346,7 @@ private:
 	void Install_Bone_Influence_Dialog(void);
 	void Remove_Bone_Influence_Dialog(void);
 
-	BOOL Bone_Influence_Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
+	INT_PTR Bone_Influence_Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
 	
 public:
 
@@ -403,7 +403,7 @@ public:
 	/*
 	** Friend "thunking" functions for the dialog handling.
 	*/
-	friend BOOL CALLBACK _bone_influence_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
+	friend INT_PTR CALLBACK _bone_influence_dialog_thunk(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam);
 };
 
 Value *find_skin_node_in_tree (INode *root);

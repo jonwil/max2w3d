@@ -50,6 +50,7 @@
 #include "floaterdialog.h"
 #include <StdMat.h>
 #include "notify.h"
+#include "widestring.h"
 //Moumine 3/18/2002    3:22:21 PM
 #if defined W3D_BIPED
 #include "bipexp.h"
@@ -59,9 +60,9 @@
 #define DAZZLE_SECTION_BUFFERSIZE	32767
 
 
-static BOOL CALLBACK _settings_form_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
-static BOOL CALLBACK _w3d_utility_tools_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
-static BOOL CALLBACK _w3d_utility_cstools_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+static INT_PTR CALLBACK _settings_form_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+static INT_PTR CALLBACK _w3d_utility_tools_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+static INT_PTR CALLBACK _w3d_utility_cstools_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 static VisibleSelectedINodeFilter _INodeFilter;
 
@@ -75,12 +76,12 @@ class MaterialReferenceMaker : public ReferenceMaker
 {
 	public:
 
-		~MaterialReferenceMaker() {DeleteAllRefs();}
+		~MaterialReferenceMaker() override {DeleteAllRefs();}
 
-		virtual int					NumRefs();
-		virtual RefTargetHandle GetReference (int i);
-		virtual void				SetReference (int i, RefTargetHandle rtarg);
-		RefResult					NotifyRefChanged (Interval changeInt,RefTargetHandle hTarget,PartID& partID, RefMessage message);
+		virtual int					NumRefs() override;
+		virtual RefTargetHandle GetReference (int i) override;
+		virtual void				SetReference (int i, RefTargetHandle rtarg) override;
+		RefResult					NotifyRefChanged (const Interval &changeInt,RefTargetHandle hTarget,PartID& partID, RefMessage message, BOOL propagate) override;
 
 		Mtl		  *MaterialPtr;
 		static int  ReferenceCount;
@@ -103,7 +104,7 @@ void MaterialReferenceMaker::SetReference (int i, RefTargetHandle rtarg)
 	MaterialPtr = (Mtl*) rtarg;
 }
 
-RefResult MaterialReferenceMaker::NotifyRefChanged(Interval changeInt,RefTargetHandle hTarget,PartID& partID, RefMessage message)
+RefResult MaterialReferenceMaker::NotifyRefChanged(const Interval &changeInt,RefTargetHandle hTarget,PartID& partID, RefMessage message, BOOL propagate)
 {
 	return (REF_SUCCEED); 
 }
@@ -188,7 +189,7 @@ public:
 
 	enum {
 		NONE = 0,
-		HIDE,
+		HIDEx,
 		SELECT_GEOM,
 		SELECT_HIER,
 		SELECT_ALPHA,
@@ -279,7 +280,7 @@ public:
 	** Functions used by the tools rollup in the command panel
 	*/
 	void		descend_tree(INode * node,int action);
-	void		hide_node(INode * node);
+	//void		hide_node(INode * node);
 	void		select_geometry_node(INode * node);
 	void		select_hierarchy_node(INode * node);
 	void		select_alpha_node(INode * node);
@@ -322,12 +323,13 @@ class W3DUtilityClassDesc:public ClassDesc
 {
 public:
 
-	int 				IsPublic()								{ return 1; }
-	void *			Create(BOOL loading = FALSE)		{ return &TheW3DUtility; }
-	const TCHAR *	ClassName()								{ return Get_String(IDS_W3D_UTILITY_CLASS_NAME); }
-	SClass_ID		SuperClassID()							{ return UTILITY_CLASS_ID; }
-	Class_ID			ClassID()								{ return W3DUtilityClassID; }
-	const TCHAR* 	Category()								{ return Get_String(IDS_W3DMENU_CATEGORY); }
+	int 				IsPublic() override { return 1; }
+	void *			Create(BOOL loading = FALSE) override { return &TheW3DUtility; }
+	const TCHAR *	ClassName() override { return Get_String(IDS_W3D_UTILITY_CLASS_NAME); }
+	const TCHAR *	NonLocalizedClassName() override { return Get_String(IDS_W3D_UTILITY_CLASS_NAME); }
+	SClass_ID		SuperClassID() override { return UTILITY_CLASS_ID; }
+	Class_ID			ClassID() override { return W3DUtilityClassID; }
+	const TCHAR* 	Category() override { return Get_String(IDS_W3DMENU_CATEGORY); }
 };
 
 static W3DUtilityClassDesc W3DUtilityDesc;
@@ -795,8 +797,8 @@ void W3DUtilityClass::generate_lod_ext(INode * node)
 	** the extension, and skip the node without changing the name.
 	*/
 	char	msg[256];
-	char	newname[W3D_NAME_LEN];
-	char	*oldname = node->GetName();
+	wchar_t	newname[W3D_NAME_LEN];
+	char	*oldname = WWStringClass(node->GetName()).Peek_Buffer();
 	char	*ext = strrchr(oldname, '.');
 	int	old_lod;
 	if ( (ext != NULL) && (sscanf(ext, ".%d", &old_lod) == 1) )
@@ -816,7 +818,7 @@ void W3DUtilityClass::generate_lod_ext(INode * node)
 		if (ext - oldname + 2 <= W3D_NAME_LEN)
 		{
 			*ext = '\0';
-			sprintf(newname, "%s.%02d", oldname, LodExtensionOptions.LodIndex);
+			_swprintf(newname, L"%S.%02d", oldname, LodExtensionOptions.LodIndex);
 			*ext = '.';
 			node->SetName(newname);
 		}
@@ -827,7 +829,7 @@ void W3DUtilityClass::generate_lod_ext(INode * node)
 				"extension to \"%s\" will pass this limit! Please shorten its name.",
 				W3D_NAME_LEN - 1, oldname);
 			*ext = '.';
-			MessageBox(NULL, msg, "Error", MB_OK);
+			MessageBoxA(NULL, msg, "Error", MB_OK);
 		}
 	}
 	else
@@ -839,7 +841,7 @@ void W3DUtilityClass::generate_lod_ext(INode * node)
 		*/
 		if (strlen(oldname) + 2 <= W3D_NAME_LEN)
 		{
-			sprintf(newname, "%s.%02d", oldname, LodExtensionOptions.LodIndex);
+			_swprintf(newname, L"%S.%02d", oldname, LodExtensionOptions.LodIndex);
 			node->SetName(newname);
 		}
 		else
@@ -847,7 +849,7 @@ void W3DUtilityClass::generate_lod_ext(INode * node)
 			sprintf(msg, "The maximum W3D object name is %d characters. Adding the LOD "
 				"extension to \"%s\" will pass this limit! Please shorten its name.",
 				W3D_NAME_LEN - 1, oldname);
-			MessageBox(NULL, msg, "Error", MB_OK);
+			MessageBoxA(NULL, msg, "Error", MB_OK);
 		}
 	}
 }
@@ -860,7 +862,7 @@ void W3DUtilityClass::create_floater(void)
 
 void W3DUtilityClass::export_with_standard_materials()
 {
-	char *convertingmessage = "Converting materials...";
+	const wchar_t *convertingmessage = L"Converting materials...";
 
 	// Count the no. of references to game materials.
 	MaterialReferenceMaker::ReferenceCount = convert_materials (GAME_REFERENCE_COUNT, NULL);
@@ -920,7 +922,7 @@ int W3DUtilityClass::convert_materials (MaterialConversionEnum conversion, Mater
 								if (nodemtl->ClassID() == GameMaterialClassID) {
 									
 									// Make a reference to the game material to ensure that it is not deleted by the system.
-									gamenodematerials [gamenodematerialindex].MakeRefByID (FOREVER, gamenodematerialindex, nodemtl);
+									gamenodematerials [gamenodematerialindex].ReplaceReference(gamenodematerialindex, nodemtl);
 
 									// Does this material already have an equivalent standard material?
 									if (((GameMtl*) nodemtl)->Substitute_Material() == NULL) {
@@ -968,7 +970,7 @@ int W3DUtilityClass::convert_materials (MaterialConversionEnum conversion, Mater
 										if (submaterial->ClassID() == GameMaterialClassID) {
 									
 											// Make a reference to the game material to ensure that it is not deleted by the system.
-											gamenodematerials [gamenodematerialindex].MakeRefByID (FOREVER, gamenodematerialindex, submaterial);
+											gamenodematerials [gamenodematerialindex].ReplaceReference(gamenodematerialindex, submaterial);
 										
 											// Does this material already have an equivalent standard material?
 											if (((GameMtl*) submaterial)->Substitute_Material() == NULL) {
@@ -1095,9 +1097,9 @@ void W3DUtilityClass::descend_tree(INode * node,int func)
 	
 	switch (func) 
 	{
-	case HIDE:
-		hide_node(node);
-		break;
+	//case HIDE:
+		//hide_node(node);
+		//break;
 
 	case SELECT_GEOM:
 		select_geometry_node(node);
@@ -1150,11 +1152,11 @@ void W3DUtilityClass::descend_tree(INode * node,int func)
 	}
 }
 
-void W3DUtilityClass::hide_node(INode * node) 
+/*void W3DUtilityClass::hide_node(INode* node)
 {
 	if (!node->IsHidden()) node->Hide(TRUE);
 	InterfacePtr->NodeInvalidateRect(node);
-}
+}*/
 
 void W3DUtilityClass::select_geometry_node(INode * node) 
 {
@@ -1311,18 +1313,18 @@ void W3DUtilityClass::generate_node_name(INode * node)
 	}
 
 	if (NameOptions.AssignNames) {
-		_stprintf(temp_string,"%s%03d",NameOptions.RootName,WorkingNameIndex);
+		_stprintf(temp_string,L"%S%03d",NameOptions.RootName,WorkingNameIndex);
 		node->SetName(temp_string);
 		WorkingNameIndex++;
 	}
 
 	if (NameOptions.AssignPrefix) {
-		_stprintf(temp_string,"%s%s",NameOptions.PrefixName,node->GetName());
+		_stprintf(temp_string,L"%S%s",NameOptions.PrefixName,node->GetName());
 		node->SetName(temp_string);
 	}
 
 	if (NameOptions.AssignSuffix) {
-		_stprintf(temp_string,"%s%s",node->GetName(),NameOptions.SuffixName);
+		_stprintf(temp_string,L"%s%S",node->GetName(),NameOptions.SuffixName);
 		node->SetName(temp_string);
 	}
 
@@ -1355,7 +1357,7 @@ void W3DUtilityClass::generate_material_names(Mtl * mtl)
 
 	// set the name of this material and increment the index
 	TCHAR newname[GenMtlNamesDialogClass::MAX_MATERIAL_NAME_LEN];
-	_stprintf(newname,"%s%03d",MtlNameOptions.RootName,WorkingNameIndex);
+	_stprintf(newname,L"%S%03d",MtlNameOptions.RootName,WorkingNameIndex);
 	mtl->SetName(newname);
 	WorkingNameIndex++;
 
@@ -1425,7 +1427,7 @@ W3DDazzleAppDataStruct * W3DUtilityClass::get_dazzle_app_data(INode * node)
 ** Dialog procs for the W3DUtilityClass
 **
 **********************************************************************************************/
-static BOOL CALLBACK _w3d_utility_cstools_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
+static INT_PTR CALLBACK _w3d_utility_cstools_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
 	switch (msg) {
 		case WM_LBUTTONDOWN:
 		case WM_LBUTTONUP:
@@ -1455,7 +1457,7 @@ static BOOL CALLBACK _w3d_utility_cstools_dlg_proc(HWND hWnd, UINT msg, WPARAM w
 ** Dialog procs for the W3DUtilityClass
 **
 **********************************************************************************************/
-static BOOL CALLBACK _w3d_utility_tools_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+static INT_PTR CALLBACK _w3d_utility_tools_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	switch (msg) {
 
@@ -1541,14 +1543,14 @@ static BOOL CALLBACK _w3d_utility_tools_dlg_proc(HWND hWnd, UINT msg, WPARAM wPa
 **********************************************************************************************/
 SettingsFormClass *	SettingsFormClass::ActiveList = NULL;
 
-BOOL CALLBACK _settings_form_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK _settings_form_dlg_proc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	if (msg == WM_INITDIALOG) {
 		SettingsFormClass * form = new SettingsFormClass(hWnd);
-		::SetProp(hWnd,"SettingsFormClass",(HANDLE)form);
+		::SetProp(hWnd,L"SettingsFormClass",(HANDLE)form);
 	}
 
-	SettingsFormClass * form = (SettingsFormClass *)::GetProp(hWnd,"SettingsFormClass");
+	SettingsFormClass * form = (SettingsFormClass *)::GetProp(hWnd,L"SettingsFormClass");
 	if (form) {
 		return form->Dialog_Proc(hWnd,msg,wParam,lParam);
 	} else {
@@ -1647,14 +1649,14 @@ void SettingsFormClass::Init(void)
 	// string is of the form 'key=value'.  Based on my testing, it appears that windows removes any white
 	// space before or after the equal sign as well.
 	char dllpath[_MAX_PATH];
-	::GetModuleFileName(AppInstance,dllpath,sizeof(dllpath));
+	::GetModuleFileNameA(AppInstance,dllpath,sizeof(dllpath));
 	char * last_slash = strrchr(dllpath,'\\');
 	last_slash++;
 	strcpy(last_slash,DAZZLE_SETTINGS_FILENAME);
 
 	char * dazzle_types_buffer = new char[DAZZLE_SECTION_BUFFERSIZE];	// max size of a section for Win95
 	
-	::GetPrivateProfileSection( DAZZLE_TYPES_SECTION, dazzle_types_buffer, DAZZLE_SECTION_BUFFERSIZE, dllpath);
+	::GetPrivateProfileSectionA( DAZZLE_TYPES_SECTION, dazzle_types_buffer, DAZZLE_SECTION_BUFFERSIZE, dllpath);
 
 	// Now we need to handle each string in the section buffer; skipping the 'key=' and adding
 	// the dazzle type name into the combo box.
@@ -1664,12 +1666,12 @@ void SettingsFormClass::Init(void)
 			entry = strchr(entry,'=');
 			if (entry != NULL) {
 				entry++;
-				::SendMessage(dazzle_combo,CB_ADDSTRING,0,(LPARAM)entry);
+				::SendMessageA(dazzle_combo,CB_ADDSTRING,0,(LPARAM)entry);
 				entry += strlen(entry) + 1;
 			}
 		}
 	} else {
-		::SendMessage(dazzle_combo,CB_ADDSTRING,0,(LPARAM)"Default");
+		::SendMessageA(dazzle_combo,CB_ADDSTRING,0,(LPARAM)"Default");
 	}
 
 	::SendMessage(dazzle_combo,CB_SETCURSEL,(WPARAM)0,0);
@@ -1908,8 +1910,8 @@ bool SettingsFormClass::Dialog_Proc(HWND hWnd,UINT message,WPARAM wParam,LPARAM 
 				ICustEdit * edit_ctrl = GetICustEdit(GetDlgItem(hWnd,wParam));
 				if (wParam == IDC_OBJ_NAME) {
 					if (edit_ctrl && node_list.Num_Nodes() == 1) {
-						char buffer[64];
-						edit_ctrl->GetText(buffer,sizeof(buffer));
+						wchar_t buffer[64];
+						edit_ctrl->GetText(buffer,sizeof(buffer)/2);
 						node_list[0]->SetName(buffer);
 						Update_All_Instances();
 					}

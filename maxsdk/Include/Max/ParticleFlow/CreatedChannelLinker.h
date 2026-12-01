@@ -18,16 +18,17 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _CREATEDCHANNELLINKER_H 
-#define _CREATEDCHANNELLINKER_H
-
-#include "max.h"
-
+#pragma once
 #include "PFExport.h"
+#include "../maxheap.h"
+#include "../maxtypes.h"
+#include "../tab.h"
+// forward declarations
+class IObject;
 
 namespace PF {
 
-class CreatedChannelLinker {
+class CreatedChannelLinker : public MaxHeapOperators {
 public:
 
 	PFExport CreatedChannelLinker();
@@ -62,5 +63,4 @@ protected:
 } // end of namespace PF
 
 
-#endif // _CREATEDCHANNELLINKER_H_
 

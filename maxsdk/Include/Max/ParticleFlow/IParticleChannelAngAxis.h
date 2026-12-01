@@ -11,12 +11,10 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELANGAXIS_H_
-#define _IPARTICLECHANNELANGAXIS_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
 
 // generic particle channel "AngAxis"
 // interface ID
@@ -72,6 +70,7 @@ public:
       *  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELANGAXISR_INTERFACE); }
+	//!@}
 };
 
 class IParticleChannelAngAxisW : public FPMixinInterface
@@ -92,7 +91,7 @@ public:
 
 	END_FUNCTION_MAP
 
-      /** @defgroup IParticleChannelAngAxis IParticleChannelAngAxis.h
+      /** @addtogroup IParticleChannelAngAxis 
       *  @{
       */
 
@@ -110,6 +109,6 @@ public:
       *  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELANGAXISW_INTERFACE); }
+	//!@}
 };
 
-#endif // _IPARTICLECHANNELANGAXIS_H_

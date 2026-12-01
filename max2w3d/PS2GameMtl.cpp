@@ -56,17 +56,18 @@ Class_ID PS2GameMaterialClassID(0x2ed62ad7, 0x50571dfd);
 class PS2GameMaterialClassDesc:public ClassDesc {
 
 public:
-	int				IsPublic()					{ return 1; }
-	void *			Create(BOOL loading)		
+	int				IsPublic() override { return 1; }
+	void *			Create(BOOL loading) override
 	{ 
 		GameMtl *mtl = new GameMtl(loading);
 		mtl->Set_Shader_Type(GameMtl::STE_PS2_SHADER);
 		return ((void*)mtl); 
 	}
-	const TCHAR *	ClassName()					{ return Get_String(IDS_PS2_GAMEMTL); }
-	SClass_ID		SuperClassID()				{ return MATERIAL_CLASS_ID; }
-	Class_ID 		ClassID()					{ return PS2GameMaterialClassID; }
-	const TCHAR* 	Category()					{ return _T("");  }
+	const TCHAR *	ClassName() override { return Get_String(IDS_PS2_GAMEMTL); }
+	const TCHAR *	NonLocalizedClassName() override { return Get_String(IDS_PS2_GAMEMTL); }
+	SClass_ID		SuperClassID() override { return MATERIAL_CLASS_ID; }
+	Class_ID 		ClassID() override { return PS2GameMaterialClassID; }
+	const TCHAR* 	Category() override { return _T("");  }
 };
 
 static PS2GameMaterialClassDesc _PS2GameMaterialCD;

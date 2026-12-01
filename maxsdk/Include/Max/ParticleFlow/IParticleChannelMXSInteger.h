@@ -12,8 +12,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELMXSINTEGER_H_
-#define _IPARTICLECHANNELMXSINTEGER_H_
+#pragma once
 
 #include "IParticleChannelInt.h"
 
@@ -26,4 +25,3 @@
 #define GetParticleChannelMXSIntegerWInterface(obj) ((IParticleChannelIntW*)obj->GetInterface(PARTICLECHANNELMXSINTEGERW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELMXSINTEGER_H_

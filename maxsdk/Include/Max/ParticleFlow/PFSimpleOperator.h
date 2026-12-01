@@ -16,14 +16,12 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _PFSIMPLEOPERATOR_H_
-#define _PFSIMPLEOPERATOR_H_
+#pragma once
 
-#include "max.h"
-#include "iparamb2.h"
-
+#include "PFExport.h"
 #include "PFSimpleAction.h"
 #include "IPFOperator.h"
+#include "../iparamb2.h"
 
 class PFSimpleOperator:	public PFSimpleAction,
 						public IPFOperator
@@ -41,8 +39,10 @@ public:
 	// --- ease PFExport implementation of Clone(...) method     --- //
 
 	// From IPFOperator interface
+#pragma warning(push)
+#pragma warning(disable:4100)
 	virtual bool Proceed(IObject* pCont, PreciseTimeValue timeStart, PreciseTimeValue& timeEnd, Object* pSystem, INode* node, IObject* integrator) { return false; }
-
+#pragma warning(pop)
 protected:
 		// const access to class members
 		HBITMAP		activeIcon()	const	{ return m_activeIcon; }
@@ -57,4 +57,3 @@ private:
 	HBITMAP m_inactiveIcon;
 };
 
-#endif // _PFSIMPLEOPERATOR_H_

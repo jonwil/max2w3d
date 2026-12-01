@@ -12,11 +12,8 @@
  **********************************************************************/
 
 
-#ifndef __PROPS__H
-#define __PROPS__H
+#pragma once
 
 #define PROP_NODE_BONE 	0x00000100
 #define PROP_COLOR 		0x00000200
-#define PROP_MASTER		0x00001000
-
-#endif
+#define PROP_POINT_CONTROLLER_CONTAINER		0x00001000

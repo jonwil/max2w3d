@@ -11,15 +11,13 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _PFSIMPLEACTIONSTATE_H_
-#define _PFSIMPLEACTIONSTATE_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
-#include "RandGenerator.h"
 #include "IPFActionState.h"
 #include "PFClassIDs.h"
+#include "../RandGenerator.h"
+#include "../ifnpub.h"
 
 class PFSimpleActionState:	public IObject,
 							public IPFActionState
@@ -55,4 +53,3 @@ private:
 		RandGenerator m_randGen;
 };
 
-#endif // _PFSIMPLEACTIONSTATE_H_

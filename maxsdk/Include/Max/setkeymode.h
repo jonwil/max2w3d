@@ -11,13 +11,16 @@
  *>	Copyright (c) 2000, All Rights Reserved.
  **********************************************************************/
 
-#ifndef __SETKEYMODE_H__
-#define __SETKEYMODE_H__
+#pragma once
+#include "maxheap.h"
+#include "baseinterface.h"
+#include "strclass.h"
+// forward declarations
+class INode;
+class Animatable;
 
 #define I_SETKEYMODE  0x00002000
 
-//#define SET_KEY_MODE		1<<0
-//#define USE_OTHER_FILTERS					(1<<1)
 #define		SETKEY_IK_PARAMS				(1<<1)
 #define		SETKEY_POS						(1<<2)
 #define		SETKEY_ROT						(1<<3)
@@ -80,19 +83,22 @@ class SetKeyModeInterface : public InterfaceServer {
 
 		virtual BOOL CreateTransformKeysIfBuffersNotPresent(TimeValue, INode *, BOOL ) =0;
 		virtual void SetKeyCommit(void ) =0;
-		virtual void RecursiveSetKeyCommit(const TimeValue &t,Animatable *anim, const TSTR &characterSetName, UINT recursiveFlags = FALSE) =0;
+		virtual void RecursiveSetKeyCommit(const TimeValue& t, Animatable* anim, const MSTR& characterSetName,
+				int flagBit, UINT recursiveFlags = FALSE) = 0;
 		virtual void CommitSetKeys(const BOOL &selectOveride = FALSE) =0;
 		virtual void UpdateSetKeyButton(void)=0;
 	};
 
-class ISetKey {
+class ISetKey: public MaxHeapOperators {
 public:
 	virtual void SetKeyWithoutBuffer(const TimeValue &t) =0;
 	virtual int &SetKeyFlags(void) = 0;
-	virtual void ResetKeyTimes(const TimeValue &src, const TimeValue &dst) {};
+	#pragma warning(push)
+	#pragma warning(disable:4100)
+	virtual void ResetKeyTimes(const TimeValue& src, const TimeValue& dst) {};
+	#pragma warning(pop)
 	virtual void SetCurrentValue(void *v) = 0;
 };
 
-#endif //__SETKEYMODE_H__
 
 

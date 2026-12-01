@@ -1,7 +1,7 @@
 /*! \file IParticleChannelAcceleration.h
     \brief Channel-specific interface for ParticleChannelAcceleration
 				 Acceleration is stored in absolute world coordianates
-				 The acceleration is in units per tick²
+				 The acceleration is in units per tick
 				  The channel is a wrap around ParticleChannelPoint3
 				  The acceleration values are set to zero (Point3::Origin)
 				  after each integration step. Therefore an operator that
@@ -18,8 +18,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELACCELERATION_H_
-#define _IPARTICLECHANNELACCELERATION_H_
+#pragma once
 
 #include "IParticleChannelPoint3.h"
 
@@ -32,4 +31,3 @@
 #define GetParticleChannelAccelerationWInterface(obj) ((IParticleChannelPoint3W*)obj->GetInterface(PARTICLECHANNELACCELERATIONW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELACCELERATION_H_

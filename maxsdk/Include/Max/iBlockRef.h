@@ -10,10 +10,8 @@
 
  *>	Copyright (c) 1998-2002, All Rights Reserved.
  **********************************************************************/
-
-#ifndef _IBLOCKREF_H_
-#define _IBLOCKREF_H_
-
+#pragma once
+#include "inode.h"
 #include "iFnPub.h"
 #include "maxtypes.h"
 
@@ -23,16 +21,12 @@
 // table are called block definitions while a block reference is the object 
 // that references a block definition and is inserted in the scene.
 
-//¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯
-// class IBlockRefComponent
-//
 // This interface models a component of a block reference
-//________________________________________________________________________
 class IBlockRefComponent : public FPMixinInterface 
 {
 	public:
 		// --- Operations on block components
-		virtual const TCHAR* GetName() const = 0;
+		virtual const MCHAR* GetName() const = 0;
 
 		// --- Block management
 		virtual bool Add(IBlockRefComponent* component) = 0;
@@ -65,4 +59,3 @@ inline IBlockRefComponent* GetBlockRefComponent(INode& n)
 }
 
 
-#endif //_IBLOCKREF_H_

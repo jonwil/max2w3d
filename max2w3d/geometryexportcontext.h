@@ -76,7 +76,7 @@ public:
 		HTree(htree),
 		OriginList(origin_list),
 		Origin(origin),
-		OriginTransform(1),
+		OriginTransform(),
 		ProgressMeter(NULL),
 		materialColors(materialColors),
 		numMaterialColors(0),

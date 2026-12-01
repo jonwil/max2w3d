@@ -12,8 +12,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELEVENTSTART_H_
-#define _IPARTICLECHANNELEVENTSTART_H_
+#pragma once
 
 #include "IParticleChannelPTV.h"
 
@@ -27,4 +26,3 @@
 
 
 
-#endif // _IPARTICLECHANNELEVENTSTART_H_

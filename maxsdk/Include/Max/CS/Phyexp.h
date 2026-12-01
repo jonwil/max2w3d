@@ -10,22 +10,16 @@
 
  *>     Copyright (c) Unreal Pictures, Inc. 1997, 1998 All Rights Reserved.
  *******************************************************************************/
+#pragma once
 
-// This header file is included in CS3.2.
-
-// Plugins compiled with this header are incompatible with CS3.0, CS3.01, CS3.1, and CS3.1.1
-
-#ifndef PHYEXP_H
-#define PHYEXP_H
+#include "../maxheap.h"
+#include "../modstack.h"
 
 #ifdef BLD_PHYSIQUE
 #define PHYExport __declspec( dllexport )
 #else
 #define PHYExport __declspec( dllimport )
 #endif
-
-#include "max.h"
-#include "modstack.h"
 
 // this is the interface ID for a Physique Modifier	Interface
 #define I_PHYINTERFACE 0x00100100
@@ -98,7 +92,7 @@
 
 class IPhyFloatingVertex;
 
-class IPhyVertexExport
+class IPhyVertexExport: public MaxHeapOperators
 {
 	public:
 
@@ -107,7 +101,7 @@ class IPhyVertexExport
 		// NOTE: currently only type RIGID_TYPE | RIGID_BLENDED_TYPE are supported
 		PHYExport virtual int GetVertexType() = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 		
 };
 
@@ -128,7 +122,7 @@ class IPhyRigidVertex : public IPhyVertexExport
 		// the world coordinates of the vertex have been transformed by the Inverse	of the INode pointer.
 		PHYExport virtual Point3 GetOffsetVector() = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 		
 };
 
@@ -154,7 +148,7 @@ class IPhyBlendedRigidVertex : public IPhyVertexExport
 		// pointer from GetNode(i)
 		PHYExport virtual float GetWeight(int i) = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 
 };
 
@@ -167,7 +161,7 @@ class IPhyBlendedRigidVertex : public IPhyVertexExport
 // If this Node does contain the Physique Modifier associated with this interface an interface to this object's
 // interface is returned (several object's may share the same physique modifier), else returns NULL.
 
-class IPhyContextExport
+class IPhyContextExport: public MaxHeapOperators
 {
 	public:
 
@@ -197,7 +191,7 @@ class IPhyContextExport
 		// You must call ReleaseVertexInterface to delete the VertexInterface when finished with it.
 		PHYExport virtual void ReleaseVertexInterface(IPhyVertexExport *vertexExport) = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 
 		PHYExport virtual IPhyFloatingVertex *GetFloatingVertexInterface(int i) = 0;
 };
@@ -207,7 +201,7 @@ class IPhyContextExport
 // IPhysiqueExport *phyInterface = (IPhysiqueExport *)( mod->GetInterface(I_PHYINTERFACE) );
 // will return the interface for this Physique Modifier, else returns NULL.
 
-class IPhysiqueExport
+class IPhysiqueExport: public MaxHeapOperators
 {
 
 	public:
@@ -223,7 +217,7 @@ class IPhysiqueExport
 
 		PHYExport virtual int GetInitNodeTM(INode *node, Matrix3 &initNodeTM) = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 
 		PHYExport virtual int Version(void) = 0;
 
@@ -315,7 +309,7 @@ class IPhyDeformableOffsetVertex : public IPhyVertexExport
 		// Deformable Offsets for given frames from the Base Offset Vector.
 		PHYExport virtual Point3 GetDeformOffsetVector(TimeValue t) = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 		
 };
 
@@ -336,7 +330,7 @@ class IPhyDeformableOffsetVertex : public IPhyVertexExport
 //					 With ConvertToRigid(TRUE) you will always get a IPhyRigidVertex 
 //					 from IPhyContextExport->GetVertexInterface(i) 
 
-class IPhyVertexImport
+class IPhyVertexImport: public MaxHeapOperators
 {
 	public:
 
@@ -350,7 +344,7 @@ class IPhyVertexImport
 		// these vertices from being reinitialized by Physique.
 		PHYExport virtual void LockVertex(BOOL lock) = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 };
 
 
@@ -368,7 +362,7 @@ class IPhyRigidVertexImport : public IPhyVertexImport
 		// and no change to the vertex assignment occurs.
 		PHYExport virtual BOOL SetNode(INode *nodePtr) = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 
 };
 
@@ -389,13 +383,13 @@ class IPhyBlendedRigidVertexImport : public IPhyVertexImport
 		// SetWeightedNode returns 0.
 		PHYExport virtual int SetWeightedNode(INode *nodePtr, float weight, BOOL init = FALSE) = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 
 };
 
 
 
-class IPhyContextImport
+class IPhyContextImport: public MaxHeapOperators
 {
 	public:
 
@@ -413,12 +407,12 @@ class IPhyContextImport
 		// You must call ReleaseVertexInterface to delete the VertexInterface when finished with it.
 		PHYExport virtual void ReleaseVertexInterface(IPhyVertexImport *vertexImport) = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 
 };
 
 
-class IPhysiqueImport
+class IPhysiqueImport: public MaxHeapOperators
 {
 	public:
 		
@@ -445,7 +439,7 @@ class IPhysiqueImport
 
 		PHYExport virtual BOOL InitializePhysique(INode *nodePtr, TimeValue t) = 0;
 
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 		
 };
 
@@ -459,7 +453,7 @@ class IPhyFloatingVertex : public IPhyVertexExport
 		PHYExport virtual INode *GetNode(int i) = 0;
 		PHYExport virtual float GetWeight(int i, float &totalweight) = 0;
 		PHYExport virtual Point3 GetOffsetVector(int i) = 0;
-		PHYExport virtual int Execute(int cmd, ULONG arg1=0, ULONG arg2=0, ULONG arg3=0) = 0;
+		PHYExport virtual INT_PTR Execute(int cmd, ULONG_PTR arg1=0, ULONG_PTR arg2=0, ULONG_PTR arg3=0) = 0;
 
 		// GetNumberNodes() returns the number of nodes (bones) assigned to the given Vertex
 		
@@ -477,6 +471,5 @@ class IPhyFloatingVertex : public IPhyVertexExport
 };
 
 
-#endif
 
 

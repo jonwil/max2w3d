@@ -15,34 +15,21 @@
 /*!\file IGameMaterial.h
 \brief IGame material and texture Interfaces.
 */
-#ifndef __IGAMEMATERIAL__H
-#define __IGAMEMATERIAL__H
 #pragma once
 
-#include "max.h"
-#include "stdmat.h"
+#include "../stdmat.h"
+#include "../TextureMapIndexConstants.h"
 #include "IGameProperty.h"
-
-// copied here from stdmat.h -- this is just to allow IGame to be self contained
-#define ID_AM 0   // ambient
-#define ID_DI 1   // diffuse
-#define ID_SP 2   // specular
-#define ID_SH 3   // shininesNs
-#define ID_SS 4   // shininess strength
-#define ID_SI 5   // self-illumination
-#define ID_OP 6   // opacity
-#define ID_FI 7   // filter color
-#define ID_BU 8   // bump 
-#define ID_RL 9   // reflection
-#define ID_RR 10  // refraction 
-#define ID_DP 11  // displacement
+#include "IGameType.h"
 
 class IGameBitmapTex;
 class IGameTextureMap;
 class IGameUVGen;
+class IGameFX;
 
-//!Simple wrapper for max materials
-/*! IGameMaterial An IGame Wrapper around a basic Material.  It provides access to the basic material properties and 
+
+//!Simple wrapper for 3ds Max materials
+/*! IGameMaterial is IGame Wrapper around a basic Material.  It provides access to the basic material properties and 
 Bitmap Textures used by the material.  Any material will be wrapped in this class, but only Standard Material is directly supported
 with API access to the properties.  If the material is not directly supported then the data can be access via the IPropertyContainer
 interface.
@@ -51,33 +38,39 @@ interface.
 class IGameMaterial : public IExportEntity
 {
 public:
-	//! Is the material a Multi Material type - This could be for a Blend or Mix material
-	/*!
-	\return TRUE is Multi material
+	//! Check if the material is a Multi Material type 
+	/*! This could be for a Blend or Mix material
+	\return TRUE if is Multi material
 	*/
 	virtual bool IsMultiType()=0;
 
-	//! Is the material a SubObject style Multi Material  This could be for Max's Multi Subobject material
-	/*!
+	//! Check if the material is a SubObject style Multi Material
+	/*! This could be for 3ds Max's Multi Subobject material
 	\return TRUE is a Subobject material
 	*/
 	virtual bool IsSubObjType()=0;
 
-	//! The material name as seen in the Material Editor
+	//! Get the material name as seen in the Material Editor
 	/*!
-	\return the name of the material
+	\return The name of the material
 	*/
-	virtual TCHAR * GetMaterialName()=0;
+	virtual const MCHAR * GetMaterialName()=0;
 
-	//! The number of sub materials this material maintains
+	//! Get the material class as seen in the Material Editor
+	/*!
+	\return The name of the material class
+	*/
+	virtual const MCHAR * GetMaterialClass()=0;
+
+	//! Get the number of sub materials
 	/*! The value is used by IGameScene::GetSubMaterial
 	\return The number of Sub material
-	\sa GetSubMaterial
+	\sa IGameScene::GetSubMaterial
 	*/
 	virtual int GetSubMaterialCount()=0;
 
 	//! Access to any sub material.
-	/*! The sub material is any material used by a multi material For example, a Top/Bottom material the sub materials
+	/*! The sub material is any material used by a multi material. For example, a Top/Bottom material the sub materials
 	would be the top and bottom
 	\param index Index into the submaterial
 	\return A Pointer to a IGameMaterial
@@ -85,7 +78,7 @@ public:
 	*/
 	virtual IGameMaterial * GetSubMaterial(int index)  =0;
 
-	//! For subobject materials get the MatID for the actual material.  
+	//! Get the MatID for subobject materials 
 	/*! This value represents the MatID used on objects to define what faces receive this material
 	\param subIndex The index of the submaterial to retrieve 
 	\return The MatID of the material
@@ -153,36 +146,40 @@ public:
 	*/
 	virtual IGameTextureMap * GetIGameTextureMap(int index)  =0;
 
-	//! Access to the actual Max material definition
-	/*! This allows developer access to the complete max object if further data access is needed
+	//! Access to the actual 3ds Max material definition
+	/*! This allows developer access to the complete 3ds Max material if further data access is needed
 	\return A pointer to a standard max Mtl class
-	\sa IGameBitmapTex
 	*/
 	virtual Mtl * GetMaxMaterial()=0;
-
-
 };
 
 
-//!Simple wrapper for max textures
-/*! A generic class that wraps all the max texture maps.  This class directly supports the Bitmap Texture.  This can be
-tested for by calling IsObjectSupported.  If it is not supported then access to the paramblocks, if defined can be obtained
-by using the properties interface. The usual texture map properties including coordinate rollout access are provide here
+//!Simple wrapper for 3ds Max textures
+/*! A generic class that wraps all the 3ds Max texture maps.  This class directly supports the Bitmap Texture.  This can be
+tested for by calling IExportEntity::IsEntitySupported.  If it is not supported then access to the paramblocks, if defined can be obtained
+by using the properties interface. The usual texture map properties including coordinate rollout access are provided.
 */
 
 class IGameTextureMap : public IExportEntity
 {
 public:
 
+	//! Get the texture map name as seen in the Material Editor
 	/*! The name of the TextureMap as seen in the material editor/material browser.
 	\returns The name of the texture map
 	*/
-	virtual TCHAR * GetTextureName() = 0;
+	virtual const MCHAR * GetTextureName() = 0;
+
+	//! Get the Texture class as seen in the Material Editor
+	/*!
+	\return The name of the texture class
+	*/
+	virtual const MCHAR * GetTextureClass()=0;
 
 
-	//!Provide access to the actual max definition
+	//!Access to the actual 3ds Max definition
 	/*! This allows the developer to get hold of extra data such as Texture Transforms, specified from the 
-	Coordinates rollout.  You can use the max method of GetUVGen or GetXYZGen for more advanced access
+	Coordinates rollout.  3ds Max method of GetUVGen or GetXYZGen can be used for more advanced access
 	\return A pointer to a max class Texmap
 	*/
 	virtual Texmap * GetMaxTexmap() = 0;
@@ -193,18 +190,24 @@ public:
 	*/
 	virtual IGameUVGen * GetIGameUVGen()=0;
 
-	//! This returns the slot that the bitmap was found in.  
-	/*! It uses the standard Max convention ID_BU  for bump etc..  If this is -1 then it means either the hosting material 
+	//!Get the map channel being used by the texture 
+	/*! 
+	\return The map channel. Valid value is 1..99
+	*/
+	virtual int GetMapChannel() = 0;
+
+	//! Get the slot that the bitmap was found in.  
+	/*! It uses the standard 3ds Max convention ID_BU  for bump etc..  If this is -1 then it means either the hosting material 
 	was  not a standard material and the channel conversion could not be performed based on the active shader.
-	\return the Slot definition.  This can be -1 signifying an unsupported material.
+	\return The Slot definition.  Return -1 for an unsupported material.
 	*/
 	virtual int GetStdMapSlot()=0;
 
-	//! The filename of the bitmap used by the Bitmap Texture
+	//! Get the filename of the bitmap used by the Bitmap Texture
 	/*!
 	\return The name of bitmap file
 	*/
-	virtual TCHAR * GetBitmapFileName()=0;
+	virtual const MCHAR * GetBitmapFileName()=0;
 
 	//! Get the Clip U Data from a the Bitmap Texture
 	/*!
@@ -243,12 +246,12 @@ class IGameBitmapTex : public IExportEntity
 public:
 
 	virtual BitmapTex* GetMaxBitmapTex()=0;
-
-
-
 };
 */
-//!simple wrapper for UVGen type data
+
+
+
+//!Simple wrapper for UVGen type data
 /*!This is basically a helper class to access some data from the Coordinate Rollout panel.  All data is extracted
 from the paramblock, and access is provided by support methods that handle the Property Container Access.  This data
 is used to extract the actual Matrix used.  However it can be animated, so using this data the matrix can be recontructed.
@@ -307,4 +310,5 @@ public:
 	virtual GMatrix GetUVTransform() = 0;
 
 };
-#endif 
+
+

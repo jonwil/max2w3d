@@ -17,17 +17,21 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLEOBEJCTEXT_H_
-#define _IPARTICLEOBEJCTEXT_H_
+#pragma once
 
-#include "Max.h"
-
+#include "ifnpub.h"
+#include "maxtypes.h"
+#include <Geom/point3.h>
+#include "geom/quat.h"
+// forward declarations
+class View;
 
 // interface ID
 #define PARTICLEOBJECTEXT_INTERFACE Interface_ID(0x66c2429a, 0x38d60a0b) 
 
-#define GetParticleObjectExtInterface(obj) ((IParticleObjectExt*)obj->GetInterface(PARTICLEOBJECTEXT_INTERFACE)) 
-
+#define GetParticleObjectExtInterface(obj) ((IParticleObjectExt*)(obj)->GetInterface(PARTICLEOBJECTEXT_INTERFACE)) 
+#pragma warning(push)
+#pragma warning(disable:4100)
 class IParticleObjectExt : public FPMixinInterface
 {
 public:
@@ -305,12 +309,13 @@ public:
 	// smaller steps up to the frame 10. The script will be called after each integration
 	// step to update particle properties. Name of the file is stored by the particle system
 	// Parameters:
-	//		TCHAR *script
+	//		MCHAR *script
 	//			The maxscript
-	//		TCHAR *file
+	//		MCHAR *file
 	//			The file name for the script file.
-	virtual void SetEveryStepUpdateScriptLine(TCHAR* script) { ; }
-	virtual void SetEveryStepUpdateScriptFile(TCHAR* file) { ; }
+	virtual void SetEveryStepUpdateScriptLine(const MCHAR* script) { ; }
+	virtual void SetEveryStepUpdateScriptFile(const MCHAR* file) { ; }
+
 
 	// Implemented by the Plug-in
 	// This method defines a maxscript to be executed after last step of particle system
@@ -323,12 +328,12 @@ public:
 	// You can use both SetUpdateScript and SetFinalUpdateScript methods at the same time.
 	// Name of the file is stored by the particle system.
 	// Parameters:
-	//		TCHAR *script
+	//		MCHAR *script
 	//			The maxscript
-	//		TCHAR *file
+	//		MCHAR *file
 	//			The file name for the script file.
-	virtual void SetFinalStepUpdateScriptLine(TCHAR* script) { ; }
-	virtual void SetFinalStepUpdateScriptFile(TCHAR* file) { ; }
+	virtual void SetFinalStepUpdateScriptLine(const MCHAR* script) { ; }
+	virtual void SetFinalStepUpdateScriptFile(const MCHAR* file) { ; }
 
 	// Implemented by the Plug-in
 	// This methods envokes execution of update scripts
@@ -617,4 +622,5 @@ public:
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLEOBJECTEXT_INTERFACE); }
 };
 
-#endif // _IPARTICLEOBJECTEXT_H_
+#pragma warning(pop)
+

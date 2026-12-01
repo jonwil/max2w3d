@@ -1,13 +1,24 @@
+//**************************************************************************/
+// Copyright (c) 1998-2006 Autodesk, Inc.
+// All rights reserved.
+//
+//  Use of this software is subject to the terms of the Autodesk license 
+//  agreement provided at the time of installation or download, or which 
+//  otherwise accompanies this software in either electronic or hard copy form.
+//**************************************************************************/
+//
+// \TODO Consider these classes for a move to maxsdk/samples/modifiers/flex/...
+//
+#pragma once
 
-#ifndef __ILAG__H
-#define __ILAG__H
-
+#include "maxheap.h"
 #include "iFnPub.h"
+#include "object.h"
 
 #define LAZYID 0xDE17A34f, 0x8A41E2B0
 
 
-class SpringClass
+class SpringClass: public MaxHeapOperators
 {
 public:
 	Point3 vel, pos, init_pos;
@@ -21,16 +32,17 @@ public:
 	float mass;
 };
 
-class EdgeBondage
+class EdgeBondage: public MaxHeapOperators
 {
+// Warning - instances of this class are saved as a binary blob to scene file
+// Adding/removing members will break file i/o
 public:
 	float dist;
 	int v1,v2;
 	int flags;
 };
 
-
-class CacheClass
+class CacheClass: public MaxHeapOperators
 {
 public:
 Point3 vel, pos;
@@ -101,28 +113,7 @@ class LagModData : public LocalModData {
 			{
 			SelfNode = NULL;
 			}	
-		LocalModData*	Clone()
-			{
-			LagModData* d = new LagModData();
-			d->id = id;
-			d->SelfNode = NULL;
-			isMesh = FALSE;
-			isPatch = FALSE;
-
-			computeEdges = TRUE;
-			addSprings = FALSE;
-			removeSprings = FALSE;
-			simpleSoft = FALSE;
-			d->edgeSprings = edgeSprings;
-			d->esel = esel;
-			d->wsel = wsel;
-			d->psel = psel;
-//			d->edgeSprings = edgeSpings;
-//			d->WholeFrameCache = WholeFrameCache;
-
-			return d;
-
-			}	
+ 		LocalModData*	Clone();                     	
 
 
 	};
@@ -326,4 +317,3 @@ class ILagMod : public FPMixinInterface
 
 
 
-#endif // __ILAG__H

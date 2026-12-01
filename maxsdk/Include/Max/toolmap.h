@@ -10,11 +10,12 @@
  *>	Copyright (c) 1994, All Rights Reserved.
  **********************************************************************/
 
-#ifndef __TOOLMAP__
-#define __TOOLMAP__
+#pragma once
+#include "maxheap.h"
+#include "tab.h"
 
 
-class msgdata {
+class msgdata: public MaxHeapOperators {
 public:
 	int recipient;
 	int subindex;
@@ -25,7 +26,7 @@ public:
 
 
 
-class tooltabentry {
+class tooltabentry: public MaxHeapOperators {
 
 private:
 
@@ -49,4 +50,3 @@ class ToolTab : public Tab<tooltabentry *> {
 
 
 
-#endif //_TOOLMAP_

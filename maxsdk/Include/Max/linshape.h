@@ -1,40 +1,55 @@
-/**********************************************************************
- *<
-	FILE: linshape.h
+//**************************************************************************/
+// Copyright (c) 1998-2006 Autodesk, Inc.
+// All rights reserved.
+// 
+//  Use of this software is subject to the terms of the Autodesk license 
+//  agreement provided at the time of installation or download, or which 
+//  otherwise accompanies this software in either electronic or hard copy form.
+//**************************************************************************/
+// FILE:        linshape.h
+// DESCRIPTION: Defines a Linear Shape Object Class
+// AUTHOR:      Tom Hudson
+// HISTORY:     created 31 October 1995
+//**************************************************************************/
 
-	DESCRIPTION:  Defines a Linear Shape Object Class
+#pragma once
 
-	CREATED BY: Tom Hudson
-
-	HISTORY: created 31 October 1995
-
- *>	Copyright (c) 1995, All Rights Reserved.
- **********************************************************************/
-
-#ifndef __LINSHAPE_H__ 
-
-#define __LINSHAPE_H__
-
+#include "object.h"
 #include "polyshp.h"
+
 extern CoreExport Class_ID  linearShapeClassID; 
 
+#pragma warning(push)
+#pragma warning(disable:4239)
+
+/*! \sa  Class ShapeObject, Class PolyShape, ~{ Shapes and Splines }~.\n\n
+\par Description:
+This class represents a linear shape object. This class is similar to a
+<b>SplineShape</b> except this class uses a <b>PolyShape</b> as its data while
+a <b>SplineShape</b> uses a <b>BezierShape</b> as its data. Therefore this is a
+shape made up of entirely linear segments. All methods of this class are
+implemented by the system.
+\par Data Members:
+<b>PolyShape shape;</b>\n\n
+The PolyShape that holds the linear shape.  */
 class LinearShape : public ShapeObject {			   
 	private:
 		Interval geomValid;
 		Interval topoValid;
 		Interval selectValid;
-		DWORD_PTR validBits; // for the remaining constant channels
-			// WIN64 Cleanup: Shuler
+		ChannelMask validBits; // for the remaining constant channels
 		void CopyValidity(LinearShape *fromOb, ChannelMask channels);
 
 	protected:
 		//  inherited virtual methods for Reference-management
-		RefResult NotifyRefChanged(Interval changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message );
+		RefResult NotifyRefChanged(const Interval& changeInt, RefTargetHandle hTarget, PartID& partID, RefMessage message, BOOL propagate );
 
 	public:
 		PolyShape		shape;
 
+		/*! \remarks Constructor. */
 		CoreExport LinearShape();
+		/*! \remarks Destructor. */
 		CoreExport ~LinearShape();
 
 		CoreExport LinearShape &operator=(LinearShape &from);
@@ -46,8 +61,7 @@ class LinearShape : public ShapeObject {
 		CoreExport void Snap(TimeValue t, INode* inode, SnapInfo *snap, IPoint2 *p, ViewExp *vpt);
 		CoreExport int Display(TimeValue t, INode* inode, ViewExp *vpt, int flags);
 		CoreExport CreateMouseCallBack* GetCreateMouseCallBack();
-		CoreExport RefTargetHandle Clone(RemapDir& remap = NoRemap());
-		
+		CoreExport RefTargetHandle Clone(RemapDir& remap);
 		// From Object			 
 		CoreExport ObjectState Eval(TimeValue time);
 		CoreExport Interval ObjectValidity(TimeValue t);
@@ -80,12 +94,13 @@ class LinearShape : public ShapeObject {
 
 		CoreExport DWORD GetSubselState();
 
-		// From ShapeObject
-		CoreExport ObjectHandle CreateTriObjRep(TimeValue t);  // for rendering, also for deformation		
+		// From BaseObject
 		CoreExport void GetWorldBoundBox(TimeValue t, INode *inode, ViewExp* vpt, Box3& box );
 		CoreExport void GetLocalBoundBox(TimeValue t, INode *inode, ViewExp* vpt, Box3& box );
+
+		// From ShapeObject
 		CoreExport int NumberOfVertices(TimeValue t, int curve);
-		CoreExport int NumberOfCurves();
+		CoreExport int NumberOfCurves(TimeValue t);
 		CoreExport BOOL CurveClosed(TimeValue t, int curve);
 		CoreExport Point3 InterpCurve3D(TimeValue t, int curve, float param, int ptype=PARAM_SIMPLE);
 		CoreExport Point3 TangentCurve3D(TimeValue t, int curve, float param, int ptype=PARAM_SIMPLE);
@@ -93,6 +108,21 @@ class LinearShape : public ShapeObject {
 		CoreExport int NumberOfPieces(TimeValue t, int curve);
 		CoreExport Point3 InterpPiece3D(TimeValue t, int curve, int piece, float param, int ptype=PARAM_SIMPLE);
 		CoreExport Point3 TangentPiece3D(TimeValue t, int curve, int piece, float param, int ptype=PARAM_SIMPLE);
+		/*! \remarks This method is available in release 3.0 and later
+		only.\n\n
+		This method provides access to the material IDs of the shape. It
+		returns the material ID of the specified segment of the specified curve
+		of this shape at the time passed. There is a default implementation so
+		there is no need to implement this method if the shape does not support
+		material IDs.\n\n
+		Note: <b>typedef unsigned short MtlID;</b>
+		\par Parameters:
+		<b>TimeValue t</b>\n\n
+		The time to evaluate the sub-curve.\n\n
+		<b>int curve</b>\n\n
+		The zero based index of the curve to evaluate.\n\n
+		<b>int piece</b>\n\n
+		The sub-curve (segment) to evaluate. */
 		CoreExport MtlID GetMatID(TimeValue t, int curve, int piece);
 		BOOL CanMakeBezier() { return TRUE; }
 		CoreExport void MakeBezier(TimeValue t, BezierShape &shape);
@@ -101,25 +131,30 @@ class LinearShape : public ShapeObject {
 		CoreExport int MakeCap(TimeValue t, MeshCapInfo &capInfo, int capType);
 		CoreExport int MakeCap(TimeValue t, PatchCapInfo &capInfo);
 
+		/*! \remarks Returns the <b>shape</b> data member. */
 		PolyShape& GetShape() { return shape; }
 
 		// This does the job of setting all points in the PolyShape to "POLYPT_KNOT"
 		// types, and removing the "POLYPT_INTERPOLATED" flag.  This is because the
 		// LinearShape knows nothing about its origin
+		/*! \remarks This method does the job of setting all points in the
+		PolyShape to <b>POLYPT_KNOT</b> types, and removing the
+		<b>POLYPT_INTERPOLATED</b> flag. This is because the LinearShape knows
+		nothing about its origin. */
 		CoreExport void SetPointFlags();
 
 		// Animatable methods
 
-		void DeleteThis() { delete this; }
+		CoreExport void DeleteThis();
 		void FreeCaches() { shape.InvalidateGeomCache(FALSE); }
 		Class_ID ClassID() { return linearShapeClassID; }
-		CoreExport void GetClassName(TSTR& s);
-		void NotifyMe(Animatable *subAnim, int message) {}
+		CoreExport void GetClassName(MSTR& s, bool localized = true) const override;
+		void NotifyMe(Animatable* subAnim, int message) { UNUSED_PARAM(subAnim); UNUSED_PARAM(message);}
 		int IsKeyable() { return 0;}
-		int Update(TimeValue t) { return 0; }
+		int Update(TimeValue t) { UNUSED_PARAM(t); return 0; }
 		BOOL BypassTreeView() { return TRUE; }
 		// This is the name that will appear in the history browser.
-		CoreExport TCHAR *GetObjectName();
+		CoreExport const MCHAR *GetObjectName(bool localized = true) const override;
 
 		// IO
 		CoreExport IOResult Save(ISave *isave);
@@ -132,6 +167,7 @@ class LinearShape : public ShapeObject {
 		CoreExport void InvalidateGeomCache();
 	};				
 
+#pragma warning(pop)
+
 CoreExport ClassDesc* GetLinearShapeDescriptor();
 
-#endif // __LINSHAPE_H__

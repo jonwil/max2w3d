@@ -10,12 +10,10 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELMATRIX3_H_
-#define _IPARTICLECHANNELMATRIX3_H_
-
-#include "max.h"
+#pragma once
 
 #include "PFExport.h"
+#include "../ifnpub.h"
 
 // generic particle channel "Matrix3"
 // interface ID
@@ -52,7 +50,7 @@ public:
     */
 
     	/*! \fn virtual const Matrix3&	GetValue(int index) const = 0;
-    	*  \brief Get property for particle with index
+    	*  \brief Gets a property for the particle by index.
       */
 	virtual const Matrix3&	GetValue(int index) const = 0;
 
@@ -62,9 +60,9 @@ public:
 	virtual bool			IsGlobal() const = 0;
 
     	/*! \fn virtual const Matrix3&	GetValue() const = 0;
-    	*  \brief If channel is global returns the global value
-	If channel is not global returns value of the first particle
- 	Returns bounding box for all particles
+    	*  \brief If the channel is global, returns the global value. If the channel is not global, 
+      *   returns the value of the first particle.
+ 	Returns bounding box for all particles.
       */
 	virtual const Matrix3&	GetValue() const = 0;
 
@@ -72,6 +70,7 @@ public:
     	*  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELMATRIX3R_INTERFACE); }
+	/** @} */
 };
 
 class IParticleChannelMatrix3W : public FPMixinInterface
@@ -92,17 +91,17 @@ public:
 
 	END_FUNCTION_MAP
 
-     /** @defgroup IParticleChannelMatrix3 IParticleChannelMatrix3.h
+     /** @addtogroup IParticleChannelMatrix3
     *  @{
     */
 
    	/*! \fn virtual void	SetValue(int index, const Matrix3& v) = 0;
-    	*  \brief Set property for particle with index
+    	*  \brief Sets a property for particle by index.
       */
 	virtual void	SetValue(int index, const Matrix3& v) = 0;
 
     	/*! \fn virtual void	SetValue(const Matrix3& v) = 0;
-    	*  \brief Set property for all particles at once thus making the channel global
+    	*  \brief Sets a property for all particles at once, thus making the channel global.
       */
 	virtual void	SetValue(const Matrix3& v) = 0;
 
@@ -110,6 +109,6 @@ public:
     	*  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELMATRIX3W_INTERFACE); }
+	/** @} */
 };
 
-#endif // _IPARTICLECHANNELMATRIX3_H_

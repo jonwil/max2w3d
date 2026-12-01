@@ -13,8 +13,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELSCALE_H_
-#define _IPARTICLECHANNELSCALE_H_
+#pragma once
 
 #include "IParticleChannelPoint3.h"
 
@@ -27,4 +26,3 @@
 #define GetParticleChannelScaleWInterface(obj) ((IParticleChannelPoint3W*)obj->GetInterface(PARTICLECHANNELSCALEW_INTERFACE))
 
 
-#endif // _IPARTICLECHANNELSCALE_H_

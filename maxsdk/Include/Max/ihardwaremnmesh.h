@@ -10,13 +10,13 @@
 
  *>	Copyright (c) 2000, All Rights Reserved.
  **********************************************************************/
+#pragma once
 
-#ifndef _IHARDWARE_MNMESH_H_
-#define _IHARDWARE_MNMESH_H_
+#include "baseinterface.h"
+// forward declarations
+class MNMesh;
 
 #define IHARDWARE_MNMESH_INTERFACE_ID Interface_ID(0x65b154eb, 0x87d2b74)
-
-class MNMesh;
 
 class IHardwareMNMesh : public BaseInterface
 {
@@ -27,4 +27,3 @@ public:
 	virtual LifetimeType	LifetimeControl() { return noRelease; }
 };
 
-#endif

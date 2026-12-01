@@ -10,11 +10,9 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _ICHANNELCONTAINER_H_
-#define _ICHANNELCONTAINER_H_
+#pragma once
 
-#include "Max.h"
-
+#include "../ifnpub.h"
 
 // interface ID
 #define CHANNELCONTAINER_INTERFACE Interface_ID(0x74f93c00, 0x1eb34600) 
@@ -76,8 +74,8 @@ public:
 	/*! \fn IObject* GetPublicChannel(int id_PartA, int id_PartB)
 	*  \brief FnPub alternative for the method virtual IObject* GetChannel.
 	*  \brief Essentially takes in the two (2) components that make up the full Interface_ID CHANNELCONTAINER_INTERFACE
-	*  \param id_PartA: Corresponds to 0x74f93c00.  Look at #define CHANNELCONTAINER_INTERFACE Interface_ID(0x74f93c00, 0x1eb34600)
-	*  \param id_partB: Corresponds to 0x1eb34600.  Look at #define CHANNELCONTAINER_INTERFACE Interface_ID(0x74f93c00, 0x1eb34600)
+	*  \param id_PartA: Corresponds to 0x74f93c00.  Look at \#define CHANNELCONTAINER_INTERFACE Interface_ID(0x74f93c00, 0x1eb34600)
+	*  \param id_PartB: Corresponds to 0x1eb34600.  Look at \#define CHANNELCONTAINER_INTERFACE Interface_ID(0x74f93c00, 0x1eb34600)
 	*/
 	IObject* GetPublicChannel(int id_PartA, int id_PartB)
 	{ return GetChannel( Interface_ID(id_PartA, id_PartB), NULL); }
@@ -100,7 +98,8 @@ public:
       \param iChanID: interface id of channel to be present in the container\n
       \param channelClassID: if interface is not present then create particle channel with the classID\n
       \param isWrapper: if true then the created particle channel is wrapper\n
-      \param wrappingReadID & wrappingWriteID: read & write ID for wrapping the particle channel\n
+      \param wrappingReadID: read ID for wrapping the particle channel\n
+	  \param wrappingWriteID: write ID for wrapping the particle channel\n
       \param isTransferable: if true then the channel is transferable (contrary to temporary)\n
       \param creatorAction: the parameter is used to record an action that created the channel\n
                       this record can be used later on to identify if the action needs to initialize the
@@ -110,8 +109,8 @@ public:
       \param initChannel: if the channel was created by the same action node then it's responsibility of
                       the action to initialize values\n
      */
-	virtual IObject* EnsureChannel(Interface_ID& iChanID, Class_ID& channelClassID, 
-									bool isWrapper, Interface_ID& wrappingReadID, Interface_ID& wrappingWriteID,
+	virtual IObject* EnsureChannel(const Interface_ID& iChanID, const Class_ID& channelClassID, 
+									bool isWrapper, const Interface_ID& wrappingReadID, const Interface_ID& wrappingWriteID,
 									bool isTransferable=TRUE, INode* creatorAction=NULL, Object* privateOwner=NULL,
 									bool* initChannel=NULL) = 0;
 
@@ -123,7 +122,8 @@ public:
       \param iChanID: interface id of channel to be present in the container\n
       \param channelClassID: if interface is not present then create particle channel with the classID\n
       \param isWrapper: if true then the created particle channel is wrapper\n
-      \param wrappingReadID & wrappingWriteID: read & write ID for wrapping the particle channel\n
+	  \param wrappingReadID: read ID for wrapping the particle channel\n
+	  \param wrappingWriteID: write ID for wrapping the particle channel\n
       \param isTransferable: if true then the channel is transferable (contrary to temporary)\n
       \param creatorAction: the parameter is used to record an action that created the channel\n
                       this record can be used later on to identify if the action needs to initialize the
@@ -133,14 +133,14 @@ public:
       \param initChannel: if the channel was created by the same action node then it's responsibility of
                       the action to initialize values\n
      */
-	virtual BaseInterface* EnsureInterface(Interface_ID& iChanID, Class_ID& channelClassID, 
-									bool isWrapper, Interface_ID& wrappingReadID, Interface_ID& wrappingWriteID,
+	virtual BaseInterface* EnsureInterface(const Interface_ID& iChanID, const Class_ID& channelClassID, 
+									bool isWrapper, const Interface_ID& wrappingReadID, const Interface_ID& wrappingWriteID,
 									bool isTransferable=TRUE, INode* creatorAction=NULL, Object* privateOwner=NULL,
 									bool* initChannel=NULL) = 0;
 
     /*! \fn virtual BaseInterface* GetPrivateInterface(Interface_ID id, Object* privateOwner) = 0;
     *  \brief Returns an interface of a channel with the given interface id and private owner.
-	 \param iChanID: interface id of channel to be present in the container. \n
+	 \param id: interface id of channel to be present in the container. \n
 	 \param privateOwner: the parameter is used to identify a private owner of the channel.\n
      */
 	virtual BaseInterface* GetPrivateInterface(Interface_ID id, Object* privateOwner) = 0;
@@ -187,4 +187,3 @@ public:
 };
 
 
-#endif // _ICHANNELCONTAINER_H_

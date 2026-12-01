@@ -1,187 +1,265 @@
-/**********************************************************************
- *<
-	FILE: bezfont.h
+//**************************************************************************/
+// Copyright (c) 1998-2006 Autodesk, Inc.
+// All rights reserved.
+// 
+//  Use of this software is subject to the terms of the Autodesk license 
+//  agreement provided at the time of installation or download, or which 
+//  otherwise accompanies this software in either electronic or hard copy form.
+//**************************************************************************/
+// FILE:        bezfont.h
+// DESCRIPTION: Bezier Font Support methods
+// AUTHOR:      Tom Hudson
+// HISTORY:     Created 1 November 1995
+//**************************************************************************/
 
-	DESCRIPTION: Bezier Font Support methods
+#pragma once
 
-	CREATED BY: Tom Hudson
-
-	HISTORY: Created 1 November 1995
-
- *> Copyright (c) 1995, All Rights Reserved.
- **********************************************************************/
-
-#ifndef __BEZFONT_H__
-
-#define __BEZFONT_H__
-
-#include "plugin.h"
+#include "maxheap.h"
+#include <WTypes.h>
+#include "coreexp.h"
+#include "strclass.h"
 
 // Forward references
 class BezFontManager;
+class ClassDesc;
+class DllDir;
+class BezierShape;
 
-class BezFontMetrics {
-    public:
-	   	LONG   Height;
-	    LONG   Ascent;
-	    LONG   Descent;
-	    LONG   InternalLeading;
-	    LONG   ExternalLeading;
-	    LONG   AveCharWidth;
-	    LONG   MaxCharWidth;
-	    LONG   Weight;
-	    LONG   Overhang;
-	    LONG   DigitizedAspectX;
-	    LONG   DigitizedAspectY;
-	    BCHAR  FirstChar;
-	    BCHAR  LastChar;
-	    BCHAR  DefaultChar;
-	    BCHAR  BreakChar;
-	    BYTE   Italic;
-	    BYTE   Underlined;
-	    BYTE   StruckOut;
-	    BYTE   PitchAndFamily;
-	    BYTE   CharSet;
-	    DWORD  Flags;
-	    UINT   SizeEM;
-	    UINT   CellHeight;
-	    UINT   AvgWidth;
-		CoreExport BezFontMetrics() {}	// To Do; Fill in fields with reasonable values
-		CoreExport BezFontMetrics(NEWTEXTMETRIC *from);
-	};
+class BezFontMetrics: public MaxHeapOperators {
+public:
+	LONG   Height = 0;
+	LONG   Ascent = 0;
+	LONG   Descent = 0;
+	LONG   InternalLeading = 0;
+	LONG   ExternalLeading = 0;
+	LONG   AveCharWidth = 0;
+	LONG   MaxCharWidth = 0;
+	LONG   Weight = 0;
+	LONG   Overhang = 0;
+	LONG   DigitizedAspectX = 0;
+	LONG   DigitizedAspectY = 0;
+	BCHAR  FirstChar = _T('\0');
+	BCHAR  LastChar = _T('\0');
+	BCHAR  DefaultChar = _T('\0');
+	BCHAR  BreakChar = _T('\0');
+	BYTE   Italic = 0;
+	BYTE   Underlined = 0;
+	BYTE   StruckOut = 0;
+	BYTE   PitchAndFamily = 0;
+	BYTE   CharSet = 0;
+	DWORD  Flags = 0;
+	UINT   SizeEM = 0;
+	UINT   CellHeight = 0;
+	UINT   AvgWidth = 0;
+	CoreExport BezFontMetrics() {}
+	CoreExport BezFontMetrics(const NEWTEXTMETRIC *from);
+};
 
 // BezFontInfo type
 #define BEZFONT_TRUETYPE	0
 #define BEZFONT_OTHER		1
 
 // BezFontInfo flags
-// None currently defined
+#define BEZFONT_FLAG_USES_METRICS (1<<0)
 
-class BezFontInfo {
-	public:
-		TSTR name;
-		TSTR style;
-		int type;		// See above
-		DWORD flags;	// See above
-		BezFontMetrics metrics;
-		BezFontInfo() {}
-		BezFontInfo(TSTR n, TSTR s, int t, DWORD f, BezFontMetrics &m) { name=n; style=s; type=t; flags=f; metrics=m; }
-		CoreExport BezFontInfo &operator=(BezFontInfo &from);
-	};
+class BezFontInfo: public MaxHeapOperators {
+public:
+	MSTR family;	// Family name (i.e. "Arial")
+	MSTR name;		// Full name (i.e. "Arial Italic")
+	MSTR style;		// Style name (i.e. "Italic")
+	int type = 0;		// See above
+	DWORD flags = 0;	// See above
+	BezFontMetrics metrics;
+	BezFontInfo() {}
+	BezFontInfo(MSTR fam, MSTR n, MSTR s, int t, DWORD f, const BezFontMetrics &m) { family=fam; name=n; style=s; type=t; flags=f; metrics=m; }
+	CoreExport BezFontInfo &operator=(const BezFontInfo &from);
+};
 
-// A class for Dlls to use for info that will be sent back to them at load time
-class DllData {
-	public:
-		DllData() {}
-	};
+/**
+* A class for Dlls to use for info that will be sent back to them at load time.
+*/
+class DllData: public MaxHeapOperators {
+public:
+	DllData() {}
+};
 
-// This is a callback class which is used to process font enumerations
-class BezFontEnumProc {
-	public:
-		virtual BOOL CALLBACK Entry(BezFontInfo &info, LPARAM userInfo)=0;
-	};
+/**
+* This is a callback class which is used to process font enumerations
+*/
+class BezFontEnumProc: public MaxHeapOperators {
+public:
+	virtual ~BezFontEnumProc() {}
+	virtual BOOL CALLBACK Entry(BezFontInfo &info, LPARAM userInfo)=0;
+};
 
-// A special enumerator for the font manager
-class BezFontMgrEnumProc {
-	public:
-		BezFontManager *mgr;
-		CoreExport BOOL CALLBACK Entry(BezFontInfo &info, LPARAM userInfo, DllData *dllData);
-		void SetMgr(BezFontManager *m) { mgr = m; }
-	};
+/**
+* A special enumerator for the font manager
+*/
+class BezFontMgrEnumProc: public MaxHeapOperators {
+public:
+	BezFontManager *mgr;
+	CoreExport BOOL CALLBACK Entry(BezFontInfo &info, LPARAM userInfo, DllData *dllData);
+	void SetMgr(BezFontManager *m) { mgr = m; }
+};
 
-// A class for listing font input dlls
-class BezFontDll {
-	public:
-		ClassDesc *dll;
-		BezFontDll() { dll=NULL; }
-		BezFontDll(ClassDesc *d) { dll = d; }
-	};
+/**
+* A class for listing font input dlls
+*/
+class BezFontDll: public MaxHeapOperators {
+public:
+	ClassDesc* dll;
+	BezFontDll() { dll = NULL; }
+	BezFontDll(ClassDesc* d) { dll = d; }
+};
 
 typedef Tab<BezFontDll *> BezFontDllTab;
 
-// A class for providing access to required Max internals
-class FontMgrInterface {
-     public:
-		virtual HINSTANCE	AppInst() = 0;
-		virtual HWND		AppWnd() = 0;
-		virtual DllDir		*AppDllDir() = 0;
-    	virtual int			GetFontDirCount() = 0;
-		virtual TCHAR		*GetFontDir (int i) = 0;
-	};
+
+/**
+* A class for providing access to required 3ds Max internals
+*/
+class FontMgrInterface: public MaxHeapOperators {
+public:
+	virtual ~FontMgrInterface() {}
+	virtual HINSTANCE	AppInst() = 0;
+	virtual HWND		AppWnd() = 0;
+	virtual DllDir*		AppDllDir() = 0;
+	virtual int			GetFontDirCount() = 0;
+	virtual MSTR GetFontDir (int i) = 0;
+};
 
 typedef int BEZFONTHANDLE;
 
-// A class used for listing the fonts we currently have available
-class AvailableFont {
-	public:
-		BezFontInfo info;
-		DllData *dllData;
-		INT_PTR dllIndex;	// The index of the DLL which provides this font (in BezFontDllTab)
-		AvailableFont() { dllData = NULL; }
-		AvailableFont(BezFontInfo &i, INT_PTR di, DllData *dd=NULL) { info=i; dllIndex=di; dllData=dd; }
-		~AvailableFont() { if(dllData) delete dllData; }
-	};
+/**
+* A class used for listing the fonts we currently have available
+*/
+class AvailableFont: public MaxHeapOperators {
+public:
+	BezFontInfo info;
+	DllData *dllData;
+	INT_PTR dllIndex;	// The index of the DLL which provides this font (in BezFontDllTab)
+	AvailableFont() { dllData = NULL; }
+	AvailableFont(BezFontInfo &i, INT_PTR di, DllData *dd=NULL) { info=i; dllIndex=di; dllData=dd; }
+	CoreExport ~AvailableFont();
+};
 
 typedef Tab<AvailableFont *> AvailableFontTab;
 
-// The basic bezier font class
-class BezFont {
-	public:
-		CoreExport BezFont() { }
-		CoreExport virtual void EnumerateFonts(BezFontMgrEnumProc &proc, LPARAM userInfo)=0;
-		CoreExport virtual int OpenFont(TSTR name, DWORD flags, DllData *dllData)=0;
-		CoreExport virtual void CloseFont()=0;
-		CoreExport virtual BOOL BuildCharacter(UINT index, float height, BezierShape &shape, float &width, int fontShapeVersion=1)=0;
-	};
 
-// A class used to list the fonts currently open
-class OpenBezFont {
-	public:
-		int index;			 	// The index in AvailableFont
-		DWORD flags;			// The style flags
-		BEZFONTHANDLE handle;	// The handle we know it by
-		int count;				// The number of users
-		BezFont *loader;		// The loader for the font
-		OpenBezFont() {}
-		OpenBezFont(int i, DWORD f, BEZFONTHANDLE h, BezFont *l) { index=i; flags=f; handle=h; count=1; loader=l; }
-		~OpenBezFont();
-	};
+/**
+* This class is the basic bezier font class.
+* It declares a common interface to all implementation
+*/
+class BezFont: public MaxHeapOperators {
+public:
+	CoreExport BezFont() { }
+	CoreExport virtual ~BezFont();
+	CoreExport virtual void EnumerateFonts(BezFontMgrEnumProc& proc, LPARAM userInfo)=0;
+	CoreExport virtual int OpenFont(MSTR name, DWORD flags, DllData *dllData)=0;
+	CoreExport virtual void CloseFont()=0;
+	CoreExport virtual BOOL BuildCharacter(UINT index, float height, BezierShape& shape, float& width, int fontShapeVersion=1)=0;
+};
+
+/**
+* This class extends BezFont class
+* It adds GetFont() which returns the font handle currently opened.
+*/
+class BezFontEX: public BezFont{
+public:
+	/** 
+	* Get the handle to a logical font currently opened.
+	* \return HFONT, handle to a logical font
+	*/
+	CoreExport virtual HFONT GetFont() = 0;
+};
+
+/**
+* This class extends the BezFontEX class which extends the function BuildCharacter() 
+* to obtain glyph outline data from a character based on its TrueType glyph index.
+*/
+class BezFontEX2: public BezFontEX
+{
+public:
+	/** 
+	* Build the character shape.
+	* \param index TrueType Glyph Index of a character if ggo_native is true, or a character code if ggo_native is false
+	* \param height the request height
+	* \param width the width to return
+	* \param fontShapeVersion The version. Default value of 1
+	* \param shape the built BezierShape result of the character
+	* \param ggo_native if true, build character shape of glyph outline data on TrueType Glyph Index, otherwise on a character code
+	* \return BOOL, TRUE on success, FALSE on failure
+	*/
+	CoreExport virtual BOOL BuildCharacterEx(UINT index, float height, BezierShape& shape, float& width, int fontShapeVersion=1, bool ggo_native= false) = 0;
+};
+
+/**
+* A class used to list the fonts currently open
+*/
+class OpenBezFont: public MaxHeapOperators {
+public:
+	//! The index in AvailableFont
+	int index;
+	//! The style flags
+	DWORD flags;
+	//! The handle we know the font by
+	BEZFONTHANDLE handle;
+	//! The number of users
+	int count;
+	//! The loader for the font
+	BezFont* loader;
+	OpenBezFont() {}
+	OpenBezFont(int i, DWORD f, BEZFONTHANDLE h, BezFont *l) { index=i; flags=f; handle=h; count=1; loader=l; }
+	CoreExport ~OpenBezFont();
+};
 
 typedef Tab<OpenBezFont *> OpenBezFontTab;
 
-// This is the interface into Bezier fonts within the MAX system.
-// This includes TrueType fonts and any other fonts supported via
-// plugins.
-
-// OpenFont flags
-// None currently defined
-
-class BezFontManager {
+/** \brief Manages Bezier Fonts in 3ds Max.
+*  This is the interface into Bezier fonts within the 3ds Max.
+*  This includes TrueType fonts and any other fonts supported via
+*  plugins.  */
+class BezFontManager: public MaxHeapOperators
+{
 	friend class BezFontMgrEnumProc;
 
-	private:
-		FontMgrInterface *iface;
-		BOOL initialized;
-		BezFontDllTab dllTab;
-		AvailableFontTab available;
-		OpenBezFontTab open;
-		BezFontMgrEnumProc enumProc;			// What we use to get the available fonts
-	public:
-		CoreExport BezFontManager();
-		CoreExport ~BezFontManager();
-		CoreExport void SetInterface(FontMgrInterface *i) { iface = i; }
-		CoreExport void Init();
-		CoreExport void Uninit();
-		CoreExport void Reinit();
-		CoreExport void EnumerateFonts(BezFontEnumProc &proc, LPARAM userInfo);
-		CoreExport BOOL FontExists(TSTR name);			// Returns TRUE if the font is available
-		CoreExport BEZFONTHANDLE OpenFont(TSTR name, DWORD flags);
-		CoreExport BOOL CloseFont(BEZFONTHANDLE handle);	// Returns TRUE if the font is still in use
-		CoreExport BOOL BuildCharacter(BEZFONTHANDLE handle, UINT index, float height, BezierShape &shape, float &width, int fontShapeVersion=1);
-		CoreExport FontMgrInterface *GetInterface() { return iface; }
-		CoreExport BOOL GetFontInfo(TSTR name, BezFontInfo &info);
-	};
+private:
+	FontMgrInterface* iface;
+	BOOL initialized;
+	BezFontDllTab dllTab;
+	AvailableFontTab available;
+	OpenBezFontTab open;
+	//! Enumerator to get available fonts
+	BezFontMgrEnumProc enumProc;
+public:
+	CoreExport BezFontManager();
+	CoreExport ~BezFontManager();
+	CoreExport void SetInterface(FontMgrInterface* i) { iface = i; }
+	CoreExport void Init();
+	CoreExport void Uninit();
+	CoreExport void Reinit();
+	CoreExport void EnumerateFonts(BezFontEnumProc& proc, LPARAM userInfo);
+	//! Returns TRUE if the font is available, FALSE otherwise
+	CoreExport BOOL FontExists(MSTR name);
+	CoreExport BEZFONTHANDLE OpenFont(MSTR name, DWORD flags);
+	//! Returns TRUE if the font is still in use, FALSE otherwise
+	CoreExport BOOL CloseFont(BEZFONTHANDLE handle);
+	/*!	Build the given bezier from of the character in the given shape, and send back
+	its relative width. 
+	\sa class BezFontEX2
+	\param handle - The handle
+	\param index - The index
+	\param height - The height
+	\param shape - The bezier shape
+	\param width - The out parameter containing the width of the character
+	\param fontShapeVersion - The version. Default value of 1
+	\param ggo_native -if true, build character shape of glyph outline data on TrueType Glyph Index, otherwise on a character code
+	\return Returns FALSE and zero width if character not available. */
+	CoreExport BOOL BuildCharacterEx(BEZFONTHANDLE handle, UINT index, float height, BezierShape& shape, float& width, int fontShapeVersion=1, bool ggo_native = false);
+	CoreExport FontMgrInterface* GetInterface() { return iface; }
+	CoreExport BOOL GetFontInfo(MSTR name, BezFontInfo &info);
+	CoreExport HFONT GetFont(BEZFONTHANDLE handle);
+};
 
+//! The single instance of the BezFontManager class
 extern CoreExport BezFontManager theBezFontManager;
-
-#endif //__BEZFONT_H__

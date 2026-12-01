@@ -12,11 +12,9 @@
  **********************************************************************/
 
 
-#ifndef __PROJECTIONRENDERHANDLER_H__
-#define __PROJECTIONRENDERHANDLER_H__
+#pragma once
 
-#include "Max.h"
-#include "resource.h"
+#include "maxheap.h"
 #include "istdplug.h"
 #include "iparamb2.h"
 #include "iparamm2.h"
@@ -28,17 +26,17 @@ class IMeshWrapper;
 class IProjectionRenderMgr;
 
 
-typedef struct {
+struct GenTri: public MaxHeapOperators {
 	int v0, v1, v2;
-} GenTri;
+};
 
-typedef struct  {
+struct GenTriPoints: public MaxHeapOperators {
 	Point3 v0, v1, v2;
-} GenTriPoints;
+};
 
-typedef struct {
+struct TangentBasis: public MaxHeapOperators {
 	Point3 uBasis, vBasis;
-} TangentBasis;
+};
 
 
 //===========================================================================
@@ -47,9 +45,9 @@ typedef struct {
 //
 //===========================================================================
 
-class IProjectionRenderHandler {
+class IProjectionRenderHandler: public MaxHeapOperators {
 	public:
-		typedef struct {
+		struct ProjectionResult: public MaxHeapOperators {
 			RenderInstance*	inst;
 			IMeshWrapper*	mesh; //CAMERA SPACE mesh wrapper for the inst
 			float			dist;
@@ -57,7 +55,7 @@ class IProjectionRenderHandler {
 			Point3			faceBary;
 			BOOL			isBackfacing;
 			int				err; //used when Project() returns FALSE
-		} ProjectionResult;
+		};
 
 		enum { ERR_NONE=0,
 			ERR_RAYMISS,	//ray did not hit a reference model
@@ -81,7 +79,7 @@ class IProjectionRenderHandler {
 		virtual void				GetWorkingModelMask( BitArray& mask ) = 0;
 
 		// Do the projection from working model to reference model
-		virtual BOOL		Project( int faceIndex, Point3& faceBary, Point3& faceNorm, ProjectionResult& result ) = 0;
+		virtual BOOL		Project( int faceIndex, const Point3& faceBary, const Point3& faceNorm, ProjectionResult& result ) = 0;
 };
 
 
@@ -106,8 +104,9 @@ class IProjectionRenderMgr : public FPStaticInterface {
 
 
 //FIXME: hopefully this can become a subclass of ObjectWrapper
-class IMeshWrapper {
+class IMeshWrapper: public MaxHeapOperators {
 	public:
+		virtual ~IMeshWrapper() {;}
 		virtual void		DeleteThis() = 0;
 
 		virtual int			NumTriangles() = 0;
@@ -150,4 +149,3 @@ class IMeshWrapper {
 };
 
 
-#endif //__PROJECTIONRENDERHANDLER_H___

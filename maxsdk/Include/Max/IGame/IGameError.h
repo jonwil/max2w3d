@@ -17,20 +17,17 @@
 \brief IGame Error Access.
 
 Internal IGame methods maintain a global error state, these methods provide access to this data.  Many IGame methods return
-pointers or boolean status flags.  If either of these are null or false, then you can use these method to access the error.
+pointers or boolean status flags.  If either of these are null or false, then these methods can be used to access the error.
 */
-#ifndef __IGAMEERROR__H
-#define __IGAMEERROR__H
-
-#include "max.h"
-
 #pragma once
 
-#define IGAMEEEXPORT __declspec( dllexport )
-
+#include "../maxheap.h"
+#include "IGameStd.h"
+#include "../strbasic.h"
 
 //!Enumeration of the Error codes produced by IGame
-enum IGameError{
+enum IGameError
+{
 	IG_NO_ERROR,						/*!<No Error*/
 	IG_NO_KEY_INTERFACE,				/*!<No Key interface for the controller*/
 	IG_INDEX_OUT_OF_BOUNDS,				/*!<The index into the array is out of bounds*/
@@ -53,9 +50,11 @@ enum IGameError{
 The developer can then call GetIGameErrorText to retrieve a more detailed error description.  The callback can be 
 set by using SetErrorCallBack()
 */
-class IGameErrorCallBack
+class IGameErrorCallBack: public MaxHeapOperators
 {
 public:
+	//! \brief Destructor 
+	virtual ~IGameErrorCallBack() {;}
 	//!The error callback
 	/*!This needs to be implemented by the developer and is used by the system to report the error
 	\param error The error code of the last error
@@ -67,21 +66,20 @@ public:
 /*! Retrieve the last error set by the system
 \returns The error code
 */
-IGAMEEEXPORT IGameError GetLastIGameError();
+IGAMEEXPORT IGameError GetLastIGameError();
 
 /*! Get the detailed description of the last error set by the system
 \returns The error text
 */
-IGAMEEEXPORT TCHAR * GetLastIGameErrorText();
+IGAMEEXPORT const MCHAR * GetLastIGameErrorText();
 
 /*! Set the callback for the error logging
 \param *proc  A pointer the the IGameErrorCallback object created by the developer
 */
-IGAMEEEXPORT void SetErrorCallBack(IGameErrorCallBack * proc);
+IGAMEEXPORT void SetErrorCallBack(IGameErrorCallBack * proc);
 
-/*! Resets the last error stored by the system.  The global error will only change when IGame sets the last error.
-Using this method will override this.
+/*! Reset the last error stored by the system.  The global error will only change when IGame sets the last error.
+Using this method will override it.
 */
-IGAMEEEXPORT void ResetError();
+IGAMEEXPORT void ResetError();
 
-#endif

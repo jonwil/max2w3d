@@ -10,25 +10,14 @@
 
  *>	Copyright (c) 1994, All Rights Reserved.
  **********************************************************************/
-       
+#pragma once
 
-#ifndef STRICT
-#define STRICT
-#endif
+#include "WindowsDefines.h"
 
 // System includes
-#include <strbasic.h>
-#include <windows.h>
+#include "strbasic.h"
 #include <windowsx.h>
-#if _MSC_VER < 1300  // Visual Studio .NET
- #include <ctl3d.h>
-#endif
 #include <commctrl.h>
-
-#include "udmIA64.h"
-// WIN64 Cleanup: Shuler
-// only contains datatypes to complete the Unified Data Model
-// Remove this once MSVC70 is out.
 
 // Some standard library includes
 #include <stdlib.h>
@@ -41,11 +30,12 @@
 
 // Defines basic MAX types
 #include "maxtypes.h"
-#include "trig.h"
+#include <Geom/trig.h>
 
 // Support libraries
 #include "utillib.h"
-#include "geomlib.h"
+#include "dllutilities.h"
+#include <Geom/geomlib.h>
 #include "gfxlib.h"
 #include "meshlib.h"
 #include "patchlib.h"
@@ -80,13 +70,14 @@
 #include "excllist.h"
 #include "DefaultActions.h"
 
+#include "Util/IniUtil.h"
+
 // interfaces into MAX executable
 #include "maxapi.h"
 #include "ioapi.h"
 #include "impapi.h"
 #include "impexp.h"
 #include "iColorMan.h"
-
 
 
 

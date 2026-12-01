@@ -41,6 +41,7 @@
 
 
 #include "stdafx.h"
+#if 0
 #include "rcmenu.h"
 #include "w3dutil.h"
 #include "util.h"
@@ -188,3 +189,4 @@ void RCMenuClass::Toggle_Geometry(INode * node)
 }
 
 
+#endif

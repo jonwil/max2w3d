@@ -10,9 +10,9 @@
 
  *>	Copyright (c) 2000, All Rights Reserved.
  **********************************************************************/
+#pragma once
 
-#ifndef _IHARDWARE_MESH_H_
-#define _IHARDWARE_MESH_H_
+#include "baseinterface.h"
 
 #define IHARDWARE_MESH_INTERFACE_ID Interface_ID(0x6215327f, 0x6fb14d7a)
 
@@ -25,4 +25,3 @@ public:
 	virtual LifetimeType	LifetimeControl() { return noRelease; }
 };
 
-#endif

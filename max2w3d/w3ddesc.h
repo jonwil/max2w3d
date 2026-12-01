@@ -52,12 +52,13 @@
 class W3dClassDesc : public ClassDesc
 {
 public:
-	void *			Create(BOOL);
-	int				IsPublic();
-	const TCHAR *	ClassName();
-	SClass_ID		SuperClassID(); 
-	Class_ID			ClassID();
-	const TCHAR *	Category();
+	void *			Create(BOOL) override;
+	int				IsPublic() override;
+	const TCHAR *	ClassName() override;
+	const TCHAR *	NonLocalizedClassName() override;
+	SClass_ID		SuperClassID() override;
+	Class_ID			ClassID() override;
+	const TCHAR *	Category() override;
 };
 
 

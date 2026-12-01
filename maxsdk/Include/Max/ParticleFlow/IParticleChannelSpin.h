@@ -13,8 +13,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELSPIN_H_
-#define _IPARTICLECHANNELSPIN_H_
+#pragma once
 
 #include "IParticleChannelAngAxis.h"
 
@@ -26,4 +25,3 @@
 #define GetParticleChannelSpinRInterface(obj) ((IParticleChannelAngAxisR*)obj->GetInterface(PARTICLECHANNELSPINR_INTERFACE)) 
 #define GetParticleChannelSpinWInterface(obj) ((IParticleChannelAngAxisW*)obj->GetInterface(PARTICLECHANNELSPINW_INTERFACE)) 
 
-#endif // _IPARTICLECHANNELSPIN_H_

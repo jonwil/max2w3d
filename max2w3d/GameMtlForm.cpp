@@ -65,11 +65,7 @@ GameMtlFormClass::GameMtlFormClass
 	int				pass
 )
 {
-#if !defined W3D_GMAXDEV
 	IParams = imtl_params;
-#else
-	IParams = new FakeIMtlParams;
-#endif
 	TheMtl = mtl;
 	PassIndex = pass;
 }

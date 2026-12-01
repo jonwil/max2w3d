@@ -14,11 +14,9 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELAMOUNT_H_
-#define _IPARTICLECHANNELAMOUNT_H_
+#pragma once
 
-#include "Max.h"
-
+#include "../ifnpub.h"
 
 // interface ID
 #define PARTICLECHANNELAMOUNTR_INTERFACE Interface_ID(0x74f93b00, 0x1eb34500)
@@ -38,12 +36,14 @@ public:
 
 	// Function Map for Function Publish System
 	//***********************************
+	#pragma warning(push)
+	#pragma warning(disable:4100)
 	BEGIN_FUNCTION_MAP
 
 	FN_0(kCount, TYPE_INT, Count);
 
 	END_FUNCTION_MAP
-
+	#pragma warning(pop)
       /** @defgroup IParticleChannelAmount IParticleChannelAmount.h
       *  @{
       */
@@ -57,6 +57,7 @@ public:
       *  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELAMOUNTR_INTERFACE); }
+	//!@}
 };
 
 class IParticleChannelAmountW : public FPMixinInterface
@@ -90,7 +91,7 @@ public:
 	END_FUNCTION_MAP
 
 
-      /** @defgroup IParticleChannelAmount IParticleChannelAmount.h
+      /** @addtogroup IParticleChannelAmount
       *  @{
       */
 
@@ -151,6 +152,7 @@ public:
       *  \brief 
       */
 	FPInterfaceDesc* GetDesc() { return GetDescByID(PARTICLECHANNELAMOUNTW_INTERFACE); }
+
+	//!@}
 };
 
-#endif // _IPARTICLECHANNELAMOUNT_H_

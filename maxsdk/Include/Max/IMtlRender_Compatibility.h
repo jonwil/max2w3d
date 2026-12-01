@@ -14,13 +14,14 @@
 
  *>	Copyright (c) 2003, All Rights Reserved.
  **********************************************************************/
-#ifndef _IMTLRENDER_COMPATIBILITY_H_
-#define _IMTLRENDER_COMPATIBILITY_H_
+#pragma once
 
-#include <Windows.h>
-#include <max.h>
-#include <baseinterface.h>
+#include "ifnpub.h"
+#include "baseinterface.h"
+#include <CommCtrl.h> // for HIMAGELIST
+#include "plugapi.h"
 
+// forward declarations
 class Renderer;
 class MtlBase;
 
@@ -29,53 +30,65 @@ class MtlBase;
 
 //==============================================================================
 // class IMtlRender_Compability_MtlBase
-//
-// Implementation instructions:
-//   To be subclassed by a ClassDesc or ClassDesc2 of a Texmap or Mtl plugin.
-//   The subclass needs to call Init(*this) in its constructor.
-// 
-// Description:
-//   This interface is used to determine whether a material/map flags itself as
-//   being compatible with a specific renderer plugin. If the material/map flags
-//   itself as being compatible with a renderer, then it is deemed compatible with
-//   that renderer regardless of what class IMtlRender_Compatibility_Renderer
-//   might say.
-//
-//   Default compatibility: If neither the renderer nor the material/map implements
-//   the compatibility interface, they are considered compatible by default.
-//
-//   Material/map browser icon: This interface may also be used to provide custom
-//   icons for the material/map browser.
-//
+/*! \sa Class IMtlRender_Compatibility_Renderer, Class ClassDesc2, Class Mtl, Class Texmap
+ 
+   \par Description:
+   This interface is used to determine whether a material/map flags itself as
+   being compatible with a specific renderer plugin. If the material/map flags
+   itself as being compatible with a renderer, then it is deemed compatible with
+   that renderer regardless of what class IMtlRender_Compatibility_Renderer
+   might say.
+
+   \par Implementation:
+   To be inherited by a ClassDesc or ClassDesc2 of a Texmap or Mtl plugin.
+   The child class needs to call Init(*this) in its constructor.
+
+   \par Default compatibility: 
+   If neither the renderer nor the material/map implements
+   the compatibility interface, they are considered compatible by default.
+
+   \par Material/map browser icon: 
+	The interface also provides a way of defining an 
+   icon that appears in the material browser - GetCustomMtlBrowserIcon. This can 
+   be used to provide an Enabled/Disabled color. In mental ray enabled uses a yellow 
+   icon, the DirextX 9 Shader uses a pink icon. Developers can use this to highlight 
+   special materials or textures.
+*/
 //==============================================================================
 class IMtlRender_Compatibility_MtlBase : public FPStaticInterface {
 
 public:
 
-	// Initialization method. MUST be called from the constructor of the subclass. i.e. "Init(*this);".
-	void Init(
-		ClassDesc& classDesc	// Reference to sub-class instance
-	);
+	/*! \remarks Initialization method. MUST be called from the constructor of the child class. i.e. "Init(*this);". 
+		\param classDesc - Reference to sub-class instance */
+	void Init(ClassDesc& classDesc);
 
-	// Returns wethere this material/map is compatible with the given renderer.
-	// (Use the class ID of the renderer to determine compatibility).
-	virtual bool IsCompatibleWithRenderer(
-		ClassDesc& rendererClassDesc		// Class descriptor of a Renderer plugin
-	) = 0;
+	/*! \remarks Returns whether this material/map is compatible with the given renderer.
+		(Use the class ID of the renderer to determine compatibility).
+		\param rendererClassDesc - Class descriptor of a Renderer plugin */
+	virtual bool IsCompatibleWithRenderer(ClassDesc& rendererClassDesc) = 0;
 
-	// Provides custom icons for the material/map browser. Returns true if custom
-	// icons are provided.
-	// ImageList owner: The derived class has complete ownership over the image list.
-	// The derived class handles both creation and deletion of the image list.
+	/*! \remarks Provides custom icons for the material/map browser. Returns true if custom
+		icons are provided.\n\n
+		When using this method, the developer should keep a single instance of the imagelist used, 
+		and it is the developers responsibility to release the memory
+		\param hImageList - The image list from which the icons are extracted. The images should have a mask.
+		\param inactiveIndex - Index (into image list) of icon to be displayed when the material/map has the "Show Maps in Viewport" flag turned OFF.
+		\param activeIndex - Index (into image list) of icon to be displayed when the material/map has the "Show Maps in Viewport" flag turned ON.
+		\param disabledIndex - Index (into image list) of icon to be displayed when the material/map is NOT COMPATIBLE with the current renderer.
+		\return true if custom icons are provided */
+	#pragma warning(push)
+	#pragma warning(disable:4100)
 	virtual bool GetCustomMtlBrowserIcon(
-		HIMAGELIST& hImageList,		// The image list from which the icons are extracted. The images should have a mask.
-		int& inactiveIndex,			// Index (into image list) of icon to be displayed when the material/map has the "Show Maps in Viewport" flag turned OFF.
-		int& activeIndex,			// Index (into image list) of icon to be displayed when the material/map has the "Show Maps in Viewport" flag turned ON.
-		int& disabledIndex			// Index (into image list) of icon to be displayed when the material/map is NOT COMPATIBLE with the current renderer.
+		HIMAGELIST& hImageList,
+		int& inactiveIndex,
+		int& activeIndex,
+		int& disabledIndex
 	) 
 	{ 
 		return false; 
 	}
+	#pragma warning(pop)
 };
 
 // Given the class descriptor of a Mtl/Texmap plugin, this returns its compatibility interface (if it exists).
@@ -86,36 +99,36 @@ inline IMtlRender_Compatibility_MtlBase* Get_IMtlRender_Compability_MtlBase(Clas
 
 //==============================================================================
 // class IMtlRender_Compatibility_Renderer
-//
-// Implementation instructions:
-//   To be subclassed by a ClassDesc or ClassDesc2 of a Renderer plugin.
-//   The subclass needs to call Init(*this) in its constructor.
-// 
-// Description:
-//   This interface is used to determine whether a Renderer flags itself as
-//   being compatible with a specific material/map plugin. If the Renderer flags
-//   itself as being compatible with a material/map, then it is deemed compatible with
-//   that material/map regardless of what class IMtlRender_Compatibility_MtlBase
-//   might say.
-//
-//   Default compatibility: If neither the renderer nor the material/map implements
-//   the compatibility interface, they are considered compatible by default.
-//
+/*! \sa IMtlRender_Compatibility_MtlBase, Class ClassDesc2, Class Mtl, Class Texmap
+	\par Description:
+	This interface is used to determine whether a Renderer flags itself as
+	being compatible with a specific material/map plugin. If the Renderer flags
+	itself as being compatible with a material/map, then it is deemed compatible with
+	that material/map regardless of what class IMtlRender_Compatibility_MtlBase
+	might say.
+
+	\par Implementation instructions:
+	To be inherited by a ClassDesc or ClassDesc2 of a Renderer plugin.
+	The child class needs to call Init(*this) in its constructor.
+ 
+	\par Default compatibility: 
+	If neither the renderer nor the material/map implements
+	the compatibility interface, they are considered compatible by default.
+*/
 //==============================================================================
 class IMtlRender_Compatibility_Renderer : public FPStaticInterface  {
 
 public:
 
-	// Initialization method. MUST be called from the constructor of the subclass. i.e. "Init(*this);".
-	void Init(
-		ClassDesc& classDesc	// Reference to sub-class instance
-	);
+	/*! \remarks Initialization method. MUST be called from the constructor of the child class. i.e. "Init(*this);".
+		\param classDesc - Reference to sub-class instance */
+	void Init(ClassDesc& classDesc);
 
-	// Returns wethere this material/map is compatible with the given renderer.
-	// (Use the class ID of the renderer to determine compatibility).
-	virtual bool IsCompatibleWithMtlBase(
-		ClassDesc& mtlBaseClassDesc		// Class descriptor of Mtl or Texmap plugin
-	) = 0;
+	/*! \remarks Returns whether this material/map is compatible with the given renderer.
+		(Use the class ID of the renderer to determine compatibility).
+		\param mtlBaseClassDesc	- Class descriptor of Mtl or Texmap plugin
+		\return true if this renderer is compatible with the given material */
+	virtual bool IsCompatibleWithMtlBase(ClassDesc& mtlBaseClassDesc) = 0;
 };
 
 // Given the class descriptor of a Renderer plugin, this returns its compatibility interface (if it exists).
@@ -126,10 +139,10 @@ inline IMtlRender_Compatibility_Renderer* Get_IMtlRender_Compatibility_Renderer(
 
 ////////////////////////////////////////////////////////////////////////////////
 // bool AreMtlAndRendererCompatible(ClassDesc&, ClassDesc&)
-//
-// Returns whether the given Mtl/Texmap plugin is compatible with the given
-// Renderer plugin. Always use this function to determine compatiblity.
-//
+/*!
+	Returns whether the given Mtl/Texmap plugin is compatible with the given
+	Renderer plugin. Always use this function to determine compatibility.
+*/
 inline bool AreMtlAndRendererCompatible(ClassDesc& mtlBaseClassDesc, ClassDesc& rendererClassDesc) {
 
 	IMtlRender_Compatibility_MtlBase* mtlBaseCompatibility = Get_IMtlRender_Compability_MtlBase(mtlBaseClassDesc);
@@ -159,7 +172,7 @@ inline bool AreMtlAndRendererCompatible(ClassDesc& mtlBaseClassDesc, ClassDesc& 
 
 inline void IMtlRender_Compatibility_MtlBase::Init(ClassDesc& classDesc) {
 
-	LoadDescriptor(IMTLRENDER_COMPATIBILITY_MTLBASE_INTERFACEID, _T("IMtlRender_Compability_MtlBase"), 0, &classDesc, 0, end);
+	LoadDescriptor(IMTLRENDER_COMPATIBILITY_MTLBASE_INTERFACEID, _M("IMtlRender_Compability_MtlBase"), 0, &classDesc, 0, p_end);
 }
 
 //==============================================================================
@@ -168,7 +181,6 @@ inline void IMtlRender_Compatibility_MtlBase::Init(ClassDesc& classDesc) {
 
 inline void IMtlRender_Compatibility_Renderer::Init(ClassDesc& classDesc) {
 
-	LoadDescriptor(IMTLRENDER_COMPATIBILITY_RENDERER_INTERFACEID, _T("IMtlRender_Compability_Renderer"), 0, &classDesc, 0, end);
+	LoadDescriptor(IMTLRENDER_COMPATIBILITY_RENDERER_INTERFACEID, _M("IMtlRender_Compability_Renderer"), 0, &classDesc, 0, p_end);
 }
 
-#endif

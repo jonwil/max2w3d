@@ -10,8 +10,7 @@
  *>	Copyright (c) 2001, All Rights Reserved.
  **********************************************************************/
 
-#ifndef _IPARTICLECHANNELS_H_
-#define _IPARTICLECHANNELS_H_
+#pragma once
 
 #include "IParticleChannel.h"
 #include "IParticleChannelAmount.h"
@@ -50,7 +49,5 @@
 #include "IParticleChannelTabUVVert.h"
 #include "IParticleChannelTabTVFace.h"
 #include "IParticleChannelTime.h"
-#include "IParticleChannelVoid.h"
 
 
-#endif // _IPARTICLECHANNELS_H_

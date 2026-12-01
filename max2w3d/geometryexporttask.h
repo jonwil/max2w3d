@@ -77,13 +77,13 @@ public:
 	Matrix3									Get_Export_Transform(void)				{ return ExportSpace; }
 
 	void										Set_Name(char * name)					{ strncpy(Name,name,sizeof(Name)); }
-	void										Set_Container_Name(char * name)		{ strncpy(ContainerName,name,sizeof(ContainerName)); }
+	void										Set_Container_Name(const char * name)		{ strncpy(ContainerName,name,sizeof(ContainerName)); }
 	/*
 	** Unique Name generation. During optimization, new meshes may get created.  When this happens,
 	** we have to create a unique name for each one.  The name will be generated from the original
 	** mesh's name, the index passed in, and the LOD level of the original mesh.
 	*/
-	void										Generate_Name(char * root,int index,GeometryExportContextClass & context);
+	void										Generate_Name(const char * root,int index,GeometryExportContextClass & context);
 
 
 	/*

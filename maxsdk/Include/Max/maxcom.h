@@ -11,9 +11,11 @@
  *>	Copyright (c) 1994 All Rights Reserved.
  **********************************************************************/
 
-#ifndef __MAXCOM__
-#define __MAXCOM__
+#pragma once
 
+/*! \defgroup maxCommandIDs 3ds Max Commands 
+\sa Class Interface */
+//!@{
 #define MAXCOM_RESET_FILE				0	
 #define MAXCOM_TIME_CONFIG				1
 #define MAXCOM_UNFREEZE_BY_HIT			2
@@ -73,9 +75,7 @@
 #define MAXCOM_FREEZE_SELECTION 		56
 #define MAXCOM_SHADE_TOGGLE				57
 #define MAXCOM_MIRROR 					58
-#ifndef NO_TOOL_ARRAY		// russom - 10/22/01
-	#define MAXCOM_ARRAY 				60
-#endif
+#define MAXCOM_ARRAY 					60
 #define MAXCOM_ALIGN 					61
 #define MAXCOM_ALIGNNORMALS 			62
 #define MAXCOM_HOLD  					63
@@ -212,9 +212,7 @@
 #define MAXCOM_FILE_INSERTTRACKS		194
 #define MAXCOM_FILE_EXPORTSELECTED		195
 #define MAXCOM_FILE_ARCHIVE				196
-#ifndef NO_TOOL_DISPLAY_FLOATER		// russom - 10/22/01
-	#define MAXCOM_TOOLS_DISPLAYFLOATER	197
-#endif
+#define MAXCOM_TOOLS_DISPLAYFLOATER		197
 #define MAXCOM_TOOLS_SELECTIONFLOATER	198
 #define MAXCOM_TOOLS_ALIGNCAMERA		199
 #define MAXCOM_TOOLS_ALIGNTOVIEW		200
@@ -230,15 +228,14 @@
 #define MAXCOM_KBDSHORTCUT_TOGGLE		210
 #define MAXCOM_HIDE_FLOATERS			211
 #define MAXCOM_HIDE_CMD_PAN				212
-#define MAXCOM_HIDE_SHELF				213
 #define MAXCOM_HIDE_MAIN_TB				214
 #define MAXCOM_FILE_SAVECOPYAS	215
+#define MAXCOM_FILE_NEW_FROM_TEMPLATE  217
+#define MAXCOM_FILE_EXPORT_GAMEEXPORTER	218
 
-#ifdef ACAD_MAXSCRIPT_EXTENSIONS
+
 #define MAXCOM_PRS_VIEWS_GRIDSETUP      220
 #define MAXCOM_PRS_VIEWS_UNITSETUP      221
-#endif
-#define MAXCOM_LAUNCH_ASSET_BROWSER     222  // now available in magma - jbw 10.31.00
 
 //setkey commands
 #define MAXCOM_TOOL_SETKEYMODE			225  
@@ -280,6 +277,39 @@
 // defined in release 7 and later only
 #define MAXCOM_TOOL_WALKTHROUGH				255
 
+//define in release 8 and later only
+#define MAXCOM_FILE_LOADXMLANIMATION		256
+#define MAXCOM_FILE_SAVEXMLANIMATION		257
+
+//define in release 9 and later only
+#define MAXCOM_VPT_STATS_TOGGLE		 		258
+
+//defined in release 9.5 and later only
+#define MAXCOM_SELECT_NEXTSIBLING		 	259
+#define MAXCOM_SELECT_PREVSIBLING		 	260
+
+//defined in release 11 and later only
+#define MAXCOM_SHOW_VFB						261
+
+//defined in release 2015 and later only
+#define MAXCOM_HIDE_BONEOBJECT_TOGGLE		262
+#define MAXCOM_PLACE						263
+#define MAXCOM_PLACE_CYCLE					264
+
+//defined in release 2016 and later only
+#define MAXCOM_GROUP_OPEN_RECURSIVELY       265
+
+#define MAXCOM_HIDE_NONRENDERABLE_TOGGLE	266
+
+//==============================================================================
+//
+// IMPORTANT NOTE:
+//		Any ID defined in this file should have its counterpart in the
+//		maxsdk\include\maxscript\protocols\max_commands.inl file, in order for the corresponding
+//		command to be properly exposed into MaxScript.
+//
+//==============================================================================
+
 // these commands are API extensions, not macros
 #define MAXCOM_API_START				10000
 #define MAXCOM_API_PVW_GRID_OFF			10000
@@ -289,5 +319,5 @@
 #define MAXCOM_API_PVW_WIRE_MODE		10004
 #define MAXCOM_API_AXIS_SPACEMODECHANGE	10005
 #define MAXCOM_API_AXIS_LOCK			10006
-										  
-#endif									   	 
+#define MAXCOM_API_GAMMA_PREF			10007
+//!@}									  
